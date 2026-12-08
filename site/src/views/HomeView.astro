@@ -293,11 +293,10 @@ const pqHome = {
       <a href={simPagePath(s.id, lang)} class="sim-card">
         <div>
           <div class="sim-card-top">
-            <span class="eyebrow">{s.badge}</span>
+            <h3>{s.title}</h3>
             <span class="sim-card-metric">{s.metric}</span>
           </div>
-          <h3 style="margin-top:10px;">{s.title}</h3>
-          <p style="margin-top:4px;">{s.desc}</p>
+          <p style="margin-top:8px;">{s.desc}</p>
         </div>
         <span class="sim-card-cta">{ui.simOpen}</span>
       </a>
@@ -308,8 +307,7 @@ const pqHome = {
   <section class="home-pq-band" aria-labelledby="home-pq-title">
     <div class="section-head" style="margin-top:0;">
       <div>
-        <span class="eyebrow">{pqHome.eyebrow}</span>
-        <h2 id="home-pq-title" style="margin-top:6px;">{pqHome.title}</h2>
+        <h2 id="home-pq-title" style="margin-top:0;">{pqHome.title}</h2>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex-shrink:0;">
         <a href={localePath(lang, '/profile')} class="btn btn-primary">{pqHome.ctaPrimary}</a>
