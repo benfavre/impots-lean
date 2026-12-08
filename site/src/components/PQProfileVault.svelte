@@ -594,7 +594,7 @@
           {t.btnImport}
           <input type="file" accept=".json,.impots-pq.json" onchange={handleImportFile} hidden />
         </label>
-        <button type="button" class="sim-reset-btn" style="color:var(--red);" onclick={handleDelete}>{t.btnDelete}</button>
+        <button type="button" class="pq-danger-btn" onclick={handleDelete}>{t.btnDelete}</button>
       </div>
     </div>
   </section>
@@ -617,7 +617,7 @@
         <button type="button" class="btn btn-ghost" onclick={() => (showUnkernel = !showUnkernel)}>
           {showUnkernel ? t.btnHideUnkernel : t.btnUnkernel}
         </button>
-        <button type="button" class="sim-reset-btn" style="color:var(--red);" onclick={lockVault}>{t.btnLock}</button>
+        <button type="button" class="pq-danger-btn" onclick={lockVault}>{t.btnLock}</button>
       </div>
     </div>
 
@@ -814,15 +814,15 @@
       </div>
     {/if}
 
-    <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:20px; padding-top:14px; border-top:1px solid var(--border); font-size:var(--text-xs); font-family:var(--mono);">
+    <div class="pq-jump-strip">
       <span class="muted">{t.simJump}</span>
-      <a href={simPagePath('SALAIRE', lang)}>Salaire & RGDU</a>
-      <a href={simPagePath('IR', lang)}>IR 2026</a>
-      <a href={simPagePath('NICHES', lang)}>Niches 10k/18k €</a>
-      <a href={simPagePath('PFU', lang)}>PFU 31,4 %</a>
-      <a href={simPagePath('IFI', lang)}>IFI</a>
-      <a href={simPagePath('PER', lang)}>PER</a>
-      <a href={simPagePath('DIR', lang)}>SASU/EURL</a>
+      <a class="pq-jump-link" href={simPagePath('SALAIRE', lang)}>Salaire & RGDU</a>
+      <a class="pq-jump-link" href={simPagePath('IR', lang)}>IR 2026</a>
+      <a class="pq-jump-link" href={simPagePath('NICHES', lang)}>Niches 10k/18k €</a>
+      <a class="pq-jump-link" href={simPagePath('PFU', lang)}>PFU 31,4 %</a>
+      <a class="pq-jump-link" href={simPagePath('IFI', lang)}>IFI</a>
+      <a class="pq-jump-link" href={simPagePath('PER', lang)}>PER</a>
+      <a class="pq-jump-link" href={simPagePath('DIR', lang)}>SASU/EURL</a>
     </div>
   </section>
 
@@ -834,3 +834,52 @@
     </section>
   {/if}
 {/if}
+
+<style>
+  .pq-danger-btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--red);
+    font-family: var(--sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .pq-danger-btn:hover {
+    background: rgba(201, 25, 31, 0.08);
+    border-color: rgba(201, 25, 31, 0.35);
+    color: var(--red);
+  }
+  .pq-danger-btn:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+  }
+  .pq-jump-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-size: var(--text-xs);
+    font-family: var(--mono);
+  }
+  .pq-jump-link {
+    padding: 4px 9px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+  .pq-jump-link:hover {
+    background: rgba(0, 0, 145, 0.05);
+    border-color: rgba(0, 0, 145, 0.25);
+    color: var(--blue);
+    text-decoration: none;
+  }
+</style>
