@@ -211,6 +211,26 @@
   let unlockedKeys = $state<UnlockedKeyBundle | null>(null);
   let profile = $state<FiscalProfile2026 | null>(null);
 
+  let showPass = $state(false);
+  let passStrength = $derived.by(() => {
+    const n = passphrase.length;
+    if (n === 0) return { pct: 0, label: '', tone: '' };
+    if (n < 10) return { pct: Math.round((n / 10) * 45), label: `${n}/10 car. min.`, tone: 'alert' };
+    if (n < 16) return { pct: 72, label: 'Solide (Scrypt + ML-KEM-1024)', tone: 'blue' };
+    return { pct: 100, label: 'Très robuste (≥ 16 car.)', tone: 'good' };
+  });
+
+  function syncFullProfileSitIR() {
+    if (!profile) return;
+    const isCouple = profile.situationFamiliale === 'marie' || profile.situationFamiliale === 'pacse';
+    const kids = Math.max(0, Math.round(profile.nbEnfantsCharge || 0));
+    if (isCouple) {
+      profile.sitIR = kids >= 3 ? 'couple3' : kids === 2 ? 'couple2' : kids === 1 ? 'couple1' : 'couple';
+    } else {
+      profile.sitIR = kids >= 1 ? 'isole1' : 'celib';
+    }
+  }
+
   let authKind = $state<AuthenticatorKind>('passkey');
   let keyLabel = $state('Passkey impots.dev');
   let pendingWebAuthnMeta = $state<WebAuthnKeyMeta | null>(null);
@@ -586,7 +606,12 @@
           </div>
           <div class="sim-field">
             <label class="sim-field-lbl" for="pq-pass-opt">{t.passOpt}</label>
-            <input id="pq-pass-opt" type="password" bind:value={passphrase} autocomplete="new-password" />
+            <div class="pq-pass-wrap">
+              <input id="pq-pass-opt" type={showPass ? 'text' : 'password'} bind:value={passphrase} autocomplete="new-password" placeholder="Optionnel — ex: 3 mots secrets…" />
+              <button type="button" class="pq-pass-eye" onclick={() => (showPass = !showPass)} aria-label="Afficher ou masquer">
+                {showPass ? 'Masquer' : 'Afficher'}
+              </button>
+            </div>
           </div>
         </div>
         <button
@@ -611,7 +636,20 @@
         <div class="sim-form-grid" style="grid-template-columns:1fr; margin-top:12px;">
           <div class="sim-field">
             <label class="sim-field-lbl" for="pq-pass-only">{t.passOnly}</label>
-            <input id="pq-pass-only" type="password" bind:value={passphrase} autocomplete="new-password" />
+            <div class="pq-pass-wrap">
+              <input id="pq-pass-only" type={showPass ? 'text' : 'password'} bind:value={passphrase} autocomplete="new-password" placeholder="Minimum 10 caractères…" />
+              <button type="button" class="pq-pass-eye" onclick={() => (showPass = !showPass)} aria-label="Afficher ou masquer">
+                {showPass ? 'Masquer' : 'Afficher'}
+              </button>
+            </div>
+            {#if passphrase.length > 0}
+              <div class="pq-strength">
+                <div class="pq-strength-track">
+                  <div class="pq-strength-fill is-{passStrength.tone}" style={`width:${passStrength.pct}%;`}></div>
+                </div>
+                <span class="pq-strength-lbl is-{passStrength.tone}">{passStrength.label}</span>
+              </div>
+            {/if}
           </div>
         </div>
         <button type="button" class="btn btn-ghost" style="margin-top:14px; width:100%; justify-content:center;" disabled={busy} onclick={handleCreatePassphraseOnly}>
@@ -846,53 +884,100 @@
 
     {#if activeTab === 0}
       <div class="sim-form-grid">
-        <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-lbl">Nom du profil</label>
-          <input id="pf-lbl" type="text" bind:value={profile.label} />
-        </div>
-        <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-sit">Foyer fiscal IR (CGI 194)</label>
-          <select id="pf-sit" bind:value={profile.sitIR}>
-            <option value="celib">Célibataire (1 part)</option>
-            <option value="celib1">Célibataire + 1 enfant (1,5 part)</option>
-            <option value="isole1">Parent isolé + 1 enfant (2 parts)</option>
-            <option value="couple">Marié / PACS (2 parts)</option>
-            <option value="couple1">Couple + 1 enfant (2,5 parts)</option>
-            <option value="couple2">Couple + 2 enfants (3 parts)</option>
-            <option value="couple3">Couple + 3 enfants (4 parts)</option>
-          </select>
-        </div>
-        <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-fam">Situation familiale (succession)</label>
-          <select id="pf-fam" bind:value={profile.situationFamiliale}>
-            <option value="celibataire">Célibataire</option>
-            <option value="marie">Marié(e) — exonération conjoint 0 €</option>
-            <option value="pacse">Pacsé(e) — exonération 0 € avec testament</option>
-            <option value="concubinage">Concubinage (alerte 60 % entre partenaires)</option>
-            <option value="divorce">Divorcé(e)</option>
-            <option value="veuf">Veuf / Veuve</option>
-          </select>
-        </div>
-        <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-reg">Régime matrimonial</label>
-          <select id="pf-reg" bind:value={profile.regimeMatrimonial}>
-            <option value="communauteReduite">Communauté réduite aux acquêts</option>
-            <option value="separationBiens">Séparation de biens</option>
-            <option value="communauteUniverselle">Communauté universelle</option>
-            <option value="participationAcquets">Participation aux acquêts</option>
-          </select>
-        </div>
-        <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-age">Âge du titulaire (Art. 669 &amp; 990 I)</label>
-          <input id="pf-age" type="number" min="18" max="100" bind:value={profile.ageTitulaire} />
-        </div>
-        <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-enftot">Enfants héritiers (total) / Petits-enfants</label>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <input id="pf-enftot" type="number" min="0" max="12" bind:value={profile.nbEnfantsTotal} title="Enfants" />
-            <input type="number" min="0" max="20" bind:value={profile.nbPetitsEnfants} title="Petits-enfants" />
+        <div class="sim-field is-wide">
+          <span class="sim-field-lbl">Situation familiale (synchronise automatiquement vos parts IR &amp; succession)</span>
+          <div class="pq-seg pq-seg-6">
+            {#each [
+              ['celibataire', 'Célibataire'],
+              ['marie', 'Marié(e)'],
+              ['pacse', 'Pacsé(e)'],
+              ['concubinage', 'Concubinage'],
+              ['divorce', 'Divorcé(e)'],
+              ['veuf', 'Veuf / Veuve'],
+            ] as [val, lbl]}
+              <button
+                type="button"
+                class="pq-seg-btn"
+                class:active={profile.situationFamiliale === val}
+                onclick={() => { profile!.situationFamiliale = val as FiscalProfile2026['situationFamiliale']; syncFullProfileSitIR(); }}
+              >
+                {lbl}
+              </button>
+            {/each}
           </div>
         </div>
+
+        {#if profile.situationFamiliale === 'marie' || profile.situationFamiliale === 'pacse'}
+          <div class="sim-field is-wide">
+            <span class="sim-field-lbl">Régime matrimonial / convention</span>
+            <div class="pq-seg pq-seg-4">
+              {#each [
+                ['communauteReduite', 'Communauté réduite'],
+                ['separationBiens', 'Séparation de biens'],
+                ['communauteUniverselle', 'Communauté universelle'],
+                ['participationAcquets', 'Participation aux acquêts'],
+              ] as [val, lbl]}
+                <button
+                  type="button"
+                  class="pq-seg-btn"
+                  class:active={profile.regimeMatrimonial === val}
+                  onclick={() => { profile!.regimeMatrimonial = val as FiscalProfile2026['regimeMatrimonial']; }}
+                >
+                  {lbl}
+                </button>
+              {/each}
+            </div>
+          </div>
+        {/if}
+
+        <div class="sim-field is-wide">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+            <label class="sim-field-lbl" for="pf-sal">Salaire brut annuel</label>
+            <span style="font-family:var(--mono); font-size:12px; color:var(--blue); font-weight:600;">≈ {fmtEur(Math.round((profile.salaireBrutAnnuel || 0) / 12), lang, 0)} brut/mois</span>
+          </div>
+          <div class="pq-money">
+            <input id="pf-sal" type="number" step="500" bind:value={profile.salaireBrutAnnuel} />
+            <span class="pq-unit">€/an</span>
+          </div>
+          <input type="range" min="0" max="200000" step="1000" bind:value={profile.salaireBrutAnnuel} style="width:100%; margin-top:4px;" />
+        </div>
+
+        <div class="sim-field">
+          <label class="sim-field-lbl" for="pf-age">Âge du titulaire (Art. 669 &amp; 990 I)</label>
+          <div class="pq-stepper">
+            <button type="button" onclick={() => { profile!.ageTitulaire = Math.max(18, (profile!.ageTitulaire || 42) - 1); }}>−</button>
+            <input id="pf-age" type="number" min="18" max="100" bind:value={profile.ageTitulaire} />
+            <button type="button" onclick={() => { profile!.ageTitulaire = Math.min(100, (profile!.ageTitulaire || 42) + 1); }}>+</button>
+          </div>
+        </div>
+
+        <div class="sim-field">
+          <label class="sim-field-lbl" for="pf-enf">Enfants à charge (IR &amp; CAF)</label>
+          <div class="pq-stepper">
+            <button type="button" onclick={() => { profile!.nbEnfantsCharge = Math.max(0, (profile!.nbEnfantsCharge || 0) - 1); syncFullProfileSitIR(); }}>−</button>
+            <input id="pf-enf" type="number" min="0" max="10" bind:value={profile.nbEnfantsCharge} oninput={syncFullProfileSitIR} />
+            <button type="button" onclick={() => { profile!.nbEnfantsCharge = Math.min(10, (profile!.nbEnfantsCharge || 0) + 1); if (profile!.nbEnfantsTotal < profile!.nbEnfantsCharge) profile!.nbEnfantsTotal = profile!.nbEnfantsCharge; syncFullProfileSitIR(); }}>+</button>
+          </div>
+        </div>
+
+        <div class="sim-field">
+          <label class="sim-field-lbl" for="pf-enftot">Enfants héritiers (total)</label>
+          <div class="pq-stepper">
+            <button type="button" onclick={() => { profile!.nbEnfantsTotal = Math.max(0, (profile!.nbEnfantsTotal || 0) - 1); }}>−</button>
+            <input id="pf-enftot" type="number" min="0" max="12" bind:value={profile.nbEnfantsTotal} />
+            <button type="button" onclick={() => { profile!.nbEnfantsTotal = Math.min(12, (profile!.nbEnfantsTotal || 0) + 1); }}>+</button>
+          </div>
+        </div>
+
+        <div class="sim-field">
+          <label class="sim-field-lbl" for="pf-pe">Petits-enfants (Art. 790 B)</label>
+          <div class="pq-stepper">
+            <button type="button" onclick={() => { profile!.nbPetitsEnfants = Math.max(0, (profile!.nbPetitsEnfants || 0) - 1); }}>−</button>
+            <input id="pf-pe" type="number" min="0" max="20" bind:value={profile.nbPetitsEnfants} />
+            <button type="button" onclick={() => { profile!.nbPetitsEnfants = Math.min(20, (profile!.nbPetitsEnfants || 0) + 1); }}>+</button>
+          </div>
+        </div>
+
         <div class="sim-field">
           <label class="sim-field-lbl" for="pf-lien">Bénéficiaire principal succession</label>
           <select id="pf-lien" bind:value={profile.lienHeritiers}>
@@ -902,26 +987,27 @@
             <option value="nonParent">Tiers / Non-parent (60 %)</option>
           </select>
         </div>
+
         <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-dom">Zone fiscale</label>
-          <select id="pf-dom" bind:value={profile.domIR}>
-            <option value="metro">Métropole</option>
-            <option value="dom30">DOM -30 % (Guadeloupe/Martinique/Réunion)</option>
-            <option value="dom40">Guyane / Mayotte -40 %</option>
-          </select>
+          <label class="sim-field-lbl" for="pf-lbl">Nom du profil</label>
+          <input id="pf-lbl" type="text" bind:value={profile.label} />
         </div>
-        <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-sal">Salaire brut annuel (€)</label>
-          <input id="pf-sal" type="number" step="500" bind:value={profile.salaireBrutAnnuel} />
+
+        <div class="sim-field is-wide">
+          <span class="sim-field-lbl">Zone fiscale IR</span>
+          <div class="pq-seg pq-seg-3">
+            {#each [['metro', 'Métropole'], ['dom30', 'DOM −30 %'], ['dom40', 'Guyane / Mayotte −40 %']] as [val, lbl]}
+              <button type="button" class="pq-seg-btn" class:active={profile.domIR === val} onclick={() => { profile!.domIR = val as any; }}>{lbl}</button>
+            {/each}
+          </div>
         </div>
-        <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-enf">Enfants à charge</label>
-          <input id="pf-enf" type="number" min="0" max="10" bind:value={profile.nbEnfantsCharge} />
-        </div>
-        <div class="sim-field">
-          <label class="sim-check"><input type="checkbox" bind:checked={profile.estCadre} /> Statut Cadre (~25 %)</label>
-          <label class="sim-check"><input type="checkbox" bind:checked={profile.effectif50Plus} /> Entreprise ≥ 50 salariés</label>
-          <label class="sim-check"><input type="checkbox" bind:checked={profile.fraisPro10} /> Abattement 10 % frais pro</label>
+
+        <div class="sim-field is-wide">
+          <div class="pq-switches">
+            <label class="pq-switch"><input type="checkbox" bind:checked={profile.estCadre} /><span class="pq-switch-track"></span><span>Statut Cadre (~25 %)</span></label>
+            <label class="pq-switch"><input type="checkbox" bind:checked={profile.effectif50Plus} /><span class="pq-switch-track"></span><span>Entreprise ≥ 50 salariés</span></label>
+            <label class="pq-switch"><input type="checkbox" bind:checked={profile.fraisPro10} /><span class="pq-switch-track"></span><span>Abattement 10 % frais pro</span></label>
+          </div>
         </div>
       </div>
     {:else if activeTab === 1}
@@ -1205,6 +1291,184 @@
     color: var(--text);
     font-size: var(--text-xs);
   }
+  .pq-pass-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .pq-pass-wrap:focus-within { border-color: var(--blue); }
+  .pq-pass-wrap input {
+    flex: 1;
+    min-width: 0;
+    border: none !important;
+    background: transparent !important;
+    padding: 9px 10px !important;
+  }
+  .pq-pass-wrap input:focus { outline: none; }
+  .pq-pass-eye {
+    border: none;
+    border-left: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-soft);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0 10px;
+    align-self: stretch;
+    cursor: pointer;
+  }
+  .pq-pass-eye:hover { color: var(--blue); }
+  .pq-strength {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .pq-strength-track {
+    flex: 1;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .pq-strength-fill { height: 100%; border-radius: 99px; transition: width 0.2s ease; }
+  .pq-strength-fill.is-alert { background: var(--red); }
+  .pq-strength-fill.is-blue { background: var(--blue); }
+  .pq-strength-fill.is-good { background: var(--green); }
+  .pq-strength-lbl { font-family: var(--mono); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .pq-strength-lbl.is-alert { color: var(--red); }
+  .pq-strength-lbl.is-blue { color: var(--blue); }
+  .pq-strength-lbl.is-good { color: var(--green); }
+
+  .pq-seg {
+    display: grid;
+    gap: 5px;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .pq-seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pq-seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pq-seg-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pq-seg-btn {
+    padding: 7px 8px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-soft);
+    font-family: var(--sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .pq-seg-btn:hover { color: var(--text); background: var(--surface); }
+  .pq-seg-btn.active {
+    background: var(--surface);
+    color: var(--blue);
+    border-color: rgba(0, 0, 145, 0.28);
+    font-weight: 700;
+  }
+  .pq-money {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-elev);
+    padding-right: 10px;
+  }
+  .pq-money:focus-within { border-color: var(--blue); background: var(--surface); }
+  .pq-money input {
+    flex: 1;
+    min-width: 0;
+    border: none !important;
+    background: transparent !important;
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .pq-money input:focus { outline: none; }
+  .pq-unit { font-family: var(--mono); font-size: 12px; color: var(--muted); font-weight: 600; }
+  .pq-stepper {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-elev);
+    height: 40px;
+    overflow: hidden;
+  }
+  .pq-stepper:focus-within { border-color: var(--blue); background: var(--surface); }
+  .pq-stepper button {
+    width: 38px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pq-stepper button:hover { background: rgba(0, 0, 145, 0.08); color: var(--blue); }
+  .pq-stepper input {
+    flex: 1;
+    min-width: 0;
+    border: none !important;
+    background: transparent !important;
+    text-align: center;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 0 !important;
+  }
+  .pq-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: 4px 0;
+  }
+  .pq-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-soft);
+    user-select: none;
+  }
+  .pq-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .pq-switch-track {
+    position: relative;
+    width: 34px;
+    height: 19px;
+    border-radius: 99px;
+    background: var(--border-hi);
+    transition: background 0.16s ease;
+    flex-shrink: 0;
+  }
+  .pq-switch-track::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 99px;
+    background: #ffffff;
+    transition: transform 0.16s ease;
+  }
+  .pq-switch input:checked + .pq-switch-track { background: var(--blue); }
+  .pq-switch input:checked + .pq-switch-track::after { transform: translateX(15px); }
+  @media (max-width: 720px) {
+    .pq-seg-6, .pq-seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pq-seg-3 { grid-template-columns: 1fr; }
+    .pq-seg-btn { min-height: 40px; }
+  }
+
   .pq-toolbar-actions {
     display: flex;
     flex-wrap: wrap;
@@ -1224,7 +1488,185 @@
       justify-content: flex-start;
       padding: 10px 12px;
     }
-    .pq-toolbar-actions {
+    .pq-pass-wrap {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .pq-pass-wrap:focus-within { border-color: var(--blue); }
+  .pq-pass-wrap input {
+    flex: 1;
+    min-width: 0;
+    border: none !important;
+    background: transparent !important;
+    padding: 9px 10px !important;
+  }
+  .pq-pass-wrap input:focus { outline: none; }
+  .pq-pass-eye {
+    border: none;
+    border-left: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-soft);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 0 10px;
+    align-self: stretch;
+    cursor: pointer;
+  }
+  .pq-pass-eye:hover { color: var(--blue); }
+  .pq-strength {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .pq-strength-track {
+    flex: 1;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .pq-strength-fill { height: 100%; border-radius: 99px; transition: width 0.2s ease; }
+  .pq-strength-fill.is-alert { background: var(--red); }
+  .pq-strength-fill.is-blue { background: var(--blue); }
+  .pq-strength-fill.is-good { background: var(--green); }
+  .pq-strength-lbl { font-family: var(--mono); font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .pq-strength-lbl.is-alert { color: var(--red); }
+  .pq-strength-lbl.is-blue { color: var(--blue); }
+  .pq-strength-lbl.is-good { color: var(--green); }
+
+  .pq-seg {
+    display: grid;
+    gap: 5px;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .pq-seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pq-seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pq-seg-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pq-seg-btn {
+    padding: 7px 8px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-soft);
+    font-family: var(--sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .pq-seg-btn:hover { color: var(--text); background: var(--surface); }
+  .pq-seg-btn.active {
+    background: var(--surface);
+    color: var(--blue);
+    border-color: rgba(0, 0, 145, 0.28);
+    font-weight: 700;
+  }
+  .pq-money {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-elev);
+    padding-right: 10px;
+  }
+  .pq-money:focus-within { border-color: var(--blue); background: var(--surface); }
+  .pq-money input {
+    flex: 1;
+    min-width: 0;
+    border: none !important;
+    background: transparent !important;
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .pq-money input:focus { outline: none; }
+  .pq-unit { font-family: var(--mono); font-size: 12px; color: var(--muted); font-weight: 600; }
+  .pq-stepper {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-elev);
+    height: 40px;
+    overflow: hidden;
+  }
+  .pq-stepper:focus-within { border-color: var(--blue); background: var(--surface); }
+  .pq-stepper button {
+    width: 38px;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pq-stepper button:hover { background: rgba(0, 0, 145, 0.08); color: var(--blue); }
+  .pq-stepper input {
+    flex: 1;
+    min-width: 0;
+    border: none !important;
+    background: transparent !important;
+    text-align: center;
+    font-family: var(--mono);
+    font-weight: 700;
+    padding: 0 !important;
+  }
+  .pq-switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    padding: 4px 0;
+  }
+  .pq-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-soft);
+    user-select: none;
+  }
+  .pq-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .pq-switch-track {
+    position: relative;
+    width: 34px;
+    height: 19px;
+    border-radius: 99px;
+    background: var(--border-hi);
+    transition: background 0.16s ease;
+    flex-shrink: 0;
+  }
+  .pq-switch-track::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 15px;
+    height: 15px;
+    border-radius: 99px;
+    background: #ffffff;
+    transition: transform 0.16s ease;
+  }
+  .pq-switch input:checked + .pq-switch-track { background: var(--blue); }
+  .pq-switch input:checked + .pq-switch-track::after { transform: translateX(15px); }
+  @media (max-width: 720px) {
+    .pq-seg-6, .pq-seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pq-seg-3 { grid-template-columns: 1fr; }
+    .pq-seg-btn { min-height: 40px; }
+  }
+
+  .pq-toolbar-actions {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
