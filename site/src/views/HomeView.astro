@@ -175,6 +175,61 @@ const ui = {
 }[lang];
 
 const formatExpiry = (dateFin: string) => (dateFin >= '2200-01-01' ? tr.indefiniteDate : dateFin);
+
+const pqHome = {
+  fr: {
+    eyebrow: 'Zéro-connaissance · Passkey / FIDO2 · ML-KEM-1024 · unkernel.dev',
+    title: 'Votre profil fiscal 2026, chiffré Post-Quantique sur votre appareil',
+    sub: 'Saisissez votre situation une seule fois : aucune donnée ne touche un serveur. Chiffrement hybride NIST FIPS 203/204 dans le navigateur et montage RAM-only dans notre noyau Linux 7.x unkernel.dev.',
+    ctaPrimary: 'Créer mon profil chiffré →',
+    ctaSandbox: 'Tester la sandbox unkernel.dev →',
+    steps: [
+      { num: '01', meta: 'Passkey · FIDO2 PRF', title: 'Déverrouillage matériel', body: 'Votre Passkey navigateur (Touch ID, Windows Hello, iCloud, 1Password) ou clé USB dérive localement votre clé maîtresse.' },
+      { num: '02', meta: 'ML-KEM-1024 + X25519', title: 'Encapsulation hybride', body: 'Chaque sauvegarde crée une nouvelle capsule post-quantique FIPS 203 (1 568 o) combinée à X25519 via HKDF-SHA-512.' },
+      { num: '03', meta: 'AES-256-GCM · ML-DSA-87', title: 'Chiffrement & signature', body: 'Votre profil est chiffré en AES-256-GCM puis scellé par une signature ML-DSA-87 vérifiée avant tout déchiffrement.' },
+      { num: '04', meta: 'IndexedDB · unkernel.dev', title: 'Stockage local & air-gap', body: 'Seul le texte chiffré reste local (.impots-pq.json exportable) ; dans unkernel.dev, /impots/profile.json vit uniquement en RAM.' },
+    ],
+  },
+  en: {
+    eyebrow: 'Zero-Knowledge · Passkey / FIDO2 · ML-KEM-1024 · unkernel.dev',
+    title: 'Your 2026 tax profile, Post-Quantum encrypted on your device',
+    sub: 'Enter your fiscal data once: zero bytes ever leave your browser. Hybrid NIST FIPS 203/204 encryption paired with a RAM-only mount inside our air-gapped unkernel.dev Linux 7.x sandbox.',
+    ctaPrimary: 'Create my encrypted profile →',
+    ctaSandbox: 'Open unkernel.dev sandbox →',
+    steps: [
+      { num: '01', meta: 'Passkey · FIDO2 PRF', title: 'Hardware Unlock', body: 'Your Browser Passkey (Touch ID, Windows Hello, iCloud, 1Password) or USB key derives your master KEK locally.' },
+      { num: '02', meta: 'ML-KEM-1024 + X25519', title: 'Hybrid PQ Encapsulation', body: 'Every save mints a fresh FIPS 203 ML-KEM-1024 capsule (1,568 B) combined with ephemeral X25519 via HKDF-SHA-512.' },
+      { num: '03', meta: 'AES-256-GCM · ML-DSA-87', title: 'Authenticated Seal', body: 'Your profile JSON is encrypted with AES-256-GCM and signed with ML-DSA-87 verified before decryption.' },
+      { num: '04', meta: 'IndexedDB · unkernel.dev', title: 'Local Vault & Air-Gap', body: 'Only ciphertext touches IndexedDB (portable .impots-pq.json); inside unkernel.dev, /impots/profile.json stays strictly in RAM.' },
+    ],
+  },
+  de: {
+    eyebrow: 'Zero-Knowledge · Passkey / FIDO2 · ML-KEM-1024 · unkernel.dev',
+    title: 'Ihr Steuerprofil 2026, lokal Post-Quanten-verschlüsselt',
+    sub: 'Geben Sie Ihre Daten einmal ein: 0 Bytes verlassen Ihren Browser. Hybride NIST-FIPS-203/204-Verschlüsselung und RAM-only-Mount in unserer unkernel.dev Linux-7.x-Sandbox.',
+    ctaPrimary: 'Verschlüsseltes Profil erstellen →',
+    ctaSandbox: 'unkernel.dev Sandbox öffnen →',
+    steps: [
+      { num: '01', meta: 'Passkey · FIDO2 PRF', title: 'Hardware-Entsperrung', body: 'Ihre Browser-Passkey oder Ihr USB-Schlüssel leitet die Master-KEK lokal ohne Server ab.' },
+      { num: '02', meta: 'ML-KEM-1024 + X25519', title: 'Hybride PQ-Kapselung', body: 'Jedes Speichern erzeugt eine neue FIPS-203-Kapsel (1.568 B) kombiniert mit X25519 über HKDF-SHA-512.' },
+      { num: '03', meta: 'AES-256-GCM · ML-DSA-87', title: 'Versiegelung & Signatur', body: 'Ihr Profil wird per AES-256-GCM verschlüsselt und vor jeder Entschlüsselung per ML-DSA-87 geprüft.' },
+      { num: '04', meta: 'IndexedDB · unkernel.dev', title: 'Lokal & Air-Gap', body: 'Nur Geheimtext liegt lokal (.impots-pq.json); in unkernel.dev existiert /impots/profile.json nur im RAM.' },
+    ],
+  },
+  es: {
+    eyebrow: 'Cero conocimiento · Passkey / FIDO2 · ML-KEM-1024 · unkernel.dev',
+    title: 'Tu perfil fiscal 2026, cifrado Post-Cuántico en tu dispositivo',
+    sub: 'Introduce tus datos una sola vez: 0 bytes salen de tu navegador. Cifrado híbrido NIST FIPS 203/204 y montaje solo en RAM dentro de nuestra sandbox Linux 7.x unkernel.dev.',
+    ctaPrimary: 'Crear mi perfil cifrado →',
+    ctaSandbox: 'Abrir sandbox unkernel.dev →',
+    steps: [
+      { num: '01', meta: 'Passkey · FIDO2 PRF', title: 'Desbloqueo hardware', body: 'Tu Passkey del navegador (Touch ID, Windows Hello, iCloud, 1Password) o llave USB deriva la clave maestra localmente.' },
+      { num: '02', meta: 'ML-KEM-1024 + X25519', title: 'Encapsulación híbrida', body: 'Cada guardado crea una cápsula post-cuántica FIPS 203 (1 568 B) combinada con X25519 vía HKDF-SHA-512.' },
+      { num: '03', meta: 'AES-256-GCM · ML-DSA-87', title: 'Sellado y firma', body: 'Tu perfil se cifra en AES-256-GCM y se firma con ML-DSA-87 verificado antes de descifrar.' },
+      { num: '04', meta: 'IndexedDB · unkernel.dev', title: 'Local y air-gap', body: 'Solo el texto cifrado se guarda localmente (.impots-pq.json); en unkernel.dev, /impots/profile.json vive solo en RAM.' },
+    ],
+  },
+}[lang];
 ---
 
 <Layout title={t.title} lang={lang} description={t.metaDesc}>
@@ -268,6 +323,45 @@ const formatExpiry = (dateFin: string) => (dateFin >= '2200-01-01' ? tr.indefini
         <span class="sim-card-cta">{ui.simOpen}</span>
       </a>
     ))}
+  </section>
+
+  <!-- 3b. Zero-Knowledge Post-Quantum Profile & unkernel.dev Visual Explainer -->
+  <section class="home-pq-band" aria-labelledby="home-pq-title">
+    <div class="section-head" style="margin-top:0;">
+      <div>
+        <span class="eyebrow">{pqHome.eyebrow}</span>
+        <h2 id="home-pq-title" style="margin-top:6px;">{pqHome.title}</h2>
+        <p class="muted" style="max-width:74ch; margin:6px 0 0;">{pqHome.sub}</p>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; flex-shrink:0;">
+        <a href={localePath(lang, '/profile')} class="btn btn-primary">{pqHome.ctaPrimary}</a>
+        <a href={localePath(lang, '/sandbox')} class="btn btn-ghost">{pqHome.ctaSandbox}</a>
+      </div>
+    </div>
+
+    <figure class="home-pq-plate">
+      <img
+        src="/art/plate-profile-flow.webp"
+        alt={pqHome.title}
+        width="1400"
+        height="299"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+
+    <div class="pipeline-grid" style="margin-top:20px;">
+      {pqHome.steps.map((s) => (
+        <div class="pipeline-step">
+          <div class="pipeline-top">
+            <span class="pipeline-num">{s.num}</span>
+            <span class="pipeline-meta">{s.meta}</span>
+          </div>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
+        </div>
+      ))}
+    </div>
   </section>
 
   <!-- 4. Major Statutory Findings (Balanced 2 + 4 Grid) -->
@@ -408,3 +502,24 @@ const formatExpiry = (dateFin: string) => (dateFin >= '2200-01-01' ? tr.indefini
     </div>
   </section>
 </Layout>
+
+<style>
+  .home-pq-band {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+  }
+  .home-pq-plate {
+    margin: 18px 0 0;
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .home-pq-plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
