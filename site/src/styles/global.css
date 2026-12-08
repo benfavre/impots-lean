@@ -18,8 +18,8 @@
   --glow-blue: rgba(0, 0, 145, 0.055);
   --glow-red: rgba(225, 0, 15, 0.032);
   --text: #0f172a;
-  --text-soft: #334155;
-  --muted: #64748b;
+  --text-soft: #263449;
+  --muted: #475569;
   --blue: #000091;
   --blue-deep: #000091;
   --green: #059669;
@@ -48,8 +48,8 @@
   --glow-blue: rgba(37, 99, 235, 0.22);
   --glow-red: rgba(237, 41, 57, 0.11);
   --text: #f1f5ff;
-  --text-soft: #c7d4f2;
-  --muted: #889bc4;
+  --text-soft: #d5e0f7;
+  --muted: #9fb1d6;
   --blue: #60a5fa;
   --blue-deep: #2563eb;
   --green: #34d399;
@@ -81,8 +81,8 @@
   --glow-blue: rgba(37, 99, 235, 0.22);
   --glow-red: rgba(237, 41, 57, 0.11);
     --text: #f1f5ff;
-    --text-soft: #c7d4f2;
-    --muted: #889bc4;
+    --text-soft: #d5e0f7;
+    --muted: #9fb1d6;
     --blue: #60a5fa;
     --blue-deep: #2563eb;
     --green: #34d399;
@@ -1708,11 +1708,11 @@ body.drawer-open, body.cmd-open { overflow: hidden; }
   margin: 24px 0 36px;
 }
 .stat-cell {
-  padding: 18px 22px;
+  padding: 20px 22px;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
   container-type: inline-size;
 }
@@ -1729,14 +1729,15 @@ body.drawer-open, body.cmd-open { overflow: hidden; }
   white-space: nowrap;
 }
 .stat-cell .stat-title {
-  font-size: var(--text-sm);
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--text);
+  line-height: 1.3;
 }
 .stat-cell .stat-sub {
-  font-size: var(--text-xs);
-  color: var(--muted);
-  line-height: 1.42;
+  font-size: 0.825rem;
+  color: var(--text-soft);
+  line-height: 1.45;
 }
 
 /* Section header with action link */
@@ -1761,18 +1762,23 @@ body.drawer-open, body.cmd-open { overflow: hidden; }
 .sim-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   margin-bottom: 10px;
+}
+@media (max-width: 1480px) {
+  html.has-unkernel-sidepanel .sim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .sim-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px 18px;
+  padding: 20px 20px 16px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 10px;
+  gap: 14px;
   color: inherit;
   text-decoration: none;
   min-width: 0;
@@ -1785,43 +1791,42 @@ body.drawer-open, body.cmd-open { overflow: hidden; }
   box-shadow: var(--shadow);
   text-decoration: none;
 }
-.sim-card-top {
+.sim-card-body {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-.sim-card-top .eyebrow {
+  flex-direction: column;
+  gap: 8px;
   min-width: 0;
-  line-height: 1.35;
 }
 .sim-card-metric {
+  display: block;
   font-family: var(--sans);
-  font-size: clamp(0.96rem, 7.6cqi, 1.24rem);
+  font-size: clamp(1.22rem, 11.5cqi, 1.55rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
   white-space: nowrap;
-  flex-shrink: 0;
-  text-align: right;
 }
 .sim-card h3 {
   margin: 0;
-  font-size: 1rem;
-  line-height: 1.32;
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
 }
 .sim-card p {
   margin: 0;
   font-size: var(--text-sm);
-  color: var(--muted);
-  line-height: 1.5;
+  color: var(--text-soft);
+  line-height: 1.55;
 }
 .sim-card-cta {
   font-family: var(--mono);
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--blue);
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 
 /* Balanced 4-col secondary bento row */
@@ -1861,6 +1866,27 @@ body.drawer-open, body.cmd-open { overflow: hidden; }
 /* ==========================================================================
    Responsive Breakpoints (Compact Desktop ≤ 1120px, Tablet/Mobile ≤ 920px, Small ≤ 720px)
    ========================================================================== */
+@media (max-width: 1420px) {
+  html.has-unkernel-sidepanel .search-label,
+  html.has-unkernel-sidepanel .search-kbd { display: none; }
+  html.has-unkernel-sidepanel .search-trigger { width: 36px; padding: 0; }
+  html.has-unkernel-sidepanel .site-nav a,
+  html.has-unkernel-sidepanel .nav-drop-trigger { padding: 7px 8px; font-size: 0.82rem; }
+}
+@media (max-width: 1360px) {
+  html.has-unkernel-sidepanel .site-nav,
+  html.has-unkernel-sidepanel .desktop-lang { display: none; }
+  html.has-unkernel-sidepanel .menu-btn { display: inline-flex; }
+  html.has-unkernel-sidepanel .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  html.has-unkernel-sidepanel .stat-cell {
+    border-bottom: 1px solid var(--border);
+  }
+  html.has-unkernel-sidepanel .stat-cell:nth-child(2n) { border-right: none; }
+  html.has-unkernel-sidepanel .stat-cell:nth-last-child(-n+2) { border-bottom: none; }
+}
+
 @media (max-width: 1120px) {
   .search-label, .search-kbd { display: none; }
   .search-trigger { width: 36px; padding: 0; }
@@ -2198,25 +2224,21 @@ body.drawer-open, body.cmd-open { overflow: hidden; }
    Bespoke Editorial Art Plates & Desloped Content Primitives
    ========================================================================== */
 .hero-art-plate {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-38%, -50%);
-  width: auto;
-  height: 112%;
-  max-width: none;
+  display: block;
+  width: 100%;
+  max-width: 390px;
+  height: auto;
   pointer-events: none;
   user-select: none;
-  opacity: 0.24;
+  opacity: 0.78;
   mix-blend-mode: multiply;
-  -webkit-mask-image: radial-gradient(ellipse 72% 84% at 54% 50%, #000 35%, rgba(0, 0, 0, 0.4) 72%, transparent 100%);
-  mask-image: radial-gradient(ellipse 72% 84% at 54% 50%, #000 35%, rgba(0, 0, 0, 0.4) 72%, transparent 100%);
-  z-index: 0;
+  -webkit-mask-image: radial-gradient(ellipse 84% 86% at 52% 50%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 84% 86% at 52% 50%, #000 58%, transparent 100%);
 }
 [data-theme="dark"] .hero-art-plate {
   filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(1.08);
   mix-blend-mode: screen;
-  opacity: 0.16;
+  opacity: 0.42;
 }
 
 .page-mast {

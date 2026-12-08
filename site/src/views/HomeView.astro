@@ -51,16 +51,20 @@ const codeMeta: Record<Locale, Record<string, string>> = {
   },
 };
 
+const fmtPct = (v: number, l: Locale) => (l === 'en' ? `${v}%` : `${String(v).replace('.', ',')}\u202f%`);
+
 const ui = {
   fr: {
     stat1Title: 'Articles vérifiés Lean 4',
     stat1Sub: `${fmtNum(ov.total_articles, 'fr')} / ${fmtNum(ov.total_articles, 'fr')} articles · 7 codes`,
     stat2Title: 'Renvois croisés classifiés',
-    stat2Sub: 'CGI 99,92 % · Annexe I 100 %',
+    stat2Sub: 'CGI 99,92\u202f% · Annexe I 100\u202f%',
     stat3Title: 'Simulateurs 2026',
-    stat3Sub: `~${ov.fiscal_revenue_coverage_pct} % des recettes fiscales`,
+    stat3Sub: `~${fmtPct(ov.fiscal_revenue_coverage_pct, 'fr')} des recettes fiscales`,
     stat4Title: 'Théorèmes noyau Lean 4',
     stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'fr')} tests (0 écart)`,
+    detailsTitle: 'Couverture des 7 codes fiscaux & 10 articles pivots',
+    detailsMeta: `${fmtNum(ov.total_articles, 'fr')} articles · ${fmtPct(ov.crossrefs_classified_pct, 'fr')} renvois`,
     termTheorems: 'théorèmes noyau compilés (0 err)',
     termComment: '# fuzzing différentiel & audit des renvois',
     termExact: 'exacts (0,0¢)',
@@ -88,9 +92,11 @@ const ui = {
     stat2Title: 'Cross-References Verified',
     stat2Sub: 'CGI 99.92% · Annexe I 100%',
     stat3Title: '2026 Tax Simulators',
-    stat3Sub: `~${ov.fiscal_revenue_coverage_pct}% of French tax revenue`,
+    stat3Sub: `~${fmtPct(ov.fiscal_revenue_coverage_pct, 'en')} of French tax revenue`,
     stat4Title: 'Lean 4 Kernel Theorems',
     stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'en')} fuzz tests (0 err)`,
+    detailsTitle: '7 Tax Codes Coverage & Top 10 Legal Hubs',
+    detailsMeta: `${fmtNum(ov.total_articles, 'en')} articles · ${fmtPct(ov.crossrefs_classified_pct, 'en')} refs`,
     termTheorems: 'kernel theorems compiled (0 err)',
     termComment: '# differential fuzzing & cross-ref audit',
     termExact: 'exact (0.0¢)',
@@ -116,11 +122,13 @@ const ui = {
     stat1Title: 'Lean-4-geprüfte Artikel',
     stat1Sub: `${fmtNum(ov.total_articles, 'de')} / ${fmtNum(ov.total_articles, 'de')} Artikel · 7 Bücher`,
     stat2Title: 'Verifizierte Querverweise',
-    stat2Sub: 'CGI 99,92 % · Annexe I 100 %',
+    stat2Sub: 'CGI 99,92\u202f% · Annexe I 100\u202f%',
     stat3Title: 'Steuersimulatoren 2026',
-    stat3Sub: `~${ov.fiscal_revenue_coverage_pct} % des Steueraufkommens`,
+    stat3Sub: `~${fmtPct(ov.fiscal_revenue_coverage_pct, 'de')} des Steueraufkommens`,
     stat4Title: 'Lean-4-Kernel-Theoreme',
     stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'de')} Fuzz-Tests`,
+    detailsTitle: 'Abdeckung der 7 Steuergesetzbücher & 10 Schlüsselartikel',
+    detailsMeta: `${fmtNum(ov.total_articles, 'de')} Artikel · ${fmtPct(ov.crossrefs_classified_pct, 'de')} Verweise`,
     termTheorems: 'Kernel-Theoreme kompiliert (0 Err)',
     termComment: '# differentielles Fuzzing & Verweis-Audit',
     termExact: 'exakt (0,0¢)',
@@ -146,11 +154,13 @@ const ui = {
     stat1Title: 'Artículos verificados Lean 4',
     stat1Sub: `${fmtNum(ov.total_articles, 'es')} / ${fmtNum(ov.total_articles, 'es')} artículos · 7 códigos`,
     stat2Title: 'Referencias verificadas',
-    stat2Sub: 'CGI 99,92 % · Anexo I 100 %',
+    stat2Sub: 'CGI 99,92\u202f% · Anexo I 100\u202f%',
     stat3Title: 'Simuladores 2026',
-    stat3Sub: `~${ov.fiscal_revenue_coverage_pct} % de ingresos fiscales`,
+    stat3Sub: `~${fmtPct(ov.fiscal_revenue_coverage_pct, 'es')} de ingresos fiscales`,
     stat4Title: 'Teoremas Lean 4',
     stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'es')} pruebas (0 err)`,
+    detailsTitle: 'Cobertura de los 7 códigos fiscales y 10 artículos clave',
+    detailsMeta: `${fmtNum(ov.total_articles, 'es')} artículos · ${fmtPct(ov.crossrefs_classified_pct, 'es')} refs`,
     termTheorems: 'teoremas compilados (0 err)',
     termComment: '# fuzzing diferencial y auditoría de referencias',
     termExact: 'exactos (0,0¢)',
@@ -233,41 +243,42 @@ const pqHome = {
 ---
 
 <Layout title={t.title} lang={lang} description={t.metaDesc}>
-  <!-- 1. Calm Editorial Hero (clean single-column alongside the live right sidepanel) -->
+  <!-- 1. Calm Editorial Hero (unobstructed copy column + dedicated right engraving column) -->
   <section class="hero-shell hero-shell-clean">
-    <img
-      class="hero-art-plate"
-      src="/art/hero-architecture.webp"
-      alt=""
-      aria-hidden="true"
-      width="1400"
-      height="781"
-      decoding="async"
-    />
-    <div style="position:relative; z-index:1; min-width:0; max-width:68ch;">
+    <div class="hero-copy">
       <div class="hero-proof-line">
         <span class="status-dot dot-green" aria-hidden="true"></span>
         <span>Lean {ov.lean_version} · {ov.lean_proofs_total} {ui.termTheorems} · 0 sorry · {fmtNum(ov.fuzz_total_cases, lang)} {ui.termExact}</span>
       </div>
       <h1>{t.h1}</h1>
-      <p class="lead" style="max-width:60ch;">{t.lead}</p>
+      <p class="lead">{t.lead}</p>
       <div class="hero-cta-row">
         <a href={localePath(lang, '/cliffs')} class="btn btn-primary">{t.ctaCliffs} →</a>
         <a href={localePath(lang, '/bugs')} class="btn btn-ghost">{t.ctaBugs}</a>
         <a href={localePath(lang, '/plf')} class="hero-inline-link">{t.ctaPlf} →</a>
       </div>
     </div>
+    <figure class="hero-art-col" aria-hidden="true">
+      <img
+        class="hero-art-plate"
+        src="/art/hero-architecture.webp"
+        alt=""
+        width="1400"
+        height="781"
+        decoding="async"
+      />
+    </figure>
   </section>
 
   <!-- 2. Unified 4-Column Hairline Stat Strip -->
   <section class="stat-strip" aria-label="Verification metrics">
     <div class="stat-cell">
-      <div class="stat-num">100%</div>
+      <div class="stat-num">{fmtPct(100, lang)}</div>
       <div class="stat-title">{ui.stat1Title}</div>
       <div class="stat-sub">{ui.stat1Sub}</div>
     </div>
     <div class="stat-cell">
-      <div class="stat-num">{ov.crossrefs_classified_pct}%</div>
+      <div class="stat-num">{fmtPct(ov.crossrefs_classified_pct, lang)}</div>
       <div class="stat-title">{ui.stat2Title}</div>
       <div class="stat-sub">{ui.stat2Sub}</div>
     </div>
@@ -291,12 +302,10 @@ const pqHome = {
   <section class="sim-grid">
     {ui.sims.map((s) => (
       <a href={simPagePath(s.id, lang)} class="sim-card">
-        <div>
-          <div class="sim-card-top">
-            <h3>{s.title}</h3>
-            <span class="sim-card-metric">{s.metric}</span>
-          </div>
-          <p style="margin-top:8px;">{s.desc}</p>
+        <div class="sim-card-body">
+          <span class="sim-card-metric" style={`color:${s.color}`}>{s.metric}</span>
+          <h3>{s.title}</h3>
+          <p>{s.desc}</p>
         </div>
         <span class="sim-card-cta">{ui.simOpen}</span>
       </a>
@@ -305,11 +314,9 @@ const pqHome = {
 
   <!-- 4. Zero-Knowledge Post-Quantum Profile & unkernel.dev Visual Explainer (Compact) -->
   <section class="home-pq-band" aria-labelledby="home-pq-title">
-    <div class="section-head" style="margin-top:0;">
-      <div>
-        <h2 id="home-pq-title" style="margin-top:0;">{pqHome.title}</h2>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex-shrink:0;">
+    <div class="home-pq-head">
+      <h2 id="home-pq-title">{pqHome.title}</h2>
+      <div class="home-pq-actions">
         <a href={localePath(lang, '/profile')} class="btn btn-primary">{pqHome.ctaPrimary}</a>
         <a href={localePath(lang, '/sandbox')} class="btn btn-ghost">{pqHome.ctaSandbox}</a>
       </div>
@@ -329,8 +336,8 @@ const pqHome = {
     <div class="pq-mini-steps">
       {pqHome.steps.map((s) => (
         <div class="pq-mini-step">
-          <span class="pipeline-num">{s.num}</span>
-          <div>
+          <span class="pq-step-num">{s.num}</span>
+          <div class="pq-step-copy">
             <strong>{s.title}</strong>
             <span>{s.meta}</span>
           </div>
@@ -342,8 +349,11 @@ const pqHome = {
   <!-- 5. Collapsible 7-Code Verification Matrix & Top Legal Hubs -->
   <details class="home-details">
     <summary>
-      <span>{t.codesTitle} &amp; {t.hubsTitle} ({fmtNum(ov.total_articles, lang)} articles · 7 codes)</span>
-      <span class="home-details-caret" aria-hidden="true">▾</span>
+      <span class="home-details-title">{ui.detailsTitle}</span>
+      <span class="home-details-right">
+        <span class="home-details-meta">{ui.detailsMeta}</span>
+        <span class="home-details-caret" aria-hidden="true">▾</span>
+      </span>
     </summary>
     <section class="editorial-split-2" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
       <div>
@@ -423,26 +433,91 @@ const pqHome = {
 
 <style>
   .hero-shell-clean {
-    grid-template-columns: 1fr;
-    padding: 36px 34px 32px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.85fr);
+    align-items: center;
+    gap: 28px;
+    padding: 38px 36px 34px;
+    background: var(--surface);
+    container-type: inline-size;
+  }
+  .hero-copy {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+  }
+  .hero-copy h1 {
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .hero-copy .lead {
+    max-width: 56ch;
+    color: var(--text-soft);
+    line-height: 1.64;
   }
   .hero-proof-line {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     font-family: var(--mono);
-    font-size: var(--text-2xs);
-    color: var(--muted);
-    margin-bottom: 12px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-soft);
+    margin-bottom: 14px;
+    line-height: 1.4;
+  }
+  .hero-art-col {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  @container (max-width: 780px) {
+    .hero-shell-clean {
+      grid-template-columns: 1fr;
+    }
+    .hero-art-col {
+      display: none;
+    }
+  }
+  @media (max-width: 960px) {
+    .hero-shell-clean {
+      grid-template-columns: 1fr;
+      padding: 26px 22px;
+    }
+    .hero-art-col {
+      display: none;
+    }
   }
   .home-pq-band {
-    margin-top: 40px;
-    padding-top: 26px;
+    margin-top: 44px;
+    padding-top: 28px;
     border-top: 1px solid var(--border);
   }
+  .home-pq-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px 20px;
+    margin-bottom: 16px;
+  }
+  .home-pq-head h2 {
+    margin: 0;
+  }
+  .home-pq-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    flex-shrink: 0;
+  }
   .home-pq-plate {
-    margin: 14px 0 0;
-    padding: 16px 18px;
+    margin: 0;
+    padding: 18px 20px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: #ffffff;
@@ -456,59 +531,95 @@ const pqHome = {
   .pq-mini-steps {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 12px;
+    gap: 12px;
+    margin-top: 14px;
   }
-  @media (max-width: 820px) {
+  @media (max-width: 920px) {
     .pq-mini-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .pq-mini-steps { grid-template-columns: 1fr; }
   }
   .pq-mini-step {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    padding: 10px 11px;
+    gap: 10px;
+    padding: 13px 14px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--surface);
   }
-  .pq-mini-step > div {
+  .pq-step-num {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--blue);
+    line-height: 1.35;
+    flex-shrink: 0;
+  }
+  .pq-step-copy {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
     min-width: 0;
   }
-  .pq-mini-step strong {
-    font-size: var(--text-xs);
+  .pq-step-copy strong {
+    font-size: 0.9rem;
+    font-weight: 700;
     color: var(--text);
-    line-height: 1.25;
+    line-height: 1.3;
   }
-  .pq-mini-step span {
+  .pq-step-copy span {
     font-family: var(--mono);
-    font-size: 10px;
-    color: var(--muted);
+    font-size: 0.76rem;
+    color: var(--text-soft);
+    line-height: 1.35;
   }
   .home-details {
-    margin-top: 32px;
+    margin-top: 34px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);
-    padding: 14px 18px;
+    padding: 16px 20px;
+    transition: border-color 0.16s ease;
+  }
+  .home-details:hover {
+    border-color: var(--border-hi);
   }
   .home-details summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
     cursor: pointer;
-    font-weight: 600;
-    font-size: var(--text-sm);
-    color: var(--text);
     list-style: none;
   }
   .home-details summary::-webkit-details-marker { display: none; }
+  .home-details-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .home-details-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .home-details-meta {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .home-details-meta { display: none; }
+  }
   .home-details[open] .home-details-caret { transform: rotate(180deg); }
   .home-details-caret {
-    font-size: 12px;
-    color: var(--muted);
+    font-size: 13px;
+    color: var(--text-soft);
     transition: transform 0.16s ease;
   }
 </style>
