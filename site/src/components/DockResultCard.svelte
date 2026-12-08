@@ -82,12 +82,12 @@
         chartTitle: L('Répartition du patrimoine net transmis', 'Net estate breakdown'),
         segments: [
           { label: L('Immobilier net', 'Net real estate'), val: est.immoNet, pct: (est.immoNet / total) * 100, color: '#000091' },
-          { label: L('Assurance-Vie', 'Life insurance'), val: est.avTotale, pct: (est.avTotale / total) * 100, color: '#059669' },
+          { label: L('Assurance-Vie', 'Life insurance'), val: est.avTotale, pct: (est.avTotale / total) * 100, color: '#0f6b4b' },
           { label: L('Épargne & Liquid.', 'Savings & cash'), val: est.epargneTotaleHorsAV, pct: (est.epargneTotaleHorsAV / total) * 100, color: '#64748b' },
         ].filter((s) => s.val > 0),
         compareRows: [
-          { label: L('Succession sans préparation', 'Unplanned succession'), val: est.droitsSuccessionTotal, pct: (est.droitsSuccessionTotal / maxTax) * 100, color: est.droitsSuccessionTotal > 0 ? '#e1000f' : '#059669' },
-          { label: L(`Avec nue-propriété Art. 669 (${est.demembrementNpPct} %)`, `With Art. 669 bare ownership (${est.demembrementNpPct}%)`), val: est.droitsAvecDemembrement, pct: (est.droitsAvecDemembrement / maxTax) * 100, color: '#059669' },
+          { label: L('Succession sans préparation', 'Unplanned succession'), val: est.droitsSuccessionTotal, pct: (est.droitsSuccessionTotal / maxTax) * 100, color: est.droitsSuccessionTotal > 0 ? '#c9191e' : '#0f6b4b' },
+          { label: L(`Avec nue-propriété Art. 669 (${est.demembrementNpPct} %)`, `With Art. 669 bare ownership (${est.demembrementNpPct}%)`), val: est.droitsAvecDemembrement, pct: (est.droitsAvecDemembrement / maxTax) * 100, color: '#0f6b4b' },
         ],
         note: est.conjointExonere
           ? L('Conjoint marié / PACS : exonération totale (CGI Art. 796-0 bis — 0 € de droits).', 'Married / PACS spouse: full statutory exemption (CGI Art. 796-0 bis — €0 tax).')
@@ -101,10 +101,10 @@
       const rep = computeClaimableAides2026(p);
       const byCat: Record<string, { label: string; val: number; color: string }> = {
         famille: { label: L('Famille (CAF)', 'Family'), val: 0, color: '#000091' },
-        fiscal: { label: L('Crédits DGFiP', 'Tax credits'), val: 0, color: '#059669' },
-        logement: { label: L('Logement', 'Housing'), val: 0, color: '#d97706' },
-        revenus: { label: L('Activité/Santé', 'Income/Health'), val: 0, color: '#7c3aed' },
-        energie: { label: L('Énergie/LEP', 'Energy/LEP'), val: 0, color: '#0284c7' },
+        fiscal: { label: L('Crédits DGFiP', 'Tax credits'), val: 0, color: '#0f6b4b' },
+        logement: { label: L('Logement', 'Housing'), val: 0, color: '#334155' },
+        revenus: { label: L('Activité/Santé', 'Income/Health'), val: 0, color: '#1e3a8a' },
+        energie: { label: L('Énergie/LEP', 'Energy/LEP'), val: 0, color: '#64748b' },
       };
       for (const a of rep.aides) {
         if (a.status !== 'eligible' || a.id === 'anah-mpr') continue;
@@ -181,10 +181,10 @@
         ],
         chartTitle: L('Décomposition du superbrut employeur (100 %)', 'Employer superbrut breakdown (100%)'),
         segments: [
-          { label: L('Net en poche', 'Take-home'), val: netApresAnnuel, pct: (netApresAnnuel / total) * 100, color: '#059669' },
-          { label: L('IR net', 'Income tax'), val: irApres, pct: (irApres / total) * 100, color: '#000091' },
-          { label: L('Cotis. sal.', 'Employee SS'), val: cotisSal, pct: (cotisSal / total) * 100, color: '#64748b' },
-          { label: L('Cotis. pat.', 'Employer SS'), val: cotisPat, pct: (cotisPat / total) * 100, color: '#d97706' },
+          { label: L('Net en poche', 'Take-home'), val: netApresAnnuel, pct: (netApresAnnuel / total) * 100, color: '#000091' },
+          { label: L('IR net', 'Income tax'), val: irApres, pct: (irApres / total) * 100, color: '#c9191e' },
+          { label: L('Cotis. sal.', 'Employee SS'), val: cotisSal, pct: (cotisSal / total) * 100, color: '#475569' },
+          { label: L('Cotis. pat.', 'Employer SS'), val: cotisPat, pct: (cotisPat / total) * 100, color: '#94a3b8' },
         ],
         note: sal.above3Smic
           ? L('Falaise RGDU 3×SMIC franchie (> 65 629 €) : réduction employeur = 0 €.', '3×SMIC RGDU cliff crossed (> €65,629): employer reduction = €0.')
@@ -339,8 +339,8 @@
         ],
         chartTitle: L(`Comparaison impôt total (TMI ${tmi} %, PS 18,6 %)`, `Total tax comparison (TMI ${tmi}%, 18.6% PS)`),
         rows: [
-          { label: 'PFU 31,4 %', val: r.pfuTotal, pct: (r.pfuTotal / maxVal) * 100, color: !r.winnerIsBar ? '#059669' : '#64748b' },
-          { label: L('Barème progressif', 'Progressive scale'), val: r.baremeTotal, pct: (r.baremeTotal / maxVal) * 100, color: r.winnerIsBar ? '#059669' : '#000091' },
+          { label: 'PFU 31,4 %', val: r.pfuTotal, pct: (r.pfuTotal / maxVal) * 100, color: !r.winnerIsBar ? '#0f6b4b' : '#64748b' },
+          { label: L('Barème progressif', 'Progressive scale'), val: r.baremeTotal, pct: (r.baremeTotal / maxVal) * 100, color: r.winnerIsBar ? '#0f6b4b' : '#000091' },
         ],
         note: L('Hausse LFSS 2026 : prélèvements sociaux capital passés de 17,2 % à 18,6 % (PFU = 31,4 %).', 'LFSS 2026 hike: capital social levies rose from 17.2% to 18.6% (PFU = 31.4%).'),
       };
@@ -580,7 +580,7 @@
             <span class="rc-opt-save">-{fmtEur(item.estimatedSavingsEuros, lang, 0)}</span>
           </div>
           <div class="rc-cmp-track">
-            <div class="rc-cmp-fill" style={`width:${Math.max(8, item.pct).toFixed(1)}%; background:${item.priority === 'high' ? '#059669' : '#000091'};`}></div>
+            <div class="rc-cmp-fill" style={`width:${Math.max(8, item.pct).toFixed(1)}%; background:${item.priority === 'high' ? '#000091' : '#475569'};`}></div>
           </div>
           <p class="rc-opt-desc">{item.summary}</p>
           <div class="rc-opt-meta">
@@ -621,12 +621,12 @@
         <line x1="8" y1="94" x2={view.W - 8} y2="94" stroke="currentColor" stroke-opacity="0.14" />
 
         <!-- Cliff vertical marker -->
-        <line x1={view.cliffX} y1="10" x2={view.cliffX} y2="94" stroke="#e1000f" stroke-width="1.2" stroke-dasharray="3 3" />
-        <text x={Math.min(view.W - 88, Math.max(10, view.cliffX + 4))} y="20" fill="#e1000f" font-size="8.5" font-family="var(--mono)" font-weight="600">{view.cliffLbl}</text>
+        <line x1={view.cliffX} y1="10" x2={view.cliffX} y2="94" stroke="#c9191e" stroke-width="1.2" stroke-dasharray="3 3" />
+        <text x={Math.min(view.W - 88, Math.max(10, view.cliffX + 4))} y="20" fill="#c9191e" font-size="8.5" font-family="var(--mono)" font-weight="600">{view.cliffLbl}</text>
 
         <!-- Curves -->
         {#if view.pathSecondary}
-          <path d={view.pathSecondary} fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" />
+          <path d={view.pathSecondary} fill="none" stroke="#0f6b4b" stroke-width="2" stroke-linecap="round" />
         {/if}
         <path d={view.pathPrimary} fill="none" stroke="#000091" stroke-width="2.2" stroke-linecap="round" />
 
@@ -634,7 +634,7 @@
         <line x1={view.dotX} y1="10" x2={view.dotX} y2="94" stroke="#000091" stroke-opacity="0.25" stroke-width="1" />
         <circle cx={view.dotX} cy={view.dotY} r="4.5" fill="#000091" stroke="#ffffff" stroke-width="1.8" />
         {#if view.dotY2 !== null}
-          <circle cx={view.dotX} cy={view.dotY2} r="4" fill="#059669" stroke="#ffffff" stroke-width="1.6" />
+          <circle cx={view.dotX} cy={view.dotY2} r="4" fill="#0f6b4b" stroke="#ffffff" stroke-width="1.6" />
         {/if}
 
         <!-- Axis labels -->
@@ -644,7 +644,7 @@
       {#if view.secondaryLbl}
         <div class="rc-legend">
           <span class="rc-legend-item"><i style="background:#000091;"></i><span>{view.primaryLbl}</span></span>
-          <span class="rc-legend-item"><i style="background:#059669;"></i><span>{view.secondaryLbl}</span></span>
+          <span class="rc-legend-item"><i style="background:#0f6b4b;"></i><span>{view.secondaryLbl}</span></span>
         </div>
       {/if}
     </div>
@@ -704,13 +704,13 @@
 <style>
   .rc-card {
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius);
     background: var(--surface);
-    padding: 14px 15px;
+    padding: 15px 16px;
     display: flex;
     flex-direction: column;
-    gap: 11px;
-    box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.10);
+    gap: 12px;
+    box-shadow: none;
   }
   .rc-head {
     display: flex;

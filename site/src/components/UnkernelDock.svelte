@@ -1483,6 +1483,21 @@
               <a href={localePath(lang, '/profile')} class="uk-link-btn" style="text-decoration:none;">Sceller Coffre PQ →</a>
             {/if}
           </div>
+
+          {#if standalone || dockMode === 'fullscreen'}
+            <figure class="uk-editorial-vignette" aria-hidden="true">
+              <img src="/art/plate-cockpit.webp" alt="" width="840" height="627" loading="lazy" decoding="async" />
+              <figcaption>
+                {lang === 'en'
+                  ? 'Exact Lean 4 arithmetic · 0 bytes sent to any server'
+                  : lang === 'de'
+                    ? 'Exakte Lean-4-Arithmetik · 0 Bytes an Server'
+                    : lang === 'es'
+                      ? 'Aritmética exacta Lean 4 · 0 bytes al servidor'
+                      : 'Arithmétique entière Lean 4 · 0 octet serveur'}
+              </figcaption>
+            </figure>
+          {/if}
         {:else if activeTab === 'profile'}
           <div class="uk-subtabs">
             {#each t.subTabs as lbl, i}
@@ -1734,6 +1749,20 @@
           {#if saveErr}
             <p class="uk-err">{saveErr}</p>
           {/if}
+          {#if standalone || dockMode === 'fullscreen'}
+            <figure class="uk-editorial-vignette uk-editorial-wide" aria-hidden="true">
+              <img src="/art/plate-wealth-flow.webp" alt="" width="1260" height="535" loading="lazy" decoding="async" />
+              <figcaption>
+                {lang === 'en'
+                  ? 'Real Estate · Life Insurance & Savings · Tax & Inheritance Optimization'
+                  : lang === 'de'
+                    ? 'Immobilien · Lebensversicherung & Sparen · Steuer- & Erbschaftsoptimierung'
+                    : lang === 'es'
+                      ? 'Inmuebles · Seguro de Vida y Ahorro · Optimización Fiscal y Sucesiones'
+                      : 'Immobilier · Assurances-Vie & Épargne · Optimisation & Transmission'}
+              </figcaption>
+            </figure>
+          {/if}
         {:else}
           <!-- Machine tab: Linux 7.x Wasm controls, Auto-run & quick CLI presets -->
           <div class="uk-machine-top">
@@ -1880,21 +1909,31 @@
     box-shadow: 0 24px 58px -12px rgba(0, 0, 0, 0.78);
   }
 
-  /* Minimized Gmail-compose bar */
+  /* Minimized bar — matches impots.dev paper-white editorial branding + clean top tricolor rule */
   .uk-dock-min {
     bottom: 0;
     right: 20px;
     width: min(350px, calc(100vw - 24px));
-    height: 44px;
+    height: 46px;
     border-bottom: none;
     border-radius: 8px 8px 0 0;
+    background: var(--surface);
+    color: var(--text);
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    background: #0a1022;
-    color: #f1f5f9;
-    border-color: rgba(148, 175, 235, 0.22);
-    padding: 0 8px 0 12px;
+    padding: 3px 8px 0 13px;
+    box-shadow: 0 8px 26px -10px rgba(15, 23, 42, 0.22);
+  }
+  .uk-dock-min::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #002395 0%, #002395 33.33%, #ffffff 33.33%, #ffffff 66.66%, #ed2939 66.66%, #ed2939 100%);
+    pointer-events: none;
   }
   .uk-min-main {
     display: inline-flex;
@@ -1908,10 +1947,10 @@
     cursor: pointer;
     text-align: left;
     padding: 6px 0;
-    font-family: var(--sans);
+    font-family: var(--serif);
   }
   .uk-min-title {
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -1919,15 +1958,19 @@
   }
   .uk-min-pill {
     font-family: var(--mono);
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #6ee7b7;
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(16, 185, 129, 0.28);
-    padding: 2px 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--blue);
+    background: rgba(0, 0, 145, 0.06);
+    border: 1px solid rgba(0, 0, 145, 0.2);
+    padding: 2px 7px;
     border-radius: 4px;
     white-space: nowrap;
     flex-shrink: 0;
+  }
+  :global([data-theme="dark"]) .uk-min-pill {
+    background: rgba(96, 165, 250, 0.14);
+    border-color: rgba(96, 165, 250, 0.3);
   }
 
   /* Gmail-compose floating window */
@@ -1937,10 +1980,10 @@
     width: min(520px, calc(100vw - 24px));
     height: min(600px, calc(100vh - 80px));
     border-bottom: none;
-    border-radius: 10px 10px 0 0;
+    border-radius: 8px 8px 0 0;
   }
 
-  /* Full-height Right Sidepanel (pushes site left on >= 980px) */
+  /* Full-height Right Sidepanel — flat Swiss-French editorial hairline */
   .uk-dock-side {
     top: 0;
     right: 0;
@@ -1949,8 +1992,9 @@
     border-top: none;
     border-right: none;
     border-bottom: none;
+    border-left: 1px solid var(--border);
     border-radius: 0;
-    box-shadow: -8px 0 30px -12px rgba(6, 11, 28, 0.22);
+    box-shadow: none;
   }
   /* Fullscreen Executive Cockpit */
   .uk-dock-full {
@@ -1978,18 +2022,19 @@
   .uk-head-brand {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    color: #ffffff;
-    font-size: 0.92rem;
+    gap: 8px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.98rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     text-decoration: none;
     flex-shrink: 0;
   }
-  .uk-head-brand:hover { text-decoration: none; opacity: 0.92; }
+  .uk-head-brand:hover { text-decoration: none; opacity: 0.9; }
   .uk-head-brand b {
     font-family: var(--mono);
-    color: #93c5fd;
+    color: var(--blue);
   }
   .uk-pill-link {
     display: inline-flex;
@@ -1998,29 +2043,41 @@
   }
   .uk-pill-link:hover { text-decoration: none; }
   .uk-head.is-standalone {
-    background: var(--surface);
-    color: var(--text);
-    border-bottom: 1px solid var(--border);
-    padding: 9px 18px;
+    border-top: none;
+    padding: 10px 18px;
   }
-  .uk-head.is-standalone .uk-head-sub {
-    color: var(--text-soft);
+  .uk-editorial-vignette {
+    margin: auto 0 0;
+    padding: 14px 10px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    user-select: none;
   }
-  .uk-head.is-standalone .uk-pill-btn {
-    border-color: var(--border);
-    background: var(--surface-2);
-    color: var(--text);
+  .uk-editorial-vignette img {
+    display: block;
+    width: 100%;
+    max-width: 245px;
+    height: auto;
+    mix-blend-mode: multiply;
+    opacity: 0.88;
   }
-  .uk-head.is-standalone .uk-pill-btn:hover {
-    border-color: var(--blue);
-    color: var(--blue);
+  .uk-editorial-vignette.uk-editorial-wide img {
+    max-width: 420px;
   }
-  .uk-head.is-standalone .uk-icon-btn {
-    color: var(--text-soft);
+  :global([data-theme="dark"]) .uk-editorial-vignette img {
+    filter: invert(1) hue-rotate(180deg) brightness(0.96);
+    mix-blend-mode: screen;
+    opacity: 0.65;
   }
-  .uk-head.is-standalone .uk-icon-btn:hover {
-    background: var(--surface-2);
-    color: var(--text);
+  .uk-editorial-vignette figcaption {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 0.78rem;
+    color: var(--muted);
+    text-align: center;
   }
   @media (max-width: 920px) {
     .uk-dock-standalone {
@@ -2126,17 +2183,28 @@
     text-align: center;
   }
 
-  /* Dark editorial chrome bar */
+  /* Editorial paper-white header matching impots.dev (clean 4px tricolor top rule via ::before) */
   .uk-head {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px 12px 10px 14px;
-    background: #0a1022;
-    color: #f1f5f9;
-    border-bottom: 1px solid rgba(148, 175, 235, 0.16);
+    padding: 14px 12px 10px 14px;
+    background: var(--surface);
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
     flex-shrink: 0;
+  }
+  .uk-head:not(.is-standalone)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #002395 0%, #002395 33.33%, #ffffff 33.33%, #ffffff 66.66%, #ed2939 66.66%, #ed2939 100%);
+    pointer-events: none;
   }
   .uk-head-left {
     display: flex;
@@ -2152,9 +2220,12 @@
     min-width: 0;
   }
   .uk-head-name {
-    font-size: 0.88rem;
-    font-weight: 700;
+    font-family: var(--serif);
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
     line-height: 1.2;
+    color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2162,7 +2233,7 @@
   .uk-head-sub {
     font-family: var(--mono);
     font-size: 11px;
-    color: #a5b4d4;
+    color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2170,19 +2241,19 @@
   .uk-head-sep {
     width: 1px;
     height: 16px;
-    background: rgba(148, 175, 235, 0.2);
+    background: var(--border);
     margin: 0 2px;
   }
 
   .uk-led {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 99px;
     flex-shrink: 0;
   }
-  .uk-led.is-wasm { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
-  .uk-led.is-cli { background: #60a5fa; }
-  .uk-led.is-busy { background: #fbbf24; animation: ukPulse 0.9s infinite; }
+  .uk-led.is-wasm { background: var(--green); }
+  .uk-led.is-cli { background: var(--blue); }
+  .uk-led.is-busy { background: var(--amber); animation: ukPulse 0.9s infinite; }
   @keyframes ukPulse {
     0%, 100% { opacity: 1; transform: scale(1); }
     50% { opacity: 0.45; transform: scale(0.82); }
@@ -2195,36 +2266,37 @@
     flex-shrink: 0;
   }
   .uk-pill-btn {
-    height: 26px;
-    padding: 0 8px;
+    height: 28px;
+    padding: 0 9px;
     border-radius: 5px;
-    border: 1px solid rgba(148, 175, 235, 0.28);
-    background: rgba(255, 255, 255, 0.06);
-    color: #e2e8f0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: background 0.14s ease, border-color 0.14s ease;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   }
-  .uk-pill-btn:hover { background: rgba(96, 165, 250, 0.2); border-color: rgba(96, 165, 250, 0.5); }
+  .uk-pill-btn:hover { background: var(--surface-2); border-color: var(--border-hi); color: var(--blue); }
   .uk-icon-btn {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 5px;
     border: 1px solid transparent;
     background: transparent;
-    color: #cbd5e1;
+    color: var(--text-soft);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background 0.14s ease, color 0.14s ease;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
   }
-  .uk-icon-btn:hover { background: rgba(255, 255, 255, 0.11); color: #ffffff; }
-  .uk-icon-btn.is-active { background: rgba(96, 165, 250, 0.22); color: #93c5fd; }
-  .uk-icon-btn.is-danger:hover { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+  .uk-icon-btn:hover { background: var(--surface-2); border-color: var(--border); color: var(--text); }
+  .uk-icon-btn.is-active { background: rgba(0, 0, 145, 0.07); color: var(--blue); border-color: rgba(0, 0, 145, 0.22); }
+  :global([data-theme="dark"]) .uk-icon-btn.is-active { background: rgba(96, 165, 250, 0.16); color: var(--blue); border-color: rgba(96, 165, 250, 0.3); }
+  .uk-icon-btn.is-danger:hover { background: rgba(201, 25, 30, 0.08); color: var(--red); border-color: rgba(201, 25, 30, 0.25); }
 
   /* Tabs bar */
   .uk-tabs-bar {
@@ -2399,23 +2471,33 @@
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 700;
-    color: var(--green);
-    background: rgba(5, 150, 105, 0.10);
-    border: 1px solid rgba(5, 150, 105, 0.28);
+    color: var(--blue);
+    background: rgba(0, 0, 145, 0.05);
+    border: 1px solid rgba(0, 0, 145, 0.22);
     padding: 3px 8px;
     border-radius: 5px;
     white-space: nowrap;
     flex-shrink: 0;
     cursor: pointer;
-    transition: background 0.14s ease, border-color 0.14s ease;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   }
   .uk-euros-chip:hover {
-    background: rgba(5, 150, 105, 0.18);
-    border-color: var(--green);
+    background: var(--blue-deep);
+    border-color: var(--blue-deep);
+    color: #ffffff;
+  }
+  :global([data-theme="dark"]) .uk-euros-chip {
+    background: rgba(96, 165, 250, 0.12);
+    border-color: rgba(96, 165, 250, 0.3);
+  }
+  :global([data-theme="dark"]) .uk-euros-chip:hover {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #060913;
   }
   .uk-xp-track {
     flex: 1;
-    height: 6px;
+    height: 4px;
     border-radius: 99px;
     background: var(--border);
     overflow: hidden;
@@ -2424,17 +2506,18 @@
   .uk-xp-fill {
     height: 100%;
     border-radius: 99px;
-    background: linear-gradient(90deg, var(--blue) 0%, var(--green) 100%);
+    background: var(--blue);
     transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .uk-xp-toast {
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 600;
-    color: var(--green);
-    background: rgba(5, 150, 105, 0.08);
-    border: 1px solid rgba(5, 150, 105, 0.24);
-    border-radius: 5px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 2.5px solid var(--blue);
+    border-radius: 4px;
     padding: 5px 9px;
   }
   .uk-missions-box {
@@ -2487,13 +2570,13 @@
   }
   .uk-mission-item.is-done .uk-mission-xp { color: var(--green); }
 
-  /* Main scrollable workspace */
+  /* Main scrollable workspace — pure editorial canvas */
   .uk-body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     padding: 14px;
-    background: var(--bg-elev);
+    background: var(--bg);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -2505,7 +2588,7 @@
     border-bottom: 1px solid var(--border);
   }
 
-  /* Tier 1: 4 Live KPI Switcher Cards */
+  /* Tier 1: 4 Live KPI Switcher Cards — flat architectural hairlines */
   .uk-hero-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2516,7 +2599,7 @@
     flex-direction: column;
     gap: 3px;
     padding: 11px 12px;
-    border-radius: 7px;
+    border-radius: var(--radius);
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
@@ -2525,16 +2608,17 @@
     font-family: var(--sans);
     min-width: 0;
     container-type: inline-size;
-    transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
+    transition: border-color 0.14s ease, background 0.14s ease;
   }
   .uk-hero-card:hover {
-    border-color: var(--blue);
-    transform: translateY(-1px);
+    border-color: var(--border-hi);
+    background: var(--surface-2);
   }
   .uk-hero-card.is-selected {
     border-color: var(--blue);
-    box-shadow: 0 0 0 1px var(--blue), 0 4px 12px -6px rgba(0, 0, 145, 0.25);
-    background: var(--surface);
+    border-top: 2.5px solid var(--blue);
+    box-shadow: none;
+    background: var(--surface-2);
   }
   .uk-hero-top {
     display: flex;
@@ -3096,10 +3180,10 @@
       bottom: max(10px, env(safe-area-inset-bottom));
       width: auto;
       height: 48px;
-      border-radius: 10px;
-      border-bottom: 1px solid rgba(148, 175, 235, 0.26);
-      box-shadow: 0 12px 32px -6px rgba(6, 11, 28, 0.45);
-      padding: 0 10px 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.25);
+      padding: 3px 10px 0 14px;
     }
     .uk-dock-compose {
       top: 52px;
