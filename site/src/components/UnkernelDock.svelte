@@ -569,9 +569,122 @@
     ];
   });
 
-  let detailActions = $derived(
-    t.calcActions.filter((a) => !['profile', 'aides', 'optimize', 'succession'].includes(a.key)),
-  );
+  let detailTiles = $derived.by(() => {
+    const isEn = lang === 'en';
+    const isDe = lang === 'de';
+    const isEs = lang === 'es';
+    const L = (fr: string, en: string, de: string, es: string) => (isEn ? en : isDe ? de : isEs ? es : fr);
+    return [
+      {
+        key: 'salaire',
+        title: L('Salaire & RGDU', 'Salary & RGDU', 'Gehalt & RGDU', 'Salario y RGDU'),
+        val: synth ? `${fmtEur(synth.sal.netMensuelApresIR, lang, 0)}/m` : '—',
+        ref: 'CSS L241-13',
+        tone: synth?.sal.above3Smic ? ('alert' as const) : ('base' as const),
+      },
+      {
+        key: 'ir',
+        title: L('IR 2026', 'Income Tax', 'Einkommenst.', 'IRPF 2026'),
+        val: synth ? fmtEur(synth.irApresNiches, lang, 0) : '—',
+        ref: 'CGI Art. 197',
+        tone: 'base' as const,
+      },
+      {
+        key: 'niches',
+        title: L('Niches fiscales', 'Tax Credits', 'Abzüge (10k)', 'Deducciones'),
+        val: synth ? (synth.niches.totalRetenuEuros > 0 ? `−${fmtEur(synth.niches.totalRetenuEuros, lang, 0)}` : '0\u202f€') : '—',
+        ref: 'CGI 200-0 A',
+        tone: (synth?.niches.totalRetenuEuros ?? 0) > 0 ? ('good' as const) : ('base' as const),
+      },
+      {
+        key: 'pfu',
+        title: L('PFU vs Barème', 'PFU vs Scale', 'PFU vs Tarif', 'PFU vs Escala'),
+        val: synth ? (draft.dividendesBruts > 0 ? (synth.pfu.winnerIsBar ? L('Barème', 'Scale', 'Tarif', 'Escala') : 'PFU 31,4 %') : '0\u202f€ div.') : '—',
+        ref: 'CGI 200 A',
+        tone: 'base' as const,
+      },
+      {
+        key: 'per',
+        title: L('Plafond PER', 'PER 2026 Cap', 'PER-Limit', 'Tope PER'),
+        val: synth ? (synth.per.economieEntree > 0 ? `−${fmtEur(synth.per.economieEntree, lang, 0)}` : fmtEur(synth.per.plafondTotal, lang, 0)) : '—',
+        ref: 'CGI 163 quat.',
+        tone: (synth?.per.economieEntree ?? 0) > 0 ? ('good' as const) : ('base' as const),
+      },
+      {
+        key: 'ifi',
+        title: L('IFI 2026', 'Wealth Tax IFI', 'IFI 2026', 'IFI 2026'),
+        val: synth ? ((estate?.ifiEstime ?? synth.ifi.ifiEuros) > 0 ? fmtEur(estate?.ifiEstime ?? synth.ifi.ifiEuros, lang, 0) : L('0 € (exo.)', '€0 (exempt)', '0 € (frei)', '0 € (exento)')) : '—',
+        ref: 'CGI Art. 964',
+        tone: (estate?.ifiEstime ?? synth?.ifi.ifiEuros ?? 0) > 0 ? ('alert' as const) : ('good' as const),
+      },
+    ];
+  });
+
+  let topInsight = $derived.by(() => {
+    const isEn = lang === 'en';
+    if (estate?.concubinageRisque60) {
+      return {
+        tone: 'alert' as const,
+        tag: isEn ? 'Priority alert' : 'Alerte prioritaire',
+        text: isEn
+          ? 'Unmarried partners face 60% inheritance tax — PACS + will drops it to 0%.'
+          : 'Union libre : 60 % de droits entre partenaires — PACS + testament ramène à 0 %.',
+        actionKey: 'succession',
+        cta: isEn ? 'Inspect →' : 'Voir le calcul →',
+      };
+    }
+    if (synth?.sal.above3Smic && draft.salaireBrutAnnuel <= 72000) {
+      return {
+        tone: 'alert' as const,
+        tag: 'CSS L241-13',
+        text: isEn
+          ? 'Just above the 3×SMIC RGDU employer cliff (+€1,313 sudden jump).'
+          : 'Juste au-dessus de la falaise RGDU 3×SMIC (+1 313 € de saut employeur).',
+        actionKey: 'salaire',
+        cta: isEn ? 'Inspect cliff →' : 'Voir la falaise →',
+      };
+    }
+    const best = optSummary?.suggestions[0];
+    if (best && best.estimatedSavingsEuros > 0) {
+      return {
+        tone: 'blue' as const,
+        tag: isEn ? 'Top lever' : 'Levier n°1',
+        text: `${best.title} (−${fmtEur(best.estimatedSavingsEuros, lang, 0)})`,
+        actionKey: 'optimize',
+        cta: isEn ? 'Open levers →' : 'Voir les leviers →',
+      };
+    }
+    return null;
+  });
+
+  let profileByteSize = $derived.by(() => {
+    try {
+      return new TextEncoder().encode(JSON.stringify(draft)).length;
+    } catch {
+      return 0;
+    }
+  });
+
+  let logsCopied = $state(false);
+  function copyMachineLogs() {
+    try {
+      navigator.clipboard?.writeText(logs.join('\n'));
+      logsCopied = true;
+      setTimeout(() => { logsCopied = false; }, 1800);
+    } catch {}
+  }
+
+  let machineRecipes = $derived.by(() => {
+    const isEn = lang === 'en';
+    return [
+      { title: isEn ? 'Inspect RAM profile' : 'Inspecter le profil RAM', cmd: 'cat /impots/profile.json', tag: 'cat' },
+      { title: isEn ? 'Verify ML-DSA-87 seal' : 'Vérifier signature PQ', cmd: 'impots-pq verify', tag: 'verify' },
+      { title: isEn ? 'Full 2026 CLI synthesis' : 'Synthèse complète CLI', cmd: 'impots-calc profile', tag: 'profile' },
+      { title: isEn ? 'Kernel & 9p mount' : 'Système & montage 9p', cmd: 'uname -a && ls -la /impots', tag: 'uname' },
+      { title: isEn ? '2027 sunset cliffs audit' : 'Audit falaises 2027', cmd: 'impots-audit sunset', tag: 'sunset' },
+      { title: isEn ? 'Tax optimization report' : 'Audit optimisation IR', cmd: 'impots-calc optimize', tag: 'optimize' },
+    ];
+  });
 
   let synth = $derived.by(() => {
     if (!draft) return null;
@@ -1573,8 +1686,8 @@
       </div>
 
       <!-- Main Workspace Shell (1-col vertical in compose/sidepanel; 2-col split in fullscreen or standalone /cockpit) -->
-      <div class="uk-shell {(standalone || dockMode === 'fullscreen') && activeTab !== 'machine' ? 'is-split' : ''}">
-      <div class="uk-body {activeTab === 'machine' ? 'is-machine-full' : ''}">
+      <div class="uk-shell {standalone || dockMode === 'fullscreen' ? 'is-split' : ''}">
+      <div class="uk-body {activeTab === 'machine' && !standalone && dockMode !== 'fullscreen' ? 'is-machine-full' : ''}">
         {#if activeTab === 'calc'}
           <!-- Tier 1: 4 Live KPI Switcher Cards -->
           <div class="uk-hero-grid">
@@ -1595,6 +1708,21 @@
             {/each}
           </div>
 
+          <!-- Priority Insight Callout -->
+          {#if topInsight}
+            <button
+              type="button"
+              class="bl-insight {topInsight.tone === 'alert' ? 'is-alert' : ''}"
+              onclick={() => runProfileAction(topInsight.actionKey)}
+            >
+              <div class="bl-insight-copy">
+                <span class="bl-insight-tag">{topInsight.tag}</span>
+                <span class="bl-insight-text">{topInsight.text}</span>
+              </div>
+              <span class="bl-insight-cta">{topInsight.cta}</span>
+            </button>
+          {/if}
+
           <!-- Tier 2: Active Result Card IMMEDIATELY visible right below KPI cards (in non-fullscreen/non-standalone) -->
           {#if !standalone && dockMode !== 'fullscreen' && activeResult}
             <div class="uk-result-stage">
@@ -1609,34 +1737,41 @@
             </div>
           {/if}
 
-          <!-- Tier 3: Compact Detailed Simulator Chips -->
+          <!-- Tier 3: Live 6-Module Detailed Simulator Grid -->
           <div class="uk-detail-section">
-            <span class="uk-detail-label">{t.detailedTitle}</span>
-            <div class="uk-detail-chips">
-              {#each detailActions as act}
+            <div class="bl-detail-head">
+              <span class="uk-detail-label">{t.detailedTitle}</span>
+              <span class="bl-detail-note">6 modules Lean 4</span>
+            </div>
+            <div class="bl-detail-grid">
+              {#each detailTiles as tile}
                 <button
                   type="button"
-                  class="uk-detail-chip {activeResult?.kind === act.key ? 'is-selected' : ''}"
-                  onclick={() => runProfileAction(act.key)}
+                  class="bl-detail-tile {activeResult?.kind === tile.key ? 'is-selected' : ''}"
+                  onclick={() => runProfileAction(tile.key)}
                   disabled={runningCmd}
-                  title={act.sub}
                 >
-                  {act.title}
+                  <div class="bl-tile-top">
+                    <span class="bl-tile-title">{tile.title}</span>
+                    <span class="bl-tile-ref">{tile.ref}</span>
+                  </div>
+                  <strong class="bl-tile-val {tile.tone === 'good' ? 'is-good' : tile.tone === 'alert' ? 'is-alert' : ''}">{tile.val}</strong>
                 </button>
               {/each}
             </div>
           </div>
 
-          <div class="uk-foot-links">
-            {#if !standalone}
-              <a href={localePath(lang, '/cockpit')}>{t.openCockpit}</a>
-            {:else}
-              <a href={localePath(lang, '/profile')}>{t.fullProfile}</a>
-            {/if}
+          <!-- Quick Dossier & Navigation Strip -->
+          <div class="bl-actions-bar">
+            <button type="button" class="bl-act-btn" onclick={handleDownloadPdf}>PDF A4</button>
+            <button type="button" class="bl-act-btn" onclick={handlePrintDossier}>Imprimer</button>
             {#if session || lockedVault}
-              <button type="button" class="uk-link-btn" onclick={exportEncryptedVault}>{t.exportBtn}</button>
+              <button type="button" class="bl-act-btn" onclick={exportEncryptedVault}>{t.exportBtn}</button>
+            {/if}
+            {#if !standalone}
+              <a href={localePath(lang, '/cockpit')} class="bl-act-btn is-accent">{t.openCockpit}</a>
             {:else}
-              <a href={localePath(lang, '/profile')} class="uk-link-btn" style="text-decoration:none;">Sceller Coffre PQ →</a>
+              <a href={localePath(lang, '/profile')} class="bl-act-btn is-accent">{session ? t.fullProfile : 'Sceller Coffre PQ →'}</a>
             {/if}
           </div>
 
@@ -2138,32 +2273,66 @@
             </figure>
           {/if}
         {:else}
-          <!-- Machine tab: Linux 7.x Wasm controls, Auto-run & quick CLI presets -->
-          <div class="uk-machine-top">
-            {#if vmState === 'wasm'}
-              <button type="button" class="uk-btn-ghost is-wasm-live" onclick={haltWasmKernel}>● {t.haltWasm} ({bootMs ?? 0}ms)</button>
-            {:else}
-              <button type="button" class="uk-btn-primary" onclick={bootWasmKernel} disabled={vmState === 'booting'}>
-                {vmState === 'booting' ? (bootPhase || t.booting) : `▶ ${t.bootWasm}`}
-              </button>
-            {/if}
-            <label class="uk-autorun" title="Recalculer automatiquement lors des modifications">
-              <input type="checkbox" bind:checked={autoRun} />
-              <span>{t.autoRun}</span>
-            </label>
+          <!-- Machine tab: Authoritative Air-Gapped Linux 7.x & Telemetry Panel -->
+          <div class="mc-card">
+            <div class="mc-head">
+              <div>
+                <strong class="mc-title">Noyau unkernel.dev (Linux 7.x)</strong>
+                <span class="mc-sub">
+                  {vmState === 'wasm'
+                    ? `VM WebAssembly active (${bootMs ?? 0} ms) · 0 réseau`
+                    : vmState === 'booting'
+                      ? (bootPhase || t.booting)
+                      : 'Moteur CLI déterministe local (prêt au boot Linux 7.x)'}
+                </span>
+              </div>
+              {#if vmState === 'wasm'}
+                <button type="button" class="uk-btn-ghost is-wasm-live" onclick={haltWasmKernel}>● {t.haltWasm}</button>
+              {:else}
+                <button type="button" class="uk-btn-primary" onclick={bootWasmKernel} disabled={vmState === 'booting'}>
+                  {vmState === 'booting' ? t.booting : `▶ ${t.bootWasm}`}
+                </button>
+              {/if}
+            </div>
+
+            <div class="mc-telemetry">
+              <div class="mc-stat">
+                <span class="mc-stat-k">Isolation COOP/COEP</span>
+                <strong class="mc-stat-v {hasCoi ? 'is-good' : ''}">{hasCoi ? 'Air-gap actif' : 'Standard'}</strong>
+              </div>
+              <div class="mc-stat">
+                <span class="mc-stat-k">Runtime Wasm</span>
+                <strong class="mc-stat-v">{vmState === 'wasm' ? 'Linux 7.x' : hasJspi ? 'JSPI prêt' : 'CLI natif'}</strong>
+              </div>
+              <div class="mc-stat">
+                <span class="mc-stat-k">Montage 9p RAM</span>
+                <strong class="mc-stat-v">{profileByteSize} octets</strong>
+              </div>
+            </div>
+
+            <div class="mc-toggle-row">
+              <label class="pf-switch">
+                <input type="checkbox" bind:checked={autoRun} />
+                <span class="pf-switch-track" aria-hidden="true"></span>
+                <span>Recalcul automatique lors des modifications</span>
+              </label>
+              <a href={localePath(lang, '/sandbox')} class="mc-link">Sandbox complète →</a>
+            </div>
           </div>
-          <div class="uk-machine-presets">
-            <button type="button" onclick={() => executeCommand('uname -a && ls -la /impots', 'uname')}>uname &amp; ls /impots</button>
-            <button type="button" onclick={() => executeCommand('cat /impots/profile.json', 'cat')}>cat profile.json</button>
-            <button type="button" onclick={() => executeCommand('impots-calc profile', 'profile')}>impots-calc profile</button>
-            <button type="button" onclick={() => executeCommand('impots-pq verify', 'verify')}>impots-pq verify</button>
-            <button type="button" onclick={() => executeCommand('impots-audit sunset', 'sunset')}>audit sunset</button>
-            <button type="button" onclick={() => { logs = []; }}>{t.clear}</button>
-          </div>
-          <div class="uk-cap-line">
-            <span>COI: {hasCoi ? 'OK' : 'OFF'}</span>
-            <span>JSPI: {hasJspi ? 'OK' : 'CLI'}</span>
-            <span>9p: /impots/profile.json</span>
+
+          <div class="mc-recipes-section">
+            <div class="bl-detail-head">
+              <span class="uk-detail-label">Commandes vérifiables (1 clic)</span>
+              <span class="bl-detail-note">/impots/profile.json</span>
+            </div>
+            <div class="mc-recipes-grid">
+              {#each machineRecipes as rec}
+                <button type="button" class="mc-recipe-btn" onclick={() => executeCommand(rec.cmd, rec.tag)} disabled={runningCmd}>
+                  <strong>{rec.title}</strong>
+                  <code>$ {rec.cmd}</code>
+                </button>
+              {/each}
+            </div>
           </div>
         {/if}
 
@@ -2230,6 +2399,7 @@
           </button>
           <div class="uk-console-tools">
             {#if activeTab === 'machine' || consoleExpanded}
+              <button type="button" onclick={copyMachineLogs}>{logsCopied ? 'Copié ✓' : 'Copier'}</button>
               <button type="button" onclick={() => { logs = []; }}>{t.clear}</button>
             {/if}
             {#if activeTab !== 'machine'}
@@ -2759,17 +2929,6 @@
     border-color: var(--blue);
     color: #060913;
   }
-  .uk-autorun {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-family: var(--mono);
-    font-size: 11px;
-    color: var(--text-soft);
-    cursor: pointer;
-    user-select: none;
-  }
-  .uk-autorun input { accent-color: var(--blue); }
 
   /* Profile Context + Gamified Mastery Strip */
   .uk-gamify {
@@ -3049,12 +3208,75 @@
     flex-shrink: 0;
   }
 
-  /* Tier 3: Detailed Simulators Pills */
+  /* Priority Insight Callout inside Bilan 2026 */
+  .bl-insight {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    background: var(--surface-2);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .bl-insight:hover {
+    border-color: var(--blue);
+    background: var(--surface);
+  }
+  .bl-insight.is-alert {
+    border-left-color: var(--red);
+  }
+  .bl-insight-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .bl-insight-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--blue);
+  }
+  .bl-insight.is-alert .bl-insight-tag {
+    color: var(--red);
+  }
+  .bl-insight-text {
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.32;
+    color: var(--text);
+  }
+  .bl-insight-cta {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--blue);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Tier 3: Live 6-Module Detailed Simulator Grid */
   .uk-detail-section {
     display: flex;
     flex-direction: column;
     gap: 7px;
     padding-top: 2px;
+  }
+  .bl-detail-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
   }
   .uk-detail-label {
     font-family: var(--mono);
@@ -3064,58 +3286,119 @@
     letter-spacing: 0.05em;
     color: var(--muted);
   }
-  .uk-detail-chips {
+  .bl-detail-note {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .bl-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .bl-detail-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--sans);
+    min-width: 0;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .bl-detail-tile:hover {
+    border-color: var(--border-hi);
+    background: var(--surface-2);
+  }
+  .bl-detail-tile.is-selected {
+    border-color: var(--blue);
+    border-left: 2.5px solid var(--blue);
+    background: var(--surface-2);
+  }
+  .bl-tile-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .bl-tile-title {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bl-detail-tile.is-selected .bl-tile-title { color: var(--blue); font-weight: 700; }
+  .bl-tile-ref {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .bl-tile-val {
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .bl-tile-val.is-good { color: var(--green); }
+  .bl-tile-val.is-alert { color: var(--red); }
+
+  /* Quick Dossier & Navigation Action Strip */
+  .bl-actions-bar {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
   }
-  .uk-detail-chip {
-    padding: 5px 10px;
+  .bl-act-btn {
+    padding: 6px 10px;
     border-radius: 5px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text-soft);
-    font-family: var(--sans);
-    font-size: 0.77rem;
+    font-family: var(--mono);
+    font-size: 11px;
     font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
     transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
   }
-  .uk-detail-chip:hover {
+  .bl-act-btn:hover {
     border-color: var(--blue);
     color: var(--blue);
+    text-decoration: none;
   }
-  .uk-detail-chip.is-selected {
+  .bl-act-btn.is-accent {
+    margin-left: auto;
+    border-color: rgba(0, 0, 145, 0.26);
+    background: rgba(0, 0, 145, 0.05);
+    color: var(--blue);
+  }
+  .bl-act-btn.is-accent:hover {
     background: var(--blue-deep);
     border-color: var(--blue-deep);
     color: #ffffff;
   }
-  :global([data-theme="dark"]) .uk-detail-chip.is-selected {
+  :global([data-theme="dark"]) .bl-act-btn.is-accent {
+    border-color: rgba(96, 165, 250, 0.34);
+    background: rgba(96, 165, 250, 0.12);
+  }
+  :global([data-theme="dark"]) .bl-act-btn.is-accent:hover {
     background: var(--blue);
-    border-color: var(--blue);
     color: #060913;
   }
-
-  .uk-foot-links {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: var(--mono);
-    font-size: 11.5px;
-    padding-top: 8px;
-    border-top: 1px solid var(--border);
-  }
-  .uk-foot-links a { color: var(--blue); font-weight: 600; }
-  .uk-link-btn {
-    border: none;
-    background: transparent;
-    color: var(--text-soft);
-    font-family: var(--mono);
-    font-size: 11.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .uk-link-btn:hover { color: var(--blue); }
 
   /* Quick-Start Profile Presets Strip */
   .pf-presets {
@@ -3523,12 +3806,6 @@
     outline-offset: 2px;
   }
 
-  .uk-machine-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
   .uk-btn-ghost.is-wasm-live {
     border-color: rgba(15, 107, 75, 0.45);
     color: var(--green);
@@ -3737,29 +4014,136 @@
     color: var(--red);
   }
 
-  /* Machine tab presets */
-  .uk-machine-presets {
+  /* Machine tab — Air-Gapped Linux 7.x Telemetry & Command Recipes */
+  .mc-card {
+    padding: 13px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
     display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+    flex-direction: column;
+    gap: 12px;
   }
-  .uk-machine-presets button {
-    padding: 4px 8px;
-    border-radius: 4px;
+  .mc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .mc-head > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .mc-title {
+    font-family: var(--serif);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .mc-sub {
+    font-size: 11.5px;
+    color: var(--text-soft);
+  }
+  .mc-telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 9px 10px;
+    border-radius: 5px;
     border: 1px solid var(--border);
     background: var(--surface-2);
-    color: var(--text-soft);
+  }
+  .mc-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .mc-stat-k {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mc-stat-v {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mc-stat-v.is-good { color: var(--green); }
+  .mc-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .mc-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue);
+  }
+  .mc-recipes-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mc-recipes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .mc-recipe-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .mc-recipe-btn:hover {
+    border-color: var(--blue);
+    background: var(--surface-2);
+  }
+  .mc-recipe-btn strong {
+    font-family: var(--sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .mc-recipe-btn code {
     font-family: var(--mono);
     font-size: 10.5px;
-    cursor: pointer;
+    color: var(--blue);
+    background: transparent;
+    border: none;
+    padding: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
-  .uk-machine-presets button:hover { border-color: var(--blue); color: var(--blue); }
-  .uk-cap-line {
-    display: flex;
-    gap: 10px;
-    font-family: var(--mono);
-    font-size: 10px;
-    color: var(--muted);
+  @media (max-width: 520px) {
+    .mc-telemetry { grid-template-columns: 1fr; }
+    .mc-recipes-grid { grid-template-columns: 1fr; }
   }
 
   /* Persistent Bottom Live Unkernel Machine Console */
