@@ -29,6 +29,7 @@
     type PQVaultRecord,
   } from '../lib/pqVault';
   import { runImpotsAudit, runImpotsCalc, runImpotsPq } from '../lib/unkernelCommands';
+  import DockResultCard, { type RichCalcKind, type RichCalcRun } from './DockResultCard.svelte';
   import ov from '../data/overview.json';
 
   interface Props {
@@ -254,16 +255,18 @@
   let unlockBusy = $state(false);
   let unlockErr = $state('');
 
-  let dockMode = $state<DockMode>('compose');
+  let dockMode = $state<DockMode>('sidepanel');
   let activeTab = $state<DockTab>('calc');
   let profileSubTab = $state(0);
-  let panelWidth = $state(460);
+  let panelWidth = $state(470);
   let consoleExpanded = $state(true);
   let autoRun = $state(true);
   let dirty = $state(false);
   let saving = $state(false);
   let savedFlash = $state(false);
   let saveErr = $state('');
+  let activeResult = $state<RichCalcRun | null>(null);
+  let runSeq = 0;
 
   // Unkernel live machine state
   let vmState = $state<'cli' | 'booting' | 'wasm' | 'error'>('cli');
@@ -426,7 +429,43 @@
     appendLog('[unkernel.dev] Linux 7.x VM halted & guest RAM released.');
   }
 
-  async function executeCommand(raw: string, tag?: string) {
+  function parseRichRun(cmd: string, durationMs: number, engine: 'wasm' | 'cli', explicitKind?: RichCalcKind): RichCalcRun | null {
+    const tokens = cmd.trim().split(/\s+/);
+    const bin = (tokens[0] || '').toLowerCase();
+    const sub = (tokens[1] || '').toLowerCase();
+    const n1 = Number(tokens[2]);
+    const n2 = Number(tokens[3]);
+    let kind: RichCalcKind | null = explicitKind ?? null;
+    if (!kind) {
+      if (bin === 'impots-calc') {
+        if (sub === 'profile' || sub === 'salaire' || sub === 'ir' || sub === 'niches' || sub === 'pfu' || sub === 'per' || sub === 'ifi') {
+          kind = sub;
+        }
+      } else if (bin === 'impots-pq') {
+        kind = 'pq';
+      } else if (bin === 'impots-audit' && sub === 'sunset') {
+        kind = 'sunset';
+      } else if (bin === 'cat' && sub === '/impots/profile.json') {
+        kind = 'cat';
+      }
+    }
+    if (!kind) return null;
+    return {
+      id: ++runSeq,
+      kind,
+      cmd,
+      durationMs,
+      engine,
+      overrideNum: Number.isFinite(n1) ? n1 : undefined,
+      overrideNum2: Number.isFinite(n2) ? n2 : undefined,
+      sitOverride:
+        kind === 'ir' && tokens[3] && ['celib', 'couple', 'couple1', 'couple2', 'couple3', 'parentIsole1'].includes(tokens[3])
+          ? (tokens[3] as SitIR)
+          : undefined,
+    };
+  }
+
+  async function executeCommand(raw: string, tag?: string, explicitKind?: RichCalcKind) {
     const cmd = raw.trim();
     if (!cmd || runningCmd) return;
     if (!consoleExpanded && activeTab !== 'machine') consoleExpanded = true;
@@ -449,6 +488,8 @@
         appendLog(`[exec error] ${err?.message || String(err)}`);
       } finally {
         lastRunMs = Number((performance.now() - t0).toFixed(1));
+        const parsed = parseRichRun(cmd, lastRunMs, 'wasm', explicitKind);
+        if (parsed) activeResult = parsed;
         runningCmd = false;
       }
       return;
@@ -482,6 +523,8 @@
       }
     } finally {
       lastRunMs = Number((performance.now() - t0).toFixed(1));
+      const parsed = parseRichRun(cmd, lastRunMs, 'cli', explicitKind);
+      if (parsed) activeResult = parsed;
       runningCmd = false;
     }
   }
@@ -491,11 +534,12 @@
     const sal = synth?.sal;
     switch (key) {
       case 'profile':
-        executeCommand('impots-calc profile', 'profile');
+        executeCommand('impots-calc profile', 'profile', 'profile');
         break;
       case 'salaire':
         executeCommand(
           `impots-calc salaire ${Math.round(draft.salaireBrutAnnuel)} ${draft.estCadre ? 'cadre' : 'non-cadre'}${draft.effectif50Plus ? ' 50+' : ''}`,
+          'salaire',
           'salaire',
         );
         break;
@@ -503,31 +547,33 @@
         executeCommand(
           `impots-calc ir ${Math.round(sal ? sal.netAvantIREuros : draft.salaireBrutAnnuel * 0.78)} ${draft.sitIR}${draft.fraisPro10 ? '' : ' nofp'}`,
           'ir',
+          'ir',
         );
         break;
       case 'niches':
         executeCommand(
           `impots-calc niches ${Math.round(draft.depensesEmploiDomicile)} ${draft.nbEnfantsCharge} ${Math.round(draft.depensesGardeEnfant)} ${Math.round(draft.donColuche)}`,
           'niches',
+          'niches',
         );
         break;
       case 'pfu':
-        executeCommand(`impots-calc pfu ${Math.round(draft.dividendesBruts)} ${draft.tmiEstime}`, 'pfu');
+        executeCommand(`impots-calc pfu ${Math.round(draft.dividendesBruts)} ${draft.tmiEstime}`, 'pfu', 'pfu');
         break;
       case 'per':
-        executeCommand(`impots-calc per ${Math.round(draft.perRevenuProN1)} ${Math.round(draft.perVersement)} ${draft.tmiEstime}`, 'per');
+        executeCommand(`impots-calc per ${Math.round(draft.perRevenuProN1)} ${Math.round(draft.perVersement)} ${draft.tmiEstime}`, 'per', 'per');
         break;
       case 'ifi':
-        executeCommand(`impots-calc ifi ${Math.round(draft.patrimoineImmoNetIFI)}`, 'ifi');
+        executeCommand(`impots-calc ifi ${Math.round(draft.patrimoineImmoNetIFI)}`, 'ifi', 'ifi');
         break;
       case 'pq':
-        executeCommand('impots-pq verify', 'ml-dsa-87');
+        executeCommand('impots-pq verify', 'ml-dsa-87', 'pq');
         break;
       case 'cat':
-        executeCommand('cat /impots/profile.json', '9p-inspect');
+        executeCommand('cat /impots/profile.json', '9p-inspect', 'cat');
         break;
       case 'sunset':
-        executeCommand('impots-audit sunset', 'sunset');
+        executeCommand('impots-audit sunset', 'sunset', 'sunset');
         break;
     }
   }
@@ -606,7 +652,7 @@
       unlockPass = '';
       showQuickUnlock = false;
       setUnlockedSession({ profile: res.profile, keys: res.keys, vault: lockedVault });
-      setMode(dockMode === 'minimized' ? 'compose' : dockMode);
+      setMode(dockMode === 'minimized' ? (window.innerWidth >= 980 ? 'sidepanel' : 'compose') : dockMode);
       appendLog(`[pq-vault] ML-DSA-87 verified & unlocked (${res.keys.fingerprintHex.slice(0, 12)}…)`);
       setTimeout(() => runProfileAction('profile'), 120);
     } catch (e: any) {
@@ -693,6 +739,8 @@
       const savedMode = window.sessionStorage.getItem(MODE_STORAGE_KEY) as DockMode | null;
       if (savedMode === 'minimized' || savedMode === 'compose' || savedMode === 'sidepanel') {
         dockMode = savedMode;
+      } else {
+        dockMode = window.innerWidth >= 980 ? 'sidepanel' : 'compose';
       }
       const savedW = Number(window.sessionStorage.getItem(WIDTH_STORAGE_KEY));
       if (Number.isFinite(savedW) && savedW >= 360 && savedW <= 680) {
@@ -715,10 +763,14 @@
         if (wasLocked) {
           showQuickUnlock = false;
           appendLog(`[session] PQ Profile "${s.profile.label}" mounted in RAM (FP ${s.keys.fingerprintHex.slice(0, 12)}…)`);
+          setTimeout(() => {
+            if (!activeResult && draft) runProfileAction('profile');
+          }, 80);
         }
       } else {
         draft = null;
         dirty = false;
+        activeResult = null;
         sync9pProfile(null);
       }
       syncLayoutClass();
@@ -845,30 +897,14 @@
       <!-- Main Body -->
       <div class="uk-body {activeTab === 'machine' ? 'is-machine-full' : ''}">
         {#if activeTab === 'calc'}
-          {#if synth}
-            <div class="uk-kpi-strip">
-              <div class="uk-kpi">
-                <span class="uk-kpi-val is-good">{fmtEur(synth.sal.netMensuelApresIR, lang, 0)}</span>
-                <span class="uk-kpi-lbl">{t.kpiNet}</span>
-              </div>
-              <div class="uk-kpi">
-                <span class="uk-kpi-val">{fmtEur(synth.irApresNiches, lang, 0)}</span>
-                <span class="uk-kpi-lbl">{t.kpiIr}</span>
-              </div>
-              <div class="uk-kpi">
-                <span class="uk-kpi-val {synth.sal.above3Smic ? 'is-alert' : ''}">{fmtEur(synth.sal.superbrutEuros, lang, 0)}</span>
-                <span class="uk-kpi-lbl">{t.kpiSuper}</span>
-              </div>
-              <div class="uk-kpi">
-                <span class="uk-kpi-val {synth.ifi.ifiEuros > 0 ? 'is-alert' : 'is-good'}">{fmtEur(synth.ifi.ifiEuros, lang, 0)}</span>
-                <span class="uk-kpi-lbl">{t.kpiIfi}</span>
-              </div>
-            </div>
-          {/if}
-
           <div class="uk-calc-grid">
             {#each t.calcActions as act}
-              <button type="button" class="uk-calc-btn" onclick={() => runProfileAction(act.key)} disabled={runningCmd}>
+              <button
+                type="button"
+                class="uk-calc-btn {activeResult?.kind === act.key ? 'is-selected' : ''}"
+                onclick={() => runProfileAction(act.key)}
+                disabled={runningCmd}
+              >
                 <span class="uk-calc-play" aria-hidden="true">▶</span>
                 <span class="uk-calc-copy">
                   <strong>{act.title}</strong>
@@ -1048,6 +1084,19 @@
             <span>COI: {hasCoi ? 'OK' : 'OFF'}</span>
             <span>JSPI: {hasJspi ? 'OK' : 'CLI'}</span>
             <span>9p: /impots/profile.json</span>
+          </div>
+        {/if}
+
+        <!-- Rich Client-Side Calculation Result Card + SVG Graph (directly above the unkernel.dev machine) -->
+        {#if activeResult && activeTab !== 'machine'}
+          <div class="uk-result-stage">
+            <DockResultCard
+              run={activeResult}
+              profile={draft}
+              vault={session.vault}
+              {lang}
+              onDismiss={() => { activeResult = null; }}
+            />
           </div>
         {/if}
       </div>
@@ -1441,40 +1490,6 @@
     border-bottom: 1px solid var(--border);
   }
 
-  /* Compact KPI Strip */
-  .uk-kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    padding: 9px 10px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--surface-2);
-  }
-  .uk-kpi {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    container-type: inline-size;
-  }
-  .uk-kpi-val {
-    font-size: clamp(0.78rem, 15cqi, 1.02rem);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-    white-space: nowrap;
-    color: var(--text);
-  }
-  .uk-kpi-val.is-good { color: var(--green); }
-  .uk-kpi-val.is-alert { color: var(--red); }
-  .uk-kpi-lbl {
-    font-size: 10px;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   /* 1-click Calculation Trigger Grid */
   .uk-calc-grid {
     display: grid;
@@ -1499,6 +1514,19 @@
     border-color: var(--blue);
     background: var(--surface-2);
     transform: translateY(-1px);
+  }
+  .uk-calc-btn.is-selected {
+    border-color: var(--blue);
+    background: rgba(0, 0, 145, 0.05);
+  }
+  :global([data-theme="dark"]) .uk-calc-btn.is-selected {
+    background: rgba(96, 165, 250, 0.12);
+  }
+
+  .uk-result-stage {
+    margin-top: auto;
+    padding-top: 4px;
+    flex-shrink: 0;
   }
   .uk-calc-play {
     font-size: 10px;
@@ -1706,7 +1734,8 @@
     border-top: 1px solid rgba(148, 175, 235, 0.22);
     flex-shrink: 0;
   }
-  .uk-console.is-open { height: 210px; }
+  .uk-console.is-open { height: 176px; }
+  .uk-dock-compose .uk-console.is-open { height: 145px; }
   .uk-console.is-full { flex: 1; min-height: 220px; }
   .uk-console.is-collapsed { height: auto; }
 

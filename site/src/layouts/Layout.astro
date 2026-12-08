@@ -48,9 +48,9 @@ const extraNav = {
     popUnlockedTitle: 'Session active · unkernel.dev',
     popCtaCreate: 'Créer mon coffre PQ →',
     popCtaUnlock: 'Déverrouiller mon profil →',
-    popCtaDock: 'Ouvrir le dock unkernel.dev',
-    popDockSide: 'Ancrer en panneau droit',
-    popDockSideDesc: 'Pousse le site à gauche · profil + machine live',
+    popCtaDock: 'Ouvrir le panneau unkernel.dev',
+    popDockSide: 'Passer en dock flottant',
+    popDockSideDesc: 'Fenêtre compacte en bas à droite (style Gmail)',
     popDockUnlock: 'Déverrouiller dans le dock',
     popDockUnlockDesc: 'Passkey / FIDO2 sans quitter cette page',
     popLock: 'Verrouiller & effacer RAM',
@@ -77,9 +77,9 @@ const extraNav = {
     popUnlockedTitle: 'Unlocked Session · unkernel.dev',
     popCtaCreate: 'Create my PQ vault →',
     popCtaUnlock: 'Unlock my profile →',
-    popCtaDock: 'Open unkernel.dev Dock',
-    popDockSide: 'Dock to Right Sidepanel',
-    popDockSideDesc: 'Pushes site left · live profile + machine',
+    popCtaDock: 'Open unkernel.dev Sidepanel',
+    popDockSide: 'Switch to Floating Dock',
+    popDockSideDesc: 'Compact Gmail-compose window at bottom-right',
     popDockUnlock: 'Quick-Unlock in Dock',
     popDockUnlockDesc: 'Passkey / FIDO2 right on this page',
     popLock: 'Lock & Zeroize RAM',
@@ -106,9 +106,9 @@ const extraNav = {
     popUnlockedTitle: 'Sitzung aktiv · unkernel.dev',
     popCtaCreate: 'PQ-Tresor erstellen →',
     popCtaUnlock: 'Profil entsperren →',
-    popCtaDock: 'unkernel.dev Dock öffnen',
-    popDockSide: 'Rechtes Seitenpanel',
-    popDockSideDesc: 'Schiebt Seite links · Profil + Live-VM',
+    popCtaDock: 'unkernel.dev Seitenpanel öffnen',
+    popDockSide: 'Schwebendes Dock',
+    popDockSideDesc: 'Kompaktes Fenster unten rechts (Gmail-Stil)',
     popDockUnlock: 'Im Dock entsperren',
     popDockUnlockDesc: 'Passkey / FIDO2 direkt auf dieser Seite',
     popLock: 'Sperren & RAM löschen',
@@ -135,9 +135,9 @@ const extraNav = {
     popUnlockedTitle: 'Sesión activa · unkernel.dev',
     popCtaCreate: 'Crear mi bóveda PQ →',
     popCtaUnlock: 'Desbloquear mi perfil →',
-    popCtaDock: 'Abrir dock unkernel.dev',
-    popDockSide: 'Anclar panel derecho',
-    popDockSideDesc: 'Empuja el sitio a la izquierda · perfil + VM',
+    popCtaDock: 'Abrir panel lateral unkernel.dev',
+    popDockSide: 'Cambiar a dock flotante',
+    popDockSideDesc: 'Ventana compacta abajo a la derecha (estilo Gmail)',
     popDockUnlock: 'Desbloquear en el dock',
     popDockUnlockDesc: 'Passkey / FIDO2 sin salir de esta página',
     popLock: 'Bloquear y borrar RAM',
@@ -278,14 +278,13 @@ const jsonLd = {
           document.documentElement.setAttribute('data-theme', 'light');
         }
         try {
-          if (
-            window.sessionStorage &&
-            sessionStorage.getItem('impots-pq-tab-session-v1') &&
-            sessionStorage.getItem('impots-unkernel-dock-mode-v1') === 'sidepanel'
-          ) {
-            var w = Number(sessionStorage.getItem('impots-unkernel-dock-width-v1') || 460);
-            if (w >= 360 && w <= 680) document.documentElement.style.setProperty('--dock-panel-w', w + 'px');
-            document.documentElement.classList.add('has-unkernel-sidepanel');
+          if (window.sessionStorage && sessionStorage.getItem('impots-pq-tab-session-v1')) {
+            var dm = sessionStorage.getItem('impots-unkernel-dock-mode-v1');
+            if (!dm || dm === 'sidepanel') {
+              var w = Number(sessionStorage.getItem('impots-unkernel-dock-width-v1') || 470);
+              if (w >= 360 && w <= 680) document.documentElement.style.setProperty('--dock-panel-w', w + 'px');
+              document.documentElement.classList.add('has-unkernel-sidepanel');
+            }
           }
         } catch (e) {}
       })();
@@ -870,13 +869,13 @@ const jsonLd = {
         if (popDockCta) {
           popDockCta.addEventListener('click', function () {
             setProfileOpen(false);
-            window.dispatchEvent(new CustomEvent('impots:dock-open', { detail: { mode: 'compose' } }));
+            window.dispatchEvent(new CustomEvent('impots:dock-open', { detail: { mode: 'sidepanel' } }));
           });
         }
         if (popDockSideBtn) {
           popDockSideBtn.addEventListener('click', function () {
             setProfileOpen(false);
-            window.dispatchEvent(new CustomEvent('impots:dock-open', { detail: { mode: 'sidepanel' } }));
+            window.dispatchEvent(new CustomEvent('impots:dock-open', { detail: { mode: 'compose' } }));
           });
         }
         if (popDockUnlockBtn) {
