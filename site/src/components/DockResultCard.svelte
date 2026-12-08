@@ -704,13 +704,13 @@
 <style>
   .rc-card {
     border: 1px solid var(--border);
-    border-radius: 7px;
+    border-radius: 8px;
     background: var(--surface);
-    padding: 11px 12px;
+    padding: 14px 15px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
-    box-shadow: 0 4px 14px -8px rgba(15, 23, 42, 0.12);
+    gap: 11px;
+    box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.10);
   }
   .rc-head {
     display: flex;
@@ -722,17 +722,17 @@
   .rc-eyebrow {
     display: block;
     font-family: var(--mono);
-    font-size: 9.5px;
-    letter-spacing: 0.05em;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
     color: var(--blue);
     font-weight: 600;
   }
   .rc-title {
-    margin: 2px 0 0;
+    margin: 3px 0 0;
     font-family: var(--serif);
-    font-size: 0.96rem;
+    font-size: 1.06rem;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.24;
     color: var(--text);
   }
   .rc-head-right {
@@ -743,13 +743,13 @@
   }
   .rc-badge {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 600;
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 4px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    color: var(--muted);
+    color: var(--text-soft);
     white-space: nowrap;
   }
   .rc-badge.is-wasm {
@@ -758,13 +758,13 @@
     background: rgba(5, 150, 105, 0.08);
   }
   .rc-close {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     border-radius: 4px;
     border: none;
     background: transparent;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -775,8 +775,8 @@
   .rc-metrics {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    padding: 8px 9px;
+    gap: 8px;
+    padding: 10px 11px;
     border-radius: 6px;
     background: var(--surface-2);
     border: 1px solid var(--border);
@@ -784,12 +784,13 @@
   .rc-metric {
     display: flex;
     flex-direction: column;
+    gap: 2px;
     min-width: 0;
     container-type: inline-size;
   }
   .rc-metric-val {
     font-family: var(--sans);
-    font-size: clamp(0.75rem, 15.5cqi, 1rem);
+    font-size: clamp(0.82rem, 16cqi, 1.08rem);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
@@ -800,8 +801,8 @@
   .rc-metric-val.is-alert { color: var(--red); }
   .rc-metric-val.is-warn { color: var(--amber); }
   .rc-metric-lbl {
-    font-size: 9.5px;
-    color: var(--muted);
+    font-size: 10.5px;
+    color: var(--text-soft);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -810,12 +811,13 @@
   .rc-chart-box {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
   }
   .rc-chart-lbl {
     font-family: var(--mono);
-    font-size: 10px;
-    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-soft);
   }
   .rc-svg-bar {
     width: 100%;
@@ -977,32 +979,25 @@
 
   .rc-note {
     margin: 0;
-    font-size: 11px;
-    line-height: 1.4;
-    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.48;
+    color: var(--text-soft);
   }
 
-  /* Optimization levers list */
+  /* Optimization levers & aides list — flows naturally inside parent scroll (zero nested scrollbar traps) */
   .rc-opt-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 230px;
-    overflow-y: auto;
-    padding-right: 2px;
-  }
-  :global(.uk-result-stage.is-fullscreen) .rc-opt-list {
-    max-height: none;
-    overflow-y: visible;
   }
   .rc-opt-item {
-    padding: 8px 9px;
+    padding: 10px 11px;
     border: 1px solid var(--border);
     border-radius: 6px;
     background: var(--surface-2);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
   }
   .rc-opt-top {
     display: flex;
@@ -1014,8 +1009,9 @@
     display: inline-flex;
     align-items: baseline;
     gap: 6px;
-    font-size: 11.5px;
-    line-height: 1.3;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.32;
     color: var(--text);
   }
   .rc-opt-dot {
@@ -1030,28 +1026,28 @@
   .rc-opt-dot.is-med { background: var(--amber); }
   .rc-opt-save {
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--green);
     white-space: nowrap;
     flex-shrink: 0;
   }
   .rc-opt-save.is-muted {
-    color: var(--muted);
+    color: var(--text-soft);
     font-weight: 600;
   }
   .rc-opt-desc {
     margin: 0;
-    font-size: 10.5px;
-    line-height: 1.38;
-    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--text-soft);
   }
   .rc-opt-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-family: var(--mono);
-    font-size: 9.5px;
+    font-size: 10.5px;
     color: var(--muted);
   }
   .rc-opt-btn {
@@ -1059,9 +1055,9 @@
     background: var(--surface);
     color: var(--blue);
     border-radius: 4px;
-    padding: 2px 7px;
+    padding: 3px 8px;
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 600;
     cursor: pointer;
   }

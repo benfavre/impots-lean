@@ -23,9 +23,10 @@ interface Props {
   lang: Locale;
   description?: string;
   noindex?: boolean;
+  fullApp?: boolean;
 }
 
-const { title, lang, description, noindex = false } = Astro.props;
+const { title, lang, description, noindex = false, fullApp = false } = Astro.props;
 const t = TRANSLATIONS[lang];
 const nm = t.navMeta;
 const baseRoute = stripLocale(Astro.url.pathname);
@@ -57,6 +58,8 @@ const extraNav = {
     popLockDesc: 'Zéroïse les clés et arrête la VM unkernel.dev',
     popOpenProfile: 'Ouvrir Mon Profil',
     popOpenProfileDesc: 'Saisir mes revenus, niches, IFI & synthèses',
+    popOpenCockpit: 'Cockpit plein écran (/cockpit)',
+    popOpenCockpitDesc: 'Bilan 2026, aides, optimisation & succession en pleine page',
     popExport: 'Exporter .impots-pq.json',
     popExportDesc: 'Sauvegarde chiffrée portable (ML-DSA-87)',
     popHowItWorks: 'Comment ça marche (4 étapes)',
@@ -86,6 +89,8 @@ const extraNav = {
     popLockDesc: 'Wipes session keys & halts unkernel.dev VM',
     popOpenProfile: 'Open My Profile',
     popOpenProfileDesc: 'Edit income, credits, wealth & live synthesis',
+    popOpenCockpit: 'Full-Page Cockpit (/cockpit)',
+    popOpenCockpitDesc: '2026 overview, aides, tax optimization & inheritance full-screen',
     popExport: 'Export .impots-pq.json',
     popExportDesc: 'Portable ML-DSA-87 signed encrypted backup',
     popHowItWorks: 'How it works (4 steps)',
@@ -115,6 +120,8 @@ const extraNav = {
     popLockDesc: 'Löscht Sitzungsschlüssel & stoppt VM',
     popOpenProfile: 'Mein Profil öffnen',
     popOpenProfileDesc: 'Einkommen, Gutschriften, IFI & Synthese',
+    popOpenCockpit: 'Vollbild-Cockpit (/cockpit)',
+    popOpenCockpitDesc: 'Bilanz 2026, Förderungen, Optimierung & Erbschaft im Vollbild',
     popExport: '.impots-pq.json exportieren',
     popExportDesc: 'Portables verschlüsseltes Backup',
     popHowItWorks: 'So funktioniert es (4 Schritte)',
@@ -144,6 +151,8 @@ const extraNav = {
     popLockDesc: 'Borra claves y detiene la VM unkernel.dev',
     popOpenProfile: 'Abrir Mi Perfil',
     popOpenProfileDesc: 'Ingresos, deducciones, patrimonio y síntesis',
+    popOpenCockpit: 'Cockpit pantalla completa (/cockpit)',
+    popOpenCockpitDesc: 'Balance 2026, ayudas, optimización y sucesiones a página completa',
     popExport: 'Exportar .impots-pq.json',
     popExportDesc: 'Copia cifrada portátil firmada ML-DSA-87',
     popHowItWorks: 'Cómo funciona (4 pasos)',
@@ -425,6 +434,10 @@ const jsonLd = {
                   <span class="nav-menu-title">{extraNav.popDockUnlock}</span>
                   <span class="nav-menu-desc">{extraNav.popDockUnlockDesc}</span>
                 </button>
+                <a href={localePath(lang, '/cockpit')} class="profile-pop-item">
+                  <span class="nav-menu-title">{extraNav.popOpenCockpit}</span>
+                  <span class="nav-menu-desc">{extraNav.popOpenCockpitDesc}</span>
+                </a>
                 <a href={localePath(lang, '/profile')} class="profile-pop-item">
                   <span class="nav-menu-title">{extraNav.popOpenProfile}</span>
                   <span class="nav-menu-desc">{extraNav.popOpenProfileDesc}</span>
@@ -607,19 +620,26 @@ const jsonLd = {
       </div>
     </div>
 
-    <main id="main-content" class="container" tabindex="-1">
-      {!noindex && activePageNav && (
-        <nav class="breadcrumb" aria-label={nm.breadcrumbAria}>
-          <a href={localePath(lang, '/')}>{t.nav.overview}</a>
-          <span class="breadcrumb-sep" aria-hidden="true">/</span>
-          <span aria-current="page">
-            {activePageNav.label}{activePageNav.count ? ` (${activePageNav.count})` : ''}
-          </span>
-        </nav>
-      )}
-      <slot />
-    </main>
+    {fullApp ? (
+      <main id="main-content" class="full-app-main" tabindex="-1">
+        <slot />
+      </main>
+    ) : (
+      <main id="main-content" class="container" tabindex="-1">
+        {!noindex && activePageNav && (
+          <nav class="breadcrumb" aria-label={nm.breadcrumbAria}>
+            <a href={localePath(lang, '/')}>{t.nav.overview}</a>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span aria-current="page">
+              {activePageNav.label}{activePageNav.count ? ` (${activePageNav.count})` : ''}
+            </span>
+          </nav>
+        )}
+        <slot />
+      </main>
+    )}
 
+    {!fullApp && (
     <footer class="site-footer">
       <div class="footer-inner">
         <div class="footer-grid">
@@ -697,6 +717,7 @@ const jsonLd = {
         </div>
       </div>
     </footer>
+    )}
 
     <script
       id="cmd-data"
@@ -1109,6 +1130,6 @@ const jsonLd = {
         });
       })();
     </script>
-    <UnkernelDock client:idle lang={lang} />
+    {!fullApp && <UnkernelDock client:idle lang={lang} />}
   </body>
 </html>

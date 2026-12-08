@@ -993,6 +993,15 @@ html.has-unkernel-fullscreen {
   padding: 34px 24px 80px;
   flex: 1;
 }
+.full-app-main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 
 /* Typography */
 .kicker {

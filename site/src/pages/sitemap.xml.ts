@@ -9,6 +9,7 @@ const BASE_ROUTES = [
   '/cliffs',
   '/bofip',
   '/plf',
+  '/cockpit',
   '/profile',
   '/sandbox',
   '/methodology',

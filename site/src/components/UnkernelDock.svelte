@@ -42,15 +42,24 @@
 
   interface Props {
     lang?: Locale;
+    standalone?: boolean;
   }
-  let { lang = 'fr' }: Props = $props();
+  let { lang = 'fr', standalone = false }: Props = $props();
 
   const copy = {
     fr: {
       title: 'unkernel.dev · Profil PQ',
-      tabProfile: 'Profil',
-      tabCalc: 'Calculs',
+      tabProfile: 'Mon Profil',
+      tabCalc: 'Bilan 2026',
       tabMachine: 'Machine',
+      editShort: 'Modifier',
+      backToOverview: 'Voir le bilan',
+      detailedTitle: 'Simulateurs détaillés',
+      potentialLabel: 'potentiels',
+      missionsLabel: 'missions',
+      guestLabel: 'Mode démo · RAM',
+      lockedLabel: 'Coffre verrouillé',
+      vaultLabel: 'Coffre PQ ✓',
       bootWasm: 'Boot Linux 7.x',
       booting: 'Boot…',
       haltWasm: 'Stop VM',
@@ -87,7 +96,8 @@
       unlockPasskey: 'Déverrouiller avec Passkey / FIDO2',
       unlockPass: 'Déverrouiller le coffre',
       passPlaceholder: 'Phrase secrète du coffre…',
-      fullProfile: 'Ouvrir la page complète /profile/ →',
+      fullProfile: 'Ouvrir /profile/ →',
+      openCockpit: 'Page dédiée /cockpit ↗',
       calcActions: [
         { key: 'aides', title: 'Mes aides 2026', sub: 'CAF, DGFiP, ANAH, LEP & Énergie' },
         { key: 'optimize', title: 'Optimiser mes impôts', sub: 'Leviers IR, PER, AV & Art. 669' },
@@ -103,9 +113,17 @@
     },
     en: {
       title: 'unkernel.dev · PQ Profile',
-      tabProfile: 'Profile',
-      tabCalc: 'Run Calcs',
+      tabProfile: 'My Profile',
+      tabCalc: '2026 Overview',
       tabMachine: 'Machine',
+      editShort: 'Edit',
+      backToOverview: 'Overview',
+      detailedTitle: 'Detailed simulators',
+      potentialLabel: 'potential',
+      missionsLabel: 'missions',
+      guestLabel: 'Demo · RAM',
+      lockedLabel: 'Vault locked',
+      vaultLabel: 'PQ Vault ✓',
       bootWasm: 'Boot Linux 7.x',
       booting: 'Booting…',
       haltWasm: 'Halt VM',
@@ -142,7 +160,8 @@
       unlockPasskey: 'Unlock with Passkey / FIDO2',
       unlockPass: 'Unlock Vault',
       passPlaceholder: 'Vault passphrase…',
-      fullProfile: 'Open full /profile/ workspace →',
+      fullProfile: 'Open /profile/ →',
+      openCockpit: 'Full page /cockpit ↗',
       calcActions: [
         { key: 'aides', title: 'Claimable Aides 2026', sub: 'CAF, DGFiP, ANAH, LEP & Energy' },
         { key: 'optimize', title: 'Optimize My Taxes', sub: 'IR, PER, Life Ins. & Art. 669' },
@@ -158,9 +177,17 @@
     },
     de: {
       title: 'unkernel.dev · PQ-Profil',
-      tabProfile: 'Profil',
-      tabCalc: 'Rechner',
+      tabProfile: 'Mein Profil',
+      tabCalc: 'Bilanz 2026',
       tabMachine: 'Maschine',
+      editShort: 'Bearbeiten',
+      backToOverview: 'Bilanz',
+      detailedTitle: 'Detail-Simulatoren',
+      potentialLabel: 'Potenzial',
+      missionsLabel: 'Missionen',
+      guestLabel: 'Demo · RAM',
+      lockedLabel: 'Tresor gesperrt',
+      vaultLabel: 'PQ-Tresor ✓',
       bootWasm: 'Linux 7.x starten',
       booting: 'Startet…',
       haltWasm: 'VM stoppen',
@@ -197,7 +224,8 @@
       unlockPasskey: 'Mit Passkey / FIDO2 entsperren',
       unlockPass: 'Tresor entsperren',
       passPlaceholder: 'Passphrase…',
-      fullProfile: 'Vollständige /profile/-Seite →',
+      fullProfile: '/profile/ öffnen →',
+      openCockpit: 'Vollseite /cockpit ↗',
       calcActions: [
         { key: 'aides', title: 'Förderungen 2026', sub: 'CAF, DGFiP, ANAH, LEP & Energie' },
         { key: 'optimize', title: 'Steuern optimieren', sub: 'IR, PER, AV & Art. 669' },
@@ -213,9 +241,17 @@
     },
     es: {
       title: 'unkernel.dev · Perfil PQ',
-      tabProfile: 'Perfil',
-      tabCalc: 'Cálculos',
+      tabProfile: 'Mi Perfil',
+      tabCalc: 'Balance 2026',
       tabMachine: 'Máquina',
+      editShort: 'Editar',
+      backToOverview: 'Balance',
+      detailedTitle: 'Simuladores detallados',
+      potentialLabel: 'potenciales',
+      missionsLabel: 'misiones',
+      guestLabel: 'Demo · RAM',
+      lockedLabel: 'Bóveda bloqueada',
+      vaultLabel: 'Bóveda PQ ✓',
       bootWasm: 'Iniciar Linux 7.x',
       booting: 'Iniciando…',
       haltWasm: 'Detener VM',
@@ -252,7 +288,8 @@
       unlockPasskey: 'Desbloquear con Passkey / FIDO2',
       unlockPass: 'Desbloquear bóveda',
       passPlaceholder: 'Frase secreta…',
-      fullProfile: 'Abrir página completa /profile/ →',
+      fullProfile: 'Abrir /profile/ →',
+      openCockpit: 'Página completa /cockpit ↗',
       calcActions: [
         { key: 'aides', title: 'Ayudas 2026', sub: 'CAF, DGFiP, ANAH, LEP y Energía' },
         { key: 'optimize', title: 'Optimizar impuestos', sub: 'IR, PER, Seguro Vida y Art. 669' },
@@ -477,6 +514,65 @@
     (optSummary?.totalCombinedSavings ?? 0) + (aidesSummary?.totalAnnualEligibleEuros ?? 0),
   );
 
+  let sitLabel = $derived.by(() => {
+    const map: Record<string, Record<string, string>> = {
+      fr: { celibataire: 'Célibataire', marie: 'Marié(e)', pacse: 'Pacsé(e)', concubinage: 'Concubinage', divorce: 'Divorcé(e)', veuf: 'Veuf/Veuve' },
+      en: { celibataire: 'Single', marie: 'Married', pacse: 'PACS', concubinage: 'Partnered', divorce: 'Divorced', veuf: 'Widowed' },
+      de: { celibataire: 'Ledig', marie: 'Verheiratet', pacse: 'PACS', concubinage: 'Lebensgem.', divorce: 'Geschieden', veuf: 'Verwitwet' },
+      es: { celibataire: 'Soltero/a', marie: 'Casado/a', pacse: 'PACS', concubinage: 'Pareja', divorce: 'Divorciado/a', veuf: 'Viudo/a' },
+    };
+    return (map[lang] ?? map.fr)[draft?.situationFamiliale || 'celibataire'] || 'Célibataire';
+  });
+
+  let primaryCards = $derived.by(() => {
+    const isEn = lang === 'en';
+    const isDe = lang === 'de';
+    const isEs = lang === 'es';
+    const L = (fr: string, en: string, de: string, es: string) => (isEn ? en : isDe ? de : isEs ? es : fr);
+    const netMo = synth ? `${fmtEur(synth.sal.netMensuelApresIR, lang, 0)}/m` : '—';
+    const aidesCount = aidesSummary?.aides.filter((a) => a.status === 'eligible').length ?? 0;
+    const aidesEur = aidesSummary?.totalAnnualEligibleEuros ?? 0;
+    const optEur = optSummary?.totalCombinedSavings ?? 0;
+    const optCount = optSummary?.suggestions.length ?? 0;
+    const succTax = estate?.droitsSuccessionTotal ?? 0;
+    return [
+      {
+        key: 'profile',
+        title: L('Synthèse', 'Overview', 'Überblick', 'Resumen'),
+        val: netMo,
+        sub: L('Net après IR & charges', 'Net after IR & payroll', 'Netto nach IR', 'Neto tras IR'),
+        tone: 'base' as const,
+      },
+      {
+        key: 'aides',
+        title: L('Aides 2026', '2026 Aides', 'Förderung', 'Ayudas 2026'),
+        val: aidesEur > 0 ? `+${fmtEur(aidesEur, lang, 0)}` : `${aidesCount} ${L('éligibles', 'eligible', 'aktiv', 'activas')}`,
+        sub: `${aidesCount} ${L('aides CAF · DGFiP · ANAH', 'aides CAF · DGFiP', 'Leistungen aktiv', 'ayudas detectadas')}`,
+        tone: aidesEur > 0 ? ('good' as const) : ('base' as const),
+      },
+      {
+        key: 'optimize',
+        title: L('Optimiser', 'Optimize', 'Optimieren', 'Optimizar'),
+        val: optEur > 0 ? `+${fmtEur(optEur, lang, 0)}` : '0\u202f€',
+        sub: `${optCount} ${L('leviers IR, PER & AV', 'IR, PER & estate levers', 'Steuerhebel', 'palancas fiscales')}`,
+        tone: optEur > 0 ? ('good' as const) : ('base' as const),
+      },
+      {
+        key: 'succession',
+        title: L('Succession', 'Estate Tax', 'Erbschaft', 'Sucesiones'),
+        val: fmtEur(succTax, lang, 0),
+        sub: estate?.conjointExonere
+          ? L('Conjoint exonéré 0 €', 'Spouse exempt €0', 'Partner 0 € frei', 'Cónyuge exento')
+          : L('Droits & gain Art. 669', 'Tax & Art. 669 gain', 'Steuer & Art. 669', 'Cuota y Art. 669'),
+        tone: succTax > 0 ? ('alert' as const) : ('good' as const),
+      },
+    ];
+  });
+
+  let detailActions = $derived(
+    t.calcActions.filter((a) => !['profile', 'aides', 'optimize', 'succession'].includes(a.key)),
+  );
+
   let synth = $derived.by(() => {
     if (!draft) return null;
     const sal = calcSalaireBrutNet2026(draft.salaireBrutAnnuel, draft.estCadre, draft.effectif50Plus, draft.sitIR);
@@ -501,6 +597,10 @@
 
   function syncLayoutClass() {
     if (typeof document === 'undefined') return;
+    if (standalone) {
+      document.documentElement.classList.remove('has-unkernel-sidepanel', 'has-unkernel-fullscreen');
+      return;
+    }
     const isSide = dockMode === 'sidepanel';
     const isFull = dockMode === 'fullscreen';
     document.documentElement.classList.toggle('has-unkernel-sidepanel', isSide);
@@ -510,6 +610,7 @@
 
   $effect(() => {
     // Keep body push-left layout synchronized with dockMode, panelWidth & session state
+    void standalone;
     void session;
     void dockMode;
     void panelWidth;
@@ -517,6 +618,7 @@
   });
 
   function setMode(next: DockMode) {
+    if (standalone) return;
     dockMode = next;
     try {
       window.sessionStorage.setItem(MODE_STORAGE_KEY, next);
@@ -1131,7 +1233,7 @@
       <a href={localePath(lang, '/profile')} class="uk-unlock-link">{t.fullProfile}</a>
     </div>
   </div>
-{:else if dockMode === 'minimized'}
+{:else if !standalone && dockMode === 'minimized'}
     <!-- Gmail-compose style minimized bar at bottom-right -->
     <div class="uk-dock uk-dock-min" role="region" aria-label={t.title}>
       <button type="button" class="uk-min-main" onclick={() => setMode('compose')} title={t.expandTitle}>
@@ -1154,37 +1256,47 @@
       </div>
     </div>
   {:else}
-    <!-- Gmail-compose floating window OR full-height right sidepanel OR fullscreen 2-column cockpit -->
+    <!-- Gmail-compose floating window OR full-height right sidepanel OR fullscreen/standalone 2-column cockpit -->
     <aside
-      class="uk-dock {dockMode === 'fullscreen' ? 'uk-dock-full' : dockMode === 'sidepanel' ? 'uk-dock-side' : 'uk-dock-compose'}"
-      style={dockMode === 'sidepanel' ? `width:${panelWidth}px;` : undefined}
+      class="uk-dock {standalone ? 'uk-dock-standalone' : dockMode === 'fullscreen' ? 'uk-dock-full' : dockMode === 'sidepanel' ? 'uk-dock-side' : 'uk-dock-compose'}"
+      style={!standalone && dockMode === 'sidepanel' ? `width:${panelWidth}px;` : undefined}
       role="region"
       aria-label={t.title}
     >
-      {#if dockMode === 'sidepanel'}
+      {#if !standalone && dockMode === 'sidepanel'}
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="uk-resize-handle" onmousedown={startResize} title="Resize sidepanel"></div>
       {/if}
 
-      <!-- Window Chrome -->
-      <div class="uk-head">
+      <!-- Clean, Uncrowded Window Chrome (with impots.dev brand in fullscreen mode!) -->
+      <div class="uk-head {standalone ? 'is-standalone' : ''}">
         <div class="uk-head-left">
+          {#if !standalone && dockMode === 'fullscreen'}
+            <a href={localePath(lang, '/')} class="uk-head-brand" title="impots.dev">
+              <svg width="24" height="24" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M 60 29.4 Q 61.5 32 60 34.6 L 48.25 54.95 Q 46.75 57.55 43.75 57.55 L 20.25 57.55 Q 17.25 57.55 15.75 54.95 L 4 34.6 Q 2.5 32 4 29.4 L 15.75 9.05 Q 17.25 6.45 20.25 6.45 L 43.75 6.45 Q 46.75 6.45 48.25 9.05 Z" fill="#000091" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+                <polygon points="12.44,46 18.84,46 29.4,22 23,22" fill="#3b82f6"/>
+                <polygon points="22.64,46 29.04,46 41.36,18 34.96,18" fill="#ffffff"/>
+                <polygon points="34.6,42 41,42 51.56,18 45.16,18" fill="#e1000f"/>
+              </svg>
+              <span>impots<b>.dev</b></span>
+            </a>
+            <span class="uk-head-sep" aria-hidden="true"></span>
+          {/if}
           <span class="uk-led {vmState === 'wasm' ? 'is-wasm' : runningCmd ? 'is-busy' : 'is-cli'}" aria-hidden="true"></span>
           <div class="uk-head-titles">
             <span class="uk-head-name">{draft.label || t.title}</span>
             <span class="uk-head-sub">
-              {vmState === 'wasm' ? `${t.wasmLive}${bootMs ? ` · ${bootMs}ms` : ''}` : vmState === 'booting' ? (bootPhase || t.booting) : t.cliMode}
-              · {session ? `FP ${session.keys.fingerprintHex.slice(0, 8)}` : lockedVault ? 'Coffre verrouillé' : 'Mode invité (RAM)'}
+              {session ? t.vaultLabel : lockedVault ? t.lockedLabel : t.guestLabel}
+              {#if vmState === 'wasm'} · Linux 7.x{/if}
             </span>
           </div>
         </div>
         <div class="uk-win-actions">
-          {#if vmState === 'wasm'}
-            <button type="button" class="uk-pill-btn is-wasm" onclick={haltWasmKernel}>{t.haltWasm}</button>
-          {:else}
-            <button type="button" class="uk-pill-btn" onclick={bootWasmKernel} disabled={vmState === 'booting'}>
-              {vmState === 'booting' ? t.booting : t.bootWasm}
-            </button>
+          {#if !standalone && dockMode === 'fullscreen'}
+            <a href={localePath(lang, '/cockpit')} class="uk-pill-btn uk-pill-link" title={t.openCockpit}>
+              /cockpit ↗
+            </a>
           {/if}
           <button type="button" class="uk-pill-btn" onclick={handleDownloadPdf} title={t.pdfTitle} aria-label={t.pdfTitle}>
             {t.pdfBtn}
@@ -1192,42 +1304,47 @@
           <button type="button" class="uk-icon-btn" onclick={handlePrintDossier} title={t.printTitle} aria-label={t.printTitle}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
           </button>
-          <button type="button" class="uk-icon-btn" onclick={() => setMode('minimized')} title={t.minTitle} aria-label={t.minTitle}>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          </button>
-          <button
-            type="button"
-            class="uk-icon-btn {dockMode === 'sidepanel' ? 'is-active' : ''}"
-            onclick={() => setMode(dockMode === 'sidepanel' ? 'compose' : 'sidepanel')}
-            title={dockMode === 'sidepanel' ? t.composeTitle : t.sideTitle}
-            aria-label={dockMode === 'sidepanel' ? t.composeTitle : t.sideTitle}
-          >
-            {#if dockMode === 'sidepanel'}
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
-            {:else}
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
-            {/if}
-          </button>
-          <button
-            type="button"
-            class="uk-icon-btn {dockMode === 'fullscreen' ? 'is-active' : ''}"
-            onclick={() => setMode(dockMode === 'fullscreen' ? 'sidepanel' : 'fullscreen')}
-            title={dockMode === 'fullscreen' ? t.exitFullTitle : t.fullTitle}
-            aria-label={dockMode === 'fullscreen' ? t.exitFullTitle : t.fullTitle}
-          >
-            {#if dockMode === 'fullscreen'}
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            {:else}
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-            {/if}
-          </button>
-          <button type="button" class="uk-icon-btn is-danger" onclick={handleLock} title={t.lockTitle} aria-label={t.lockTitle}>
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          </button>
+          {#if !standalone}
+            <span class="uk-head-sep" aria-hidden="true"></span>
+            <button type="button" class="uk-icon-btn" onclick={() => setMode('minimized')} title={t.minTitle} aria-label={t.minTitle}>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+            <button
+              type="button"
+              class="uk-icon-btn {dockMode === 'sidepanel' ? 'is-active' : ''}"
+              onclick={() => setMode(dockMode === 'sidepanel' ? 'compose' : 'sidepanel')}
+              title={dockMode === 'sidepanel' ? t.composeTitle : t.sideTitle}
+              aria-label={dockMode === 'sidepanel' ? t.composeTitle : t.sideTitle}
+            >
+              {#if dockMode === 'sidepanel'}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
+              {:else}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+              {/if}
+            </button>
+            <button
+              type="button"
+              class="uk-icon-btn {dockMode === 'fullscreen' ? 'is-active' : ''}"
+              onclick={() => setMode(dockMode === 'fullscreen' ? 'sidepanel' : 'fullscreen')}
+              title={dockMode === 'fullscreen' ? t.exitFullTitle : t.fullTitle}
+              aria-label={dockMode === 'fullscreen' ? t.exitFullTitle : t.fullTitle}
+            >
+              {#if dockMode === 'fullscreen'}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              {:else}
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              {/if}
+            </button>
+          {/if}
+          {#if session || lockedVault}
+            <button type="button" class="uk-icon-btn is-danger" onclick={handleLock} title={t.lockTitle} aria-label={t.lockTitle}>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </button>
+          {/if}
         </div>
       </div>
 
-      <!-- Workspace Tabs & Live Sync Status -->
+      <!-- Clean Segmented Workspace Tabs -->
       <div class="uk-tabs-bar">
         <div class="uk-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={activeTab === 'calc'} class="uk-tab {activeTab === 'calc' ? 'is-active' : ''}" onclick={() => { activeTab = 'calc'; }}>
@@ -1239,29 +1356,46 @@
           </button>
           <button type="button" role="tab" aria-selected={activeTab === 'machine'} class="uk-tab {activeTab === 'machine' ? 'is-active' : ''}" onclick={() => { activeTab = 'machine'; }}>
             {t.tabMachine}
+            {#if vmState === 'wasm'}<span class="uk-wasm-dot" aria-hidden="true"></span>{/if}
           </button>
         </div>
-        <label class="uk-autorun" title="Automatically run impots-calc in unkernel when editing values">
-          <input type="checkbox" bind:checked={autoRun} />
-          <span>{t.autoRun}</span>
-        </label>
+        <button
+          type="button"
+          class="uk-quick-edit-btn"
+          onclick={() => { activeTab = activeTab === 'profile' ? 'calc' : 'profile'; }}
+        >
+          {activeTab === 'profile' ? `← ${t.backToOverview}` : `${t.editShort} ✎`}
+        </button>
       </div>
 
-      <!-- Gamified Mastery Progress & Missions Strip -->
+      <!-- Profile Situation Summary + Interactive Mastery & Savings Strip -->
       <div class="uk-gamify">
+        <div class="uk-context-line">
+          <span class="uk-context-facts">
+            <strong>{fmtEur(draft.salaireBrutAnnuel, lang, 0)}</strong> brut · {sitLabel}
+            {#if draft.biens.length > 0} · {draft.biens.length} {draft.biens.length > 1 ? 'biens' : 'bien'}{/if}
+          </span>
+          <button
+            type="button"
+            class="uk-euros-chip"
+            onclick={() => { activeTab = 'calc'; runProfileAction('optimize'); }}
+            title="Voir le détail des économies et aides détectées"
+          >
+            +{fmtEur(totalEurosUnlocked, lang, 0)} {t.potentialLabel} →
+          </button>
+        </div>
+
         <div class="uk-gamify-row">
           <button type="button" class="uk-rank-btn" onclick={() => { missionsOpen = !missionsOpen; }} aria-expanded={missionsOpen}>
             <span class="uk-rank-pill">Niv.{masteryRank.lvl} · {masteryRank.name}</span>
             <span class="uk-xp-num">{totalXp}/100 XP</span>
-            <span class="uk-mission-cnt">{completedMissions.length}/{missionDefs.length} {missionsOpen ? '▴' : '▾'}</span>
+            <span class="uk-mission-cnt">{completedMissions.length}/{missionDefs.length} {t.missionsLabel} {missionsOpen ? '▴' : '▾'}</span>
           </button>
-          <span class="uk-euros-chip" title="Économies fiscales + aides annuelles détectées">
-            +{fmtEur(totalEurosUnlocked, lang, 0)}
-          </span>
+          <div class="uk-xp-track" role="progressbar" aria-valuenow={totalXp} aria-valuemin={0} aria-valuemax={100}>
+            <div class="uk-xp-fill" style={`width:${Math.max(6, totalXp)}%;`}></div>
+          </div>
         </div>
-        <div class="uk-xp-track" role="progressbar" aria-valuenow={totalXp} aria-valuemin={0} aria-valuemax={100}>
-          <div class="uk-xp-fill" style={`width:${Math.max(4, totalXp)}%;`}></div>
-        </div>
+
         {#if xpToast}
           <div class="uk-xp-toast" role="status">{xpToast}</div>
         {/if}
@@ -1279,30 +1413,72 @@
         {/if}
       </div>
 
-      <!-- Main Workspace Shell (1-col vertical in compose/sidepanel; 2-col split in fullscreen) -->
-      <div class="uk-shell {dockMode === 'fullscreen' && activeTab !== 'machine' ? 'is-split' : ''}">
+      <!-- Main Workspace Shell (1-col vertical in compose/sidepanel; 2-col split in fullscreen or standalone /cockpit) -->
+      <div class="uk-shell {(standalone || dockMode === 'fullscreen') && activeTab !== 'machine' ? 'is-split' : ''}">
       <div class="uk-body {activeTab === 'machine' ? 'is-machine-full' : ''}">
         {#if activeTab === 'calc'}
-          <div class="uk-calc-grid">
-            {#each t.calcActions as act}
+          <!-- Tier 1: 4 Live KPI Switcher Cards -->
+          <div class="uk-hero-grid">
+            {#each primaryCards as card}
               <button
                 type="button"
-                class="uk-calc-btn {activeResult?.kind === act.key ? 'is-selected' : ''}"
-                onclick={() => runProfileAction(act.key)}
+                class="uk-hero-card {activeResult?.kind === card.key ? 'is-selected' : ''}"
+                onclick={() => runProfileAction(card.key)}
                 disabled={runningCmd}
               >
-                <span class="uk-calc-play" aria-hidden="true">▶</span>
-                <span class="uk-calc-copy">
-                  <strong>{act.title}</strong>
-                  <span>{act.sub}</span>
-                </span>
+                <div class="uk-hero-top">
+                  <span class="uk-hero-title">{card.title}</span>
+                  <span class="uk-hero-dot" aria-hidden="true"></span>
+                </div>
+                <strong class="uk-hero-val {card.tone === 'good' ? 'is-good' : card.tone === 'alert' ? 'is-alert' : ''}">{card.val}</strong>
+                <span class="uk-hero-sub">{card.sub}</span>
               </button>
             {/each}
           </div>
 
+          <!-- Tier 2: Active Result Card IMMEDIATELY visible right below KPI cards (in non-fullscreen/non-standalone) -->
+          {#if !standalone && dockMode !== 'fullscreen' && activeResult}
+            <div class="uk-result-stage">
+              <DockResultCard
+                run={activeResult}
+                profile={draft}
+                vault={session?.vault ?? lockedVault}
+                {lang}
+                onDismiss={() => { activeResult = null; }}
+                onRunCmd={(c) => executeCommand(c)}
+              />
+            </div>
+          {/if}
+
+          <!-- Tier 3: Compact Detailed Simulator Chips -->
+          <div class="uk-detail-section">
+            <span class="uk-detail-label">{t.detailedTitle}</span>
+            <div class="uk-detail-chips">
+              {#each detailActions as act}
+                <button
+                  type="button"
+                  class="uk-detail-chip {activeResult?.kind === act.key ? 'is-selected' : ''}"
+                  onclick={() => runProfileAction(act.key)}
+                  disabled={runningCmd}
+                  title={act.sub}
+                >
+                  {act.title}
+                </button>
+              {/each}
+            </div>
+          </div>
+
           <div class="uk-foot-links">
-            <a href={localePath(lang, '/profile')}>{t.fullProfile}</a>
-            <button type="button" class="uk-link-btn" onclick={exportEncryptedVault}>{t.exportBtn}</button>
+            {#if !standalone}
+              <a href={localePath(lang, '/cockpit')}>{t.openCockpit}</a>
+            {:else}
+              <a href={localePath(lang, '/profile')}>{t.fullProfile}</a>
+            {/if}
+            {#if session || lockedVault}
+              <button type="button" class="uk-link-btn" onclick={exportEncryptedVault}>{t.exportBtn}</button>
+            {:else}
+              <a href={localePath(lang, '/profile')} class="uk-link-btn" style="text-decoration:none;">Sceller Coffre PQ →</a>
+            {/if}
           </div>
         {:else if activeTab === 'profile'}
           <div class="uk-subtabs">
@@ -1556,7 +1732,20 @@
             <p class="uk-err">{saveErr}</p>
           {/if}
         {:else}
-          <!-- Machine tab: quick Linux/Audit presets -->
+          <!-- Machine tab: Linux 7.x Wasm controls, Auto-run & quick CLI presets -->
+          <div class="uk-machine-top">
+            {#if vmState === 'wasm'}
+              <button type="button" class="uk-btn-ghost is-wasm-live" onclick={haltWasmKernel}>● {t.haltWasm} ({bootMs ?? 0}ms)</button>
+            {:else}
+              <button type="button" class="uk-btn-primary" onclick={bootWasmKernel} disabled={vmState === 'booting'}>
+                {vmState === 'booting' ? (bootPhase || t.booting) : `▶ ${t.bootWasm}`}
+              </button>
+            {/if}
+            <label class="uk-autorun" title="Recalculer automatiquement lors des modifications">
+              <input type="checkbox" bind:checked={autoRun} />
+              <span>{t.autoRun}</span>
+            </label>
+          </div>
           <div class="uk-machine-presets">
             <button type="button" onclick={() => executeCommand('uname -a && ls -la /impots', 'uname')}>uname &amp; ls /impots</button>
             <button type="button" onclick={() => executeCommand('cat /impots/profile.json', 'cat')}>cat profile.json</button>
@@ -1572,7 +1761,7 @@
           </div>
         {/if}
 
-        {#if dockMode !== 'fullscreen' && activeResult && activeTab !== 'machine'}
+        {#if !standalone && dockMode !== 'fullscreen' && activeResult && activeTab === 'profile'}
           <div class="uk-result-stage">
             <DockResultCard
               run={activeResult}
@@ -1586,9 +1775,9 @@
         {/if}
       </div>
 
-      <!-- Right / Bottom Machine Stage (in fullscreen: Result Card + Live Console side-by-side with controls!) -->
+      <!-- Right / Bottom Machine Stage (in fullscreen or standalone /cockpit: Result Card + Live Console side-by-side with controls!) -->
       <div class="uk-stage-col {activeTab === 'machine' ? 'is-full' : ''}">
-        {#if dockMode === 'fullscreen' && activeResult && activeTab !== 'machine'}
+        {#if (standalone || dockMode === 'fullscreen') && activeResult && activeTab !== 'machine'}
           <div class="uk-result-stage is-fullscreen">
             <DockResultCard
               run={activeResult}
@@ -1769,6 +1958,74 @@
     border-radius: 0;
     z-index: 110;
   }
+  /* Dedicated Full-Page Standalone Cockpit (/cockpit) mounted under the branded site header */
+  .uk-dock-standalone {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: calc(100vh - 61px);
+    min-height: 620px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  :global([data-theme="dark"]) .uk-dock-standalone {
+    box-shadow: none;
+  }
+  .uk-head-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+  .uk-head-brand:hover { text-decoration: none; opacity: 0.92; }
+  .uk-head-brand b {
+    font-family: var(--mono);
+    color: #93c5fd;
+  }
+  .uk-pill-link {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+  }
+  .uk-pill-link:hover { text-decoration: none; }
+  .uk-head.is-standalone {
+    background: var(--surface);
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 18px;
+  }
+  .uk-head.is-standalone .uk-head-sub {
+    color: var(--text-soft);
+  }
+  .uk-head.is-standalone .uk-pill-btn {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .uk-head.is-standalone .uk-pill-btn:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .uk-head.is-standalone .uk-icon-btn {
+    color: var(--text-soft);
+  }
+  .uk-head.is-standalone .uk-icon-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  @media (max-width: 920px) {
+    .uk-dock-standalone {
+      height: auto;
+      min-height: calc(100vh - 61px);
+      overflow: visible;
+    }
+  }
   .uk-shell {
     flex: 1;
     min-height: 0;
@@ -1871,8 +2128,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    padding: 9px 10px 9px 13px;
+    gap: 10px;
+    padding: 10px 12px 10px 14px;
     background: #0a1022;
     color: #f1f5f9;
     border-bottom: 1px solid rgba(148, 175, 235, 0.16);
@@ -1883,14 +2140,16 @@
     align-items: center;
     gap: 9px;
     min-width: 0;
+    flex: 1;
   }
   .uk-head-titles {
     display: flex;
     flex-direction: column;
+    gap: 1px;
     min-width: 0;
   }
   .uk-head-name {
-    font-size: 0.82rem;
+    font-size: 0.88rem;
     font-weight: 700;
     line-height: 1.2;
     white-space: nowrap;
@@ -1899,11 +2158,17 @@
   }
   .uk-head-sub {
     font-family: var(--mono);
-    font-size: 10.5px;
-    color: #94a3b8;
+    font-size: 11px;
+    color: #a5b4d4;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .uk-head-sep {
+    width: 1px;
+    height: 16px;
+    background: rgba(148, 175, 235, 0.2);
+    margin: 0 2px;
   }
 
   .uk-led {
@@ -1941,7 +2206,6 @@
     transition: background 0.14s ease, border-color 0.14s ease;
   }
   .uk-pill-btn:hover { background: rgba(96, 165, 250, 0.2); border-color: rgba(96, 165, 250, 0.5); }
-  .uk-pill-btn.is-wasm { border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
   .uk-icon-btn {
     width: 26px;
     height: 26px;
@@ -1965,36 +2229,37 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 0 12px;
+    padding: 0 14px;
     border-bottom: 1px solid var(--border);
-    background: var(--surface-2);
+    background: var(--surface);
     flex-shrink: 0;
   }
   .uk-tabs {
     display: inline-flex;
-    gap: 2px;
+    gap: 4px;
   }
   .uk-tab {
     position: relative;
-    padding: 9px 11px;
+    padding: 10px 10px;
     border: none;
     background: transparent;
     color: var(--muted);
     font-family: var(--sans);
-    font-size: var(--text-xs);
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 5px;
+    transition: color 0.14s ease;
   }
   .uk-tab:hover { color: var(--text); }
   .uk-tab.is-active { color: var(--blue); }
   .uk-tab.is-active::after {
     content: '';
     position: absolute;
-    left: 6px;
-    right: 6px;
+    left: 4px;
+    right: 4px;
     bottom: -1px;
     height: 2px;
     background: var(--blue);
@@ -2005,71 +2270,126 @@
     border-radius: 99px;
     background: var(--amber);
   }
+  .uk-wasm-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--green);
+  }
+  .uk-quick-edit-btn {
+    padding: 4px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(0, 0, 145, 0.24);
+    background: rgba(0, 0, 145, 0.05);
+    color: var(--blue);
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .uk-quick-edit-btn:hover {
+    background: var(--blue-deep);
+    border-color: var(--blue-deep);
+    color: #ffffff;
+  }
+  :global([data-theme="dark"]) .uk-quick-edit-btn {
+    border-color: rgba(96, 165, 250, 0.35);
+    background: rgba(96, 165, 250, 0.12);
+    color: #93c5fd;
+  }
+  :global([data-theme="dark"]) .uk-quick-edit-btn:hover {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #060913;
+  }
   .uk-autorun {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     font-family: var(--mono);
-    font-size: 10.5px;
-    color: var(--muted);
+    font-size: 11px;
+    color: var(--text-soft);
     cursor: pointer;
     user-select: none;
   }
   .uk-autorun input { accent-color: var(--blue); }
 
-  /* Gamified Mastery Progress & Missions Strip */
+  /* Profile Context + Gamified Mastery Strip */
   .uk-gamify {
-    padding: 8px 12px 9px;
+    padding: 10px 14px;
     border-bottom: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--surface-2);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
     flex-shrink: 0;
   }
-  .uk-gamify-row {
+  .uk-context-line {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
+  .uk-context-facts {
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .uk-context-facts strong {
+    color: var(--text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .uk-gamify-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
   .uk-rank-btn {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    border: none;
-    background: transparent;
-    padding: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 3px 8px 3px 4px;
+    border-radius: 5px;
     cursor: pointer;
     font-family: var(--sans);
     min-width: 0;
+    flex-shrink: 0;
+    transition: border-color 0.14s ease;
   }
+  .uk-rank-btn:hover { border-color: var(--blue); }
   .uk-rank-pill {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 1px 6px;
     border-radius: 4px;
     background: rgba(0, 0, 145, 0.08);
     color: var(--blue);
-    border: 1px solid rgba(0, 0, 145, 0.22);
     white-space: nowrap;
   }
   :global([data-theme="dark"]) .uk-rank-pill {
-    background: rgba(96, 165, 250, 0.14);
-    border-color: rgba(96, 165, 250, 0.3);
+    background: rgba(96, 165, 250, 0.16);
   }
   .uk-xp-num {
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--text);
     white-space: nowrap;
   }
   .uk-mission-cnt {
     font-family: var(--mono);
-    font-size: 10px;
-    color: var(--muted);
+    font-size: 10.5px;
+    color: var(--text-soft);
     white-space: nowrap;
   }
   .uk-euros-chip {
@@ -2077,18 +2397,26 @@
     font-size: 11px;
     font-weight: 700;
     color: var(--green);
-    background: rgba(5, 150, 105, 0.09);
-    border: 1px solid rgba(5, 150, 105, 0.24);
-    padding: 2px 7px;
-    border-radius: 4px;
+    background: rgba(5, 150, 105, 0.10);
+    border: 1px solid rgba(5, 150, 105, 0.28);
+    padding: 3px 8px;
+    border-radius: 5px;
     white-space: nowrap;
     flex-shrink: 0;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .uk-euros-chip:hover {
+    background: rgba(5, 150, 105, 0.18);
+    border-color: var(--green);
   }
   .uk-xp-track {
-    height: 5px;
+    flex: 1;
+    height: 6px;
     border-radius: 99px;
-    background: var(--surface-2);
+    background: var(--border);
     overflow: hidden;
+    min-width: 48px;
   }
   .uk-xp-fill {
     height: 100%;
@@ -2098,39 +2426,39 @@
   }
   .uk-xp-toast {
     font-family: var(--mono);
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--green);
     background: rgba(5, 150, 105, 0.08);
     border: 1px solid rgba(5, 150, 105, 0.24);
     border-radius: 5px;
-    padding: 4px 8px;
+    padding: 5px 9px;
   }
   .uk-missions-box {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-    padding-top: 3px;
+    gap: 6px;
+    padding-top: 4px;
   }
   .uk-mission-item {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 7px;
+    padding: 6px 8px;
     border-radius: 5px;
     border: 1px solid var(--border);
-    background: var(--surface-2);
+    background: var(--surface);
     color: var(--text);
     cursor: pointer;
     text-align: left;
     font-family: var(--sans);
-    font-size: 10.5px;
+    font-size: 11px;
     transition: border-color 0.14s ease, background 0.14s ease;
   }
   .uk-mission-item:hover { border-color: var(--blue); }
   .uk-mission-item.is-done {
-    border-color: rgba(5, 150, 105, 0.3);
-    background: rgba(5, 150, 105, 0.06);
+    border-color: rgba(5, 150, 105, 0.35);
+    background: rgba(5, 150, 105, 0.07);
   }
   .uk-mission-check {
     font-family: var(--mono);
@@ -2149,7 +2477,7 @@
   }
   .uk-mission-xp {
     font-family: var(--mono);
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 600;
     color: var(--blue);
     flex-shrink: 0;
@@ -2161,80 +2489,144 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 12px 14px;
+    padding: 14px;
+    background: var(--bg-elev);
     display: flex;
     flex-direction: column;
-    gap: 11px;
+    gap: 12px;
   }
   .uk-body.is-machine-full {
     flex: 0 0 auto;
-    padding: 10px 12px;
-    gap: 8px;
+    padding: 12px 14px;
+    gap: 9px;
     border-bottom: 1px solid var(--border);
   }
 
-  /* 1-click Calculation Trigger Grid */
-  .uk-calc-grid {
+  /* Tier 1: 4 Live KPI Switcher Cards */
+  .uk-hero-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-  }
-  .uk-calc-btn {
-    display: flex;
-    align-items: flex-start;
     gap: 8px;
-    padding: 9px 10px;
-    border-radius: 6px;
+  }
+  .uk-hero-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 11px 12px;
+    border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
     text-align: left;
     cursor: pointer;
     font-family: var(--sans);
-    transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+    min-width: 0;
+    container-type: inline-size;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.12s ease;
   }
-  .uk-calc-btn:hover {
+  .uk-hero-card:hover {
     border-color: var(--blue);
-    background: var(--surface-2);
     transform: translateY(-1px);
   }
-  .uk-calc-btn.is-selected {
+  .uk-hero-card.is-selected {
     border-color: var(--blue);
-    background: rgba(0, 0, 145, 0.05);
+    box-shadow: 0 0 0 1px var(--blue), 0 4px 12px -6px rgba(0, 0, 145, 0.25);
+    background: var(--surface);
   }
-  :global([data-theme="dark"]) .uk-calc-btn.is-selected {
-    background: rgba(96, 165, 250, 0.12);
-  }
-
-  .uk-result-stage {
-    margin-top: auto;
-    padding-top: 4px;
-    flex-shrink: 0;
-  }
-  .uk-calc-play {
-    font-size: 10px;
-    color: var(--blue);
-    margin-top: 3px;
-    flex-shrink: 0;
-  }
-  .uk-calc-copy {
+  .uk-hero-top {
     display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
   }
-  .uk-calc-copy strong {
-    font-size: 0.78rem;
-    font-weight: 600;
-    line-height: 1.25;
+  .uk-hero-title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-soft);
+    line-height: 1.2;
   }
-  .uk-calc-copy span {
-    font-family: var(--mono);
-    font-size: 10px;
+  .uk-hero-card.is-selected .uk-hero-title {
+    color: var(--blue);
+  }
+  .uk-hero-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 99px;
+    background: transparent;
+    flex-shrink: 0;
+  }
+  .uk-hero-card.is-selected .uk-hero-dot {
+    background: var(--blue);
+  }
+  .uk-hero-val {
+    font-family: var(--sans);
+    font-size: clamp(1rem, 11cqi, 1.24rem);
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .uk-hero-val.is-good { color: var(--green); }
+  .uk-hero-val.is-alert { color: var(--red); }
+  .uk-hero-sub {
+    font-size: 11px;
     color: var(--muted);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .uk-result-stage {
+    flex-shrink: 0;
+  }
+
+  /* Tier 3: Detailed Simulators Pills */
+  .uk-detail-section {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 2px;
+  }
+  .uk-detail-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .uk-detail-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .uk-detail-chip {
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    font-family: var(--sans);
+    font-size: 0.77rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+  }
+  .uk-detail-chip:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .uk-detail-chip.is-selected {
+    background: var(--blue-deep);
+    border-color: var(--blue-deep);
+    color: #ffffff;
+  }
+  :global([data-theme="dark"]) .uk-detail-chip.is-selected {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #060913;
   }
 
   .uk-foot-links {
@@ -2242,79 +2634,101 @@
     align-items: center;
     justify-content: space-between;
     font-family: var(--mono);
-    font-size: 11px;
-    padding-top: 4px;
+    font-size: 11.5px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
   }
-  .uk-foot-links a { color: var(--blue); }
+  .uk-foot-links a { color: var(--blue); font-weight: 600; }
   .uk-link-btn {
     border: none;
     background: transparent;
-    color: var(--muted);
+    color: var(--text-soft);
     font-family: var(--mono);
-    font-size: 11px;
+    font-size: 11.5px;
+    font-weight: 600;
     cursor: pointer;
   }
   .uk-link-btn:hover { color: var(--blue); }
 
-  /* Profile Sub-tabs & Compact Form */
+  /* Profile Sub-tabs & Readable Form */
   .uk-subtabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 5px;
   }
   .uk-subtab {
-    padding: 4px 9px;
+    padding: 6px 11px;
     border-radius: 5px;
     border: 1px solid var(--border);
     background: var(--surface);
-    color: var(--muted);
-    font-size: 11px;
+    color: var(--text-soft);
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease;
   }
+  .uk-subtab:hover { border-color: var(--blue); color: var(--text); }
   .uk-subtab.is-active {
-    background: var(--blue);
-    border-color: var(--blue);
+    background: var(--blue-deep);
+    border-color: var(--blue-deep);
     color: #ffffff;
   }
   :global([data-theme="dark"]) .uk-subtab.is-active {
+    background: var(--blue);
+    border-color: var(--blue);
     color: #060913;
   }
 
   .uk-form-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
   }
   .uk-span-2 { grid-column: span 2; }
   .uk-field {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     min-width: 0;
   }
   .uk-field span {
-    font-size: 10.5px;
+    font-size: 11.5px;
     font-weight: 600;
-    color: var(--muted);
+    color: var(--text-soft);
   }
   .uk-field input,
   .uk-field select,
   .uk-field textarea {
     width: 100%;
-    padding: 6px 8px;
+    padding: 7px 9px;
     border-radius: 5px;
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
     font-family: var(--sans);
-    font-size: 0.8rem;
+    font-size: 0.84rem;
   }
   .uk-field input:focus,
   .uk-field select:focus,
   .uk-field textarea:focus {
     outline: none;
     border-color: var(--blue);
+    background: var(--surface);
+  }
+
+  .uk-machine-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .uk-btn-ghost.is-wasm-live {
+    border-color: rgba(5, 150, 105, 0.45);
+    color: var(--green);
   }
   .uk-checks {
     display: flex;
@@ -2356,9 +2770,7 @@
   .uk-item-list {
     display: flex;
     flex-direction: column;
-    gap: 7px;
-    max-height: 220px;
-    overflow-y: auto;
+    gap: 8px;
   }
   .uk-item-row {
     padding: 8px;
@@ -2679,6 +3091,6 @@
       left: 12px;
       width: auto;
     }
-    .uk-calc-grid { grid-template-columns: 1fr; }
+    .uk-hero-grid { grid-template-columns: 1fr; }
   }
 </style>

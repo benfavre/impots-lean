@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import UnkernelDock from '../components/UnkernelDock.svelte';
+import type { Locale } from '../i18n/translations';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+
+const meta = {
+  fr: {
+    title: 'Cockpit Fiscal 2026 — Bilan, Aides, Optimisation & Succession · impots.dev',
+    desc: 'Tableau de bord fiscal 2026 en pleine page : bilan brut/net, aides éligibles (CAF, DGFiP, ANAH), optimisation IR/PER/IFI, droits de succession et export PDF 100 % local.',
+  },
+  en: {
+    title: '2026 French Tax Cockpit — Overview, Aides, Optimization & Estate · impots.dev',
+    desc: 'Full-page 2026 French tax cockpit: gross-to-net overview, claimable aides, tax & estate optimization, inheritance simulation, and 100% client-side PDF dossier.',
+  },
+  de: {
+    title: 'Steuer-Cockpit 2026 — Bilanz, Förderungen, Optimierung & Erbschaft · impots.dev',
+    desc: 'Vollbild-Steuer-Cockpit 2026 für Frankreich: Netto-Bilanz, Förderungen, Steueroptimierung, Erbschaftsteuer und 100 % lokaler PDF-Export.',
+  },
+  es: {
+    title: 'Cockpit Fiscal 2026 — Balance, Ayudas, Optimización y Sucesiones · impots.dev',
+    desc: 'Panel fiscal 2026 a pantalla completa: balance neto, ayudas públicas, optimización fiscal, derechos de sucesión y dossier PDF 100 % local.',
+  },
+}[lang];
+---
+
+<Layout title={meta.title} lang={lang} description={meta.desc} fullApp={true}>
+  <div class="cockpit-page-shell">
+    <UnkernelDock client:load lang={lang} standalone={true} />
+  </div>
+</Layout>
+
+<style>
+  .cockpit-page-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+</style>
