@@ -58,7 +58,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     ],
     stats: [
       { num: String(ov.lean_proofs_total), color: 'var(--green)', title: 'Théorèmes noyau Lean 4', sub: `${ov.lean_build_jobs} jobs Lake · 0 sorry · 0 erreur` },
-      { num: N(LINES, 'fr'), color: 'var(--blue)', title: 'Lignes de Lean 4 publiées', sub: '20 modules auditables en texte brut' },
+      { num: N(LINES, 'fr'), color: 'var(--blue)', title: 'Lignes de Lean 4 publiées', sub: `${(ov.lean_modules || []).length} modules auditables en texte brut` },
       { num: N(ov.fuzz_total_cases, 'fr'), color: 'var(--green)', title: 'Cas de fuzzing différentiel', sub: `${N(Math.round(ov.fuzz_throughput_cps), 'fr')} cas/s (${ov.fuzz_eval_seconds}s) · 0 écart` },
       { num: '100%', color: 'var(--purple)', title: 'Articles des 7 codes vérifiés', sub: `${N(ov.total_articles, 'fr')} articles · ${ov.crossrefs_classified_pct}% renvois` },
     ],
@@ -81,7 +81,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
         step: '03',
         title: 'Fuzzing différentiel & Git Blame',
         meta: `${N(ov.fuzz_total_cases, 'fr')} cas · 0,0¢ max`,
-        body: 'Comparaison binaire natif impots-check vs oracle Python indépendant sur 11 moteurs complets, croisement Git des lois d’origine et détection des renvois morts.',
+        body: `Comparaison binaire natif impots-check vs oracle Python indépendant sur ${FUZZ_MODELS} moteurs complets, croisement Git des lois d’origine et détection des renvois morts.`,
       },
       {
         step: '04',
@@ -107,7 +107,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     ],
     fuzzCardTitle: 'Fuzzing différentiel Lean 4 natif vs. Python',
     fuzzCardBadge: `${N(ov.fuzz_total_cases, 'fr')} cas · 100 % accord`,
-    fuzzCardBody: `Au-delà des preuves internes au noyau, le binaire natif compilé (lake exe impots-check) est confronté à une implémentation Python indépendante sur ${FUZZ_MODELS} moteurs complets et 26 vecteurs officiels 2026.`,
+    fuzzCardBody: `Au-delà des preuves internes au noyau, le binaire natif compilé (lake exe impots-check) et le moteur TypeScript sont confrontés à un oracle Python indépendant sur ${FUZZ_MODELS} moteurs complets et ${(ov.golden_test_vectors || []).length} vecteurs officiels 2026.`,
     fuzzBullets: [
       `Débit mesuré : ${N(Math.round(ov.fuzz_throughput_cps), 'fr')} cas/seconde (${ov.fuzz_eval_seconds} s pour l’évaluation Lean complète).`,
       'Écart maximal observé : 0,0000 centime sur les 20 500 cas aléatoires et aux bornes critiques.',
@@ -121,7 +121,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     proofColActions: 'Accès direct',
     proofOpenSim: 'Simulateur',
     proofOpenRaw: 'Voir .lean ↗',
-    proofTotals: `Total vérifié : 20 modules publiés · ${ov.lean_proofs_total} théorèmes · ${N(LINES, 'fr')} lignes · 0 sorry`,
+    proofTotals: `Total vérifié : ${(ov.lean_modules || []).length} modules publiés · ${ov.lean_proofs_total} théorèmes · ${N(LINES, 'fr')} lignes · 0 sorry`,
     epistemicInTitle: 'Ce que Lean 4 prouve mécaniquement',
     epistemicIn: [
       'Intégrité structurelle et existence des 13 050 renvois croisés sur les 7 codes fiscaux officiels.',
@@ -196,7 +196,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     ],
     stats: [
       { num: String(ov.lean_proofs_total), color: 'var(--green)', title: 'Lean 4 Kernel Theorems', sub: `${ov.lean_build_jobs} Lake jobs · 0 sorry · 0 errors` },
-      { num: N(LINES, 'en'), color: 'var(--blue)', title: 'Lines of Published Lean 4', sub: '20 directly inspectable .lean modules' },
+      { num: N(LINES, 'en'), color: 'var(--blue)', title: 'Lines of Published Lean 4', sub: `${(ov.lean_modules || []).length} directly inspectable .lean modules` },
       { num: N(ov.fuzz_total_cases, 'en'), color: 'var(--green)', title: 'Differential Fuzz Cases', sub: `${N(Math.round(ov.fuzz_throughput_cps), 'en')} cases/s (${ov.fuzz_eval_seconds}s) · 0 diff` },
       { num: '100%', color: 'var(--purple)', title: 'Articles Across 7 Codes', sub: `${N(ov.total_articles, 'en')} articles · ${ov.crossrefs_classified_pct}% refs` },
     ],
@@ -213,13 +213,13 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
         step: '02',
         title: 'Lean 4 Kernel Compilation',
         meta: `Lean ${ov.lean_version} · ${ov.lean_build_jobs} jobs`,
-        body: 'Compiles article ASTs, cross-reference graphs, and 17 exact-integer tax rule modules through the Lean 4 kernel with zero sorry placeholders.',
+        body: 'Compiles article ASTs, cross-reference graphs, and 23 exact-integer tax rule modules through the Lean 4 kernel with zero sorry placeholders.',
       },
       {
         step: '03',
         title: 'Differential Fuzzing & Git Blame',
         meta: `${N(ov.fuzz_total_cases, 'en')} cases · 0.0¢ max`,
-        body: 'Cross-checks the compiled native impots-check binary against an independent Python oracle across 11 full engines, tracing defects to enacting laws.',
+        body: `Cross-checks the compiled native impots-check binary and TypeScript engine against an independent Python oracle across ${FUZZ_MODELS} full engines, tracing defects to enacting laws.`,
       },
       {
         step: '04',
@@ -245,7 +245,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     ],
     fuzzCardTitle: 'Native Lean 4 vs. Independent Python Fuzzing',
     fuzzCardBadge: `${N(ov.fuzz_total_cases, 'en')} cases · 100% match`,
-    fuzzCardBody: `Beyond internal kernel theorems, the compiled native Lean binary (lake exe impots-check) is differentially fuzzed against an independent Python implementation across ${FUZZ_MODELS} engines and 26 official 2026 golden vectors.`,
+    fuzzCardBody: `Beyond internal kernel theorems, the compiled native Lean binary (lake exe impots-check) and TypeScript engine are differentially fuzzed against an independent Python oracle across ${FUZZ_MODELS} engines and ${(ov.golden_test_vectors || []).length} official 2026 golden vectors.`,
     fuzzBullets: [
       `Measured throughput: ${N(Math.round(ov.fuzz_throughput_cps), 'en')} cases/sec (${ov.fuzz_eval_seconds}s full Lean evaluation).`,
       'Maximum observed discrepancy: 0.0000 centimes across all 20,500 randomized and boundary test vectors.',
@@ -259,7 +259,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     proofColActions: 'Inspect',
     proofOpenSim: 'Simulator',
     proofOpenRaw: 'View .lean ↗',
-    proofTotals: `Verified total: 20 published modules · ${ov.lean_proofs_total} theorems · ${N(LINES, 'en')} lines · 0 sorry`,
+    proofTotals: `Verified total: ${(ov.lean_modules || []).length} published modules · ${ov.lean_proofs_total} theorems · ${N(LINES, 'en')} lines · 0 sorry`,
     epistemicInTitle: 'Mechanically Proved by Lean 4',
     epistemicIn: [
       'Structural integrity and resolution of all 13,050 cross-references across all 7 official French tax codes.',
@@ -334,7 +334,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     ],
     stats: [
       { num: String(ov.lean_proofs_total), color: 'var(--green)', title: 'Lean-4-Kernel-Theoreme', sub: `${ov.lean_build_jobs} Lake-Jobs · 0 sorry · 0 Fehler` },
-      { num: N(LINES, 'de'), color: 'var(--blue)', title: 'Veröffentlichte Lean-Zeilen', sub: '20 direkt prüfbare .lean-Module' },
+      { num: N(LINES, 'de'), color: 'var(--blue)', title: 'Veröffentlichte Lean-Zeilen', sub: `${(ov.lean_modules || []).length} direkt prüfbare .lean-Module` },
       { num: N(ov.fuzz_total_cases, 'de'), color: 'var(--green)', title: 'Differentielle Fuzz-Fälle', sub: `${N(Math.round(ov.fuzz_throughput_cps), 'de')} Fälle/s (${ov.fuzz_eval_seconds}s) · 0 Diff` },
       { num: '100%', color: 'var(--purple)', title: 'Artikel über 7 Gesetze', sub: `${N(ov.total_articles, 'de')} Artikel · ${ov.crossrefs_classified_pct} % Verweise` },
     ],
@@ -397,7 +397,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     proofColActions: 'Direktzugriff',
     proofOpenSim: 'Simulator',
     proofOpenRaw: '.lean öffnen ↗',
-    proofTotals: `Geprüft gesamt: 20 Module · ${ov.lean_proofs_total} Theoreme · ${N(LINES, 'de')} Zeilen · 0 sorry`,
+    proofTotals: `Geprüft gesamt: ${(ov.lean_modules || []).length} Module · ${ov.lean_proofs_total} Theoreme · ${N(LINES, 'de')} Zeilen · 0 sorry`,
     epistemicInTitle: 'Mechanisch durch Lean 4 bewiesen',
     epistemicIn: [
       'Strukturelle Integrität und Auflösung aller 13.050 Querverweise über 7 Steuergesetzbücher.',
@@ -472,7 +472,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     ],
     stats: [
       { num: String(ov.lean_proofs_total), color: 'var(--green)', title: 'Teoremas Lean 4', sub: `${ov.lean_build_jobs} jobs Lake · 0 sorry · 0 errores` },
-      { num: N(LINES, 'es'), color: 'var(--blue)', title: 'Líneas de Lean 4 publicadas', sub: '20 módulos .lean auditables' },
+      { num: N(LINES, 'es'), color: 'var(--blue)', title: 'Líneas de Lean 4 publicadas', sub: `${(ov.lean_modules || []).length} módulos .lean auditables` },
       { num: N(ov.fuzz_total_cases, 'es'), color: 'var(--green)', title: 'Pruebas diferenciales', sub: `${N(Math.round(ov.fuzz_throughput_cps), 'es')} casos/s (${ov.fuzz_eval_seconds}s) · 0 error` },
       { num: '100%', color: 'var(--purple)', title: 'Artículos de los 7 códigos', sub: `${N(ov.total_articles, 'es')} artículos · ${ov.crossrefs_classified_pct} % refs` },
     ],
@@ -495,7 +495,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
         step: '03',
         title: 'Fuzzing diferencial y Git Blame',
         meta: `${N(ov.fuzz_total_cases, 'es')} casos · 0,0¢ máx`,
-        body: 'Compara el binario nativo impots-check con un oráculo Python independiente en 11 motores completos y rastrea cada error hasta su ley de origen.',
+        body: `Compara el binario nativo impots-check y el motor TypeScript con un oráculo Python independiente en ${FUZZ_MODELS} motores completos y rastrea cada error hasta su ley de origen.`,
       },
       {
         step: '04',
@@ -521,7 +521,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     ],
     fuzzCardTitle: 'Fuzzing diferencial Lean 4 nativo vs. Python',
     fuzzCardBadge: `${N(ov.fuzz_total_cases, 'es')} casos · 100 % acuerdo`,
-    fuzzCardBody: `El binario nativo Lean (lake exe impots-check) se contrasta con una implementación Python independiente en ${FUZZ_MODELS} motores y 26 vectores oficiales 2026.`,
+    fuzzCardBody: `El binario nativo Lean (lake exe impots-check) y el motor TypeScript se contrastan con una implementación Python independiente en ${FUZZ_MODELS} motores y ${(ov.golden_test_vectors || []).length} vectores oficiales 2026.`,
     fuzzBullets: [
       `Rendimiento: ${N(Math.round(ov.fuzz_throughput_cps), 'es')} casos/segundo (${ov.fuzz_eval_seconds} s de evaluación total).`,
       'Discrepancia máxima observada: 0,0000 céntimos en los 20 500 casos aleatorios y de frontera.',
@@ -535,7 +535,7 @@ export const METHODOLOGY_CONTENT: Record<Locale, MethodologyContent> = {
     proofColActions: 'Acceso directo',
     proofOpenSim: 'Simulador',
     proofOpenRaw: 'Ver .lean ↗',
-    proofTotals: `Total verificado: 20 módulos publicados · ${ov.lean_proofs_total} teoremas · ${N(LINES, 'es')} líneas · 0 sorry`,
+    proofTotals: `Total verificado: ${(ov.lean_modules || []).length} módulos publicados · ${ov.lean_proofs_total} teoremas · ${N(LINES, 'es')} líneas · 0 sorry`,
     epistemicInTitle: 'Demostrado mecánicamente por Lean 4',
     epistemicIn: [
       'Integridad estructural y resolución de las 13 050 referencias cruzadas en los 7 códigos fiscales.',

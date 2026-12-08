@@ -2634,8 +2634,8 @@
             <span class="sim-field-val">{fmtEur(salBrut, lang, 0)}</span>
           </label>
           <div class="sim-slider-row">
-            <input type="range" min="20000" max="120000" step="250" bind:value={salBrut} aria-label={n4.salaire.brut} />
-            <input id="sal-brut" type="number" bind:value={salBrut} step="250" />
+            <input type="range" min="20000" max="120000" step="1" bind:value={salBrut} aria-label={n4.salaire.brut} />
+            <input id="sal-brut" type="number" bind:value={salBrut} step="100" />
           </div>
         </div>
         <div class="sim-field">
