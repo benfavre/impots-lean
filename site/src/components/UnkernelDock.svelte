@@ -397,6 +397,9 @@
   let runningCmd = $state(false);
   let lastRunMs = $state<number | null>(null);
   let lastCmdName = $state('');
+  let lastFullCmd = $state('');
+  let execFlash = $state(false);
+  let execFlashTimer: ReturnType<typeof setTimeout> | null = null;
   let cmdInput = $state('');
   let cmdHistory = $state<string[]>([]);
   let histIdx = $state(-1);
@@ -630,11 +633,14 @@
   async function executeCommand(raw: string, tag?: string, explicitKind?: RichCalcKind) {
     const cmd = raw.trim();
     if (!cmd || runningCmd) return;
-    if (!consoleExpanded && activeTab !== 'machine') consoleExpanded = true;
     cmdHistory = [cmd, ...cmdHistory.filter((x) => x !== cmd)].slice(0, 40);
     histIdx = -1;
     cmdInput = '';
     lastCmdName = tag || cmd.split(/\s+/).slice(0, 2).join(' ');
+    lastFullCmd = cmd;
+    execFlash = true;
+    if (execFlashTimer) clearTimeout(execFlashTimer);
+    execFlashTimer = setTimeout(() => { execFlash = false; }, 900);
     const t0 = performance.now();
     appendLog(`\nroot@impots-unkernel:~# ${cmd}`);
 
@@ -1036,6 +1042,7 @@
     unsubSession?.();
     if (autoRunTimer) clearTimeout(autoRunTimer);
     if (xpToastTimer) clearTimeout(xpToastTimer);
+    if (execFlashTimer) clearTimeout(execFlashTimer);
     if (typeof window !== 'undefined') {
       window.removeEventListener('impots:dock-open', onExternalDockOpen);
       window.removeEventListener('impots:dock-lock', onExternalDockLock);
@@ -1553,25 +1560,45 @@
           </div>
         {/if}
 
-        <!-- Persistent Live Machine Terminal Stream -->
-        <div class="uk-console {activeTab === 'machine' || dockMode === 'fullscreen' ? 'is-full' : consoleExpanded ? 'is-open' : 'is-collapsed'}">
+        <!-- Persistent Live Machine Terminal Stream (compact & toggleable even in fullscreen!) -->
+        <div
+          class="uk-console {activeTab === 'machine' ? 'is-full' : consoleExpanded ? (dockMode === 'fullscreen' ? 'is-open-full' : 'is-open') : 'is-collapsed'} {execFlash ? 'is-flash' : ''}"
+        >
         <div class="uk-console-head">
           <button
             type="button"
             class="uk-console-toggle"
             onclick={() => { if (activeTab !== 'machine') consoleExpanded = !consoleExpanded; }}
+            aria-expanded={activeTab === 'machine' || consoleExpanded}
           >
-            <span class="uk-led {runningCmd ? 'is-busy' : vmState === 'wasm' ? 'is-wasm' : 'is-cli'}" aria-hidden="true"></span>
-            <span>{t.consoleTitle}</span>
-            {#if lastCmdName}
-              <span class="uk-console-meta">{lastCmdName}{lastRunMs !== null ? ` · ${lastRunMs}ms` : ''}</span>
+            <span class="uk-led {runningCmd || execFlash ? 'is-busy' : vmState === 'wasm' ? 'is-wasm' : 'is-cli'}" aria-hidden="true"></span>
+            {#if !consoleExpanded && activeTab !== 'machine' && lastFullCmd}
+              <span class="uk-console-cmd">$ {lastFullCmd}</span>
+              {#if lastRunMs !== null}
+                <span class="uk-console-meta">✓ {lastRunMs}ms</span>
+              {/if}
+            {:else}
+              <span>{t.consoleTitle}</span>
+              {#if lastFullCmd}
+                <span class="uk-console-cmd">$ {lastFullCmd}</span>
+              {/if}
+              {#if lastRunMs !== null}
+                <span class="uk-console-meta">✓ {lastRunMs}ms</span>
+              {/if}
             {/if}
           </button>
           <div class="uk-console-tools">
-            <button type="button" onclick={() => { logs = []; }}>{t.clear}</button>
+            {#if activeTab === 'machine' || consoleExpanded}
+              <button type="button" onclick={() => { logs = []; }}>{t.clear}</button>
+            {/if}
             {#if activeTab !== 'machine'}
-              <button type="button" onclick={() => { consoleExpanded = !consoleExpanded; }}>
-                {consoleExpanded ? '▾' : '▴'}
+              <button
+                type="button"
+                class="uk-console-expand-btn"
+                onclick={() => { consoleExpanded = !consoleExpanded; }}
+                aria-label={consoleExpanded ? 'Réduire le terminal' : 'Afficher le terminal'}
+              >
+                {consoleExpanded ? '▾ Masquer' : '▴ Terminal'}
               </button>
             {/if}
           </div>
@@ -1723,10 +1750,11 @@
   }
   .uk-result-stage.is-fullscreen {
     margin-top: 0;
-    padding: 16px 20px;
+    padding: 18px 22px;
     background: var(--surface-2);
     overflow-y: auto;
-    max-height: 58%;
+    flex: 1;
+    min-height: 0;
   }
   @media (max-width: 920px) {
     .uk-shell.is-split {
@@ -2449,9 +2477,14 @@
     color: #dbe7ff;
     border-top: 1px solid rgba(148, 175, 235, 0.22);
     flex-shrink: 0;
+    transition: border-color 0.2s ease;
   }
-  .uk-console.is-open { height: 176px; }
-  .uk-dock-compose .uk-console.is-open { height: 145px; }
+  .uk-console.is-flash {
+    border-top-color: #34d399;
+  }
+  .uk-console.is-open { height: 172px; }
+  .uk-console.is-open-full { height: 210px; }
+  .uk-dock-compose .uk-console.is-open { height: 140px; }
   .uk-console.is-full { flex: 1; min-height: 220px; }
   .uk-console.is-collapsed { height: auto; }
 
@@ -2459,11 +2492,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 10px;
+    gap: 8px;
+    padding: 7px 11px;
     background: #0d152a;
     border-bottom: 1px solid rgba(148, 175, 235, 0.14);
     font-family: var(--mono);
     font-size: 10.5px;
+  }
+  .uk-console.is-collapsed .uk-console-head {
+    border-bottom: none;
   }
   .uk-console-toggle {
     display: inline-flex;
@@ -2476,12 +2513,30 @@
     font-size: 10.5px;
     cursor: pointer;
     min-width: 0;
+    flex: 1;
+    text-align: left;
+  }
+  .uk-console-cmd {
+    color: #93c5fd;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .uk-console-meta {
     color: #6ee7b7;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex-shrink: 0;
+  }
+  .uk-console-expand-btn {
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid rgba(148, 175, 235, 0.25) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #cbd5e1 !important;
+  }
+  .uk-console-expand-btn:hover {
+    border-color: rgba(147, 197, 253, 0.55) !important;
+    color: #ffffff !important;
   }
   .uk-console-tools {
     display: inline-flex;

@@ -991,6 +991,10 @@
     overflow-y: auto;
     padding-right: 2px;
   }
+  :global(.uk-result-stage.is-fullscreen) .rc-opt-list {
+    max-height: none;
+    overflow-y: visible;
+  }
   .rc-opt-item {
     padding: 8px 9px;
     border: 1px solid var(--border);
