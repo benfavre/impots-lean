@@ -1,0 +1,54 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TaxCliffSimulator from '../components/TaxCliffSimulator.svelte';
+import ov from '../data/overview.json';
+import { TRANSLATIONS, fmtNum, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+const t = TRANSLATIONS[lang].cliffs;
+---
+
+<Layout title={t.title} lang={lang} description={t.metaDesc}>
+  <header class="page-mast">
+    <div class="page-mast-copy">
+      <h1>{t.h1}</h1>
+      <p class="lead" style="max-width:62ch; margin-bottom:0;">{t.lead}</p>
+    </div>
+    <figure class="page-mast-art" aria-hidden="true">
+      <img src="/art/plate-cliffs.webp" alt="" width="760" height="711" decoding="async" style="max-width:270px;" />
+    </figure>
+  </header>
+
+  <section class="kpi-grid" style="margin-top:14px;">
+    <div class="kpi"><div class="val">{ov.tax_domains}</div><div class="lbl">{t.kpiDomains}</div></div>
+    <div class="kpi"><div class="val">{ov.lean_proofs_total}</div><div class="lbl">{t.kpiTheorems}</div></div>
+    <div class="kpi"><div class="val">{fmtNum(ov.fuzz_total_cases, lang)}</div><div class="lbl">{t.kpiFuzz}</div></div>
+    <div class="kpi"><div class="val">~{ov.fiscal_revenue_coverage_pct}%</div><div class="lbl">{t.kpiRevenue}</div></div>
+  </section>
+
+  <p class="notice-banner">{t.disclaimer}</p>
+
+  <TaxCliffSimulator lang={lang} client:load />
+
+  <section class="editorial-panel" style="margin-top:42px;">
+    <h2 style="margin-top:0;">{t.fuzzTitle}</h2>
+    <p class="muted" style="margin-bottom:14px;">{t.fuzzNote}</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>{t.colModel}</th><th class="num">{t.colCases}</th><th class="num">{t.colMatches}</th><th class="num">{t.colErrors}</th><th class="num">{t.colMaxErr}</th></tr></thead>
+        <tbody>
+          {Object.entries(ov.fuzz_by_model).map(([model, row]) => (
+            <tr>
+              <td><strong>{model}</strong></td>
+              <td class="num">{fmtNum(row.total, lang)}</td>
+              <td class="num"><strong>{fmtNum(row.exact_matches, lang)}</strong></td>
+              <td class="num">{row.discrepancies}</td>
+              <td class="num">{row.max_centime_discrepancy.toFixed(1)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Layout>

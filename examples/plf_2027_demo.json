@@ -1,0 +1,14 @@
+{
+  "title": "Projet de loi de finances pour 2027 (Demo Amendement)",
+  "repeals": [
+    "CGI:197",
+    "CGI:200",
+    "CGI:199 quater B"
+  ],
+  "draft_articles": [
+    {
+      "num": "1758 ter (nouveau)",
+      "text": "Les contribuables soumis aux taxes prévues à l'article 1609 İ et aux acomptes de l'article 1664 bénéficient des dispositions de l'article 39."
+    }
+  ]
+}

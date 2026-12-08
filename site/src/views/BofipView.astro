@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import BofipExplorer from '../components/BofipExplorer.svelte';
+import ov from '../data/overview.json';
+import { TRANSLATIONS, fmtNum, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+const t = TRANSLATIONS[lang].bofip;
+---
+
+<Layout title={t.title} lang={lang} description={t.metaDesc}>
+  <header class="page-mast">
+    <div class="page-mast-copy">
+      <h1>{t.h1}</h1>
+      <p class="lead" style="max-width:62ch; margin-bottom:0;">{t.lead}</p>
+    </div>
+    <figure class="page-mast-art" aria-hidden="true">
+      <img src="/art/plate-bofip.webp" alt="" width="760" height="534" decoding="async" style="max-width:295px;" />
+    </figure>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="val">{fmtNum(ov.bofip_docs_audited, lang)}</div><div class="lbl">{t.kpiDocs}</div></div>
+    <div class="kpi"><div class="val">{fmtNum(ov.bofip_citations_extracted, lang)}</div><div class="lbl">{t.kpiCitations}</div></div>
+    <div class="kpi"><div class="val" style="color:var(--red)">{ov.bofip_repealed_articles}</div><div class="lbl">{t.kpiRepealed}</div></div>
+    <div class="kpi"><div class="val">{ov.bofip_active_boi_unqualified_docs}</div><div class="lbl">{t.kpiActiveBoi}</div></div>
+    <div class="kpi"><div class="val">{ov.bofip_turkish_i}</div><div class="lbl">{t.kpiTypos}</div></div>
+  </div>
+
+  <BofipExplorer lang={lang} client:load />
+</Layout>

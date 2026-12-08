@@ -1,0 +1,10 @@
+name = "ImpotsLean"
+version = "0.1.0"
+defaultTargets = ["ImpotsLean", "impots-check"]
+
+[[lean_lib]]
+name = "ImpotsLean"
+
+[[lean_exe]]
+name = "impots-check"
+root = "Main"

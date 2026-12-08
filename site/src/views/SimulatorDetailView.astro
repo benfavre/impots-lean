@@ -1,0 +1,144 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TaxCliffSimulator from '../components/TaxCliffSimulator.svelte';
+import ov from '../data/overview.json';
+import { TRANSLATIONS, localePath, type Locale } from '../i18n/translations';
+import { SIM_UI, type SimDomain } from '../i18n/simulators';
+import { SIM_CATALOG, SIM_BY_DOMAIN, simPagePath, simProofHref } from '../i18n/simSlugs';
+
+interface Props {
+  lang: Locale;
+  domain: SimDomain;
+}
+
+const { lang, domain } = Astro.props;
+const meta = SIM_BY_DOMAIN[domain];
+const seo = meta.seo[lang];
+const t = TRANSLATIONS[lang];
+const tc = t.cliffs;
+const su = SIM_UI[lang];
+
+const siblings = SIM_CATALOG.filter((m) => m.category === meta.category && m.domain !== domain);
+const allOther = SIM_CATALOG.filter((m) => m.category !== meta.category).slice(0, 8);
+
+const labels = {
+  fr: {
+    backAll: 'Tous les simulateurs (23)',
+    statutes: 'Textes officiels vérifiés',
+    proofFile: 'Preuve formelle Lean 4',
+    related: 'Simulateurs associés',
+    exploreMore: 'Autres domaines vérifiés',
+    appCategory: 'FinanceApplication',
+  },
+  en: {
+    backAll: 'All simulators (23)',
+    statutes: 'Verified statutory references',
+    proofFile: 'Formal Lean 4 proof',
+    related: 'Related simulators',
+    exploreMore: 'Other verified domains',
+    appCategory: 'FinanceApplication',
+  },
+  de: {
+    backAll: 'Alle Simulatoren (23)',
+    statutes: 'Verifizierte Gesetzestexte',
+    proofFile: 'Formaler Lean-4-Beweis',
+    related: 'Verwandte Simulatoren',
+    exploreMore: 'Weitere verifizierte Bereiche',
+    appCategory: 'FinanceApplication',
+  },
+  es: {
+    backAll: 'Todos los simuladores (23)',
+    statutes: 'Textos legales verificados',
+    proofFile: 'Prueba formal en Lean 4',
+    related: 'Simuladores relacionados',
+    exploreMore: 'Otros dominios verificados',
+    appCategory: 'FinanceApplication',
+  },
+}[lang];
+
+const canonicalUrl = `https://impots.dev${simPagePath(domain, lang)}`;
+const appJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: seo.h1,
+  url: canonicalUrl,
+  applicationCategory: labels.appCategory,
+  operatingSystem: 'Any',
+  inLanguage: t.htmlLang,
+  description: seo.description,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  publisher: { '@type': 'Organization', name: 'impots.dev', url: 'https://impots.dev/' },
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t.nav.overview, item: `https://impots.dev${localePath(lang, '/')}` },
+    { '@type': 'ListItem', position: 2, name: t.nav.cliffs, item: `https://impots.dev${localePath(lang, '/cliffs')}` },
+    { '@type': 'ListItem', position: 3, name: su.tabs[domain].label, item: canonicalUrl },
+  ],
+};
+---
+
+<Layout title={seo.title} lang={lang} description={seo.description}>
+  <script type="application/ld+json" set:html={JSON.stringify(appJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+
+  <nav class="breadcrumb" aria-label={t.navMeta.breadcrumbAria}>
+    <a href={localePath(lang, '/')}>{t.nav.overview}</a>
+    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+    <a href={localePath(lang, '/cliffs')}>{t.nav.cliffs} ({ov.tax_domains})</a>
+    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+    <span aria-current="page">{su.tabs[domain].label}</span>
+  </nav>
+
+  <header class="page-mast" style="padding-bottom:18px;">
+    <div class="page-mast-copy">
+      <span class="eyebrow">{meta.statutes.join(' · ')}</span>
+      <h1 style="margin-top:6px;">{seo.h1}</h1>
+      <p class="lead" style="max-width:66ch; margin-bottom:10px;">{seo.description}</p>
+      <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:center; font-size:var(--text-sm); font-family:var(--mono);">
+        <span style="color:var(--ink-2);">{seo.highlight}</span>
+        <a href={simProofHref(domain)} target="_blank" rel="noopener" style="color:var(--blue); font-weight:600;">
+          {labels.proofFile} ↗
+        </a>
+        <a href={localePath(lang, '/cliffs')} style="color:var(--ink-3);">
+          ← {labels.backAll}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <p class="notice-banner" style="margin-top:0;">{tc.disclaimer}</p>
+
+  <TaxCliffSimulator lang={lang} initialSim={domain} standalone={true} client:load />
+
+  <section class="editorial-panel" style="margin-top:42px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:28px;">
+      <div>
+        <h2 style="margin-top:0; font-size:var(--text-lg);">{labels.related}</h2>
+        <ul style="list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px;">
+          {siblings.map((m) => (
+            <li style="display:flex; justify-content:space-between; gap:12px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+              <a href={simPagePath(m.domain, lang)} style="font-weight:500;">{su.tabs[m.domain].label}</a>
+              <span class="muted" style="font-family:var(--mono); font-size:var(--text-xs); white-space:nowrap;">{su.tabs[m.domain].tag}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h2 style="margin-top:0; font-size:var(--text-lg);">{labels.exploreMore}</h2>
+        <ul style="list-style:none; padding:0; margin:12px 0 0; display:grid; gap:8px;">
+          {allOther.map((m) => (
+            <li style="display:flex; justify-content:space-between; gap:12px; padding-bottom:8px; border-bottom:1px solid var(--border);">
+              <a href={simPagePath(m.domain, lang)} style="font-weight:500;">{su.tabs[m.domain].label}</a>
+              <span class="muted" style="font-family:var(--mono); font-size:var(--text-xs); white-space:nowrap;">{su.tabs[m.domain].tag}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>

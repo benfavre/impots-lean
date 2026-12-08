@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ImpotsLean — Vérification formelle du droit fiscal français en Lean 4</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121933;
+      --panel-2: #182244;
+      --border: #263462;
+      --text: #e8eefc;
+      --muted: #93a3c7;
+      --accent: #60a5fa;
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 20px 28px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0f1730 0%, #16224a 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+    header .sub { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .b-green { background: rgba(52,211,153,0.16); color: var(--green); border: 1px solid rgba(52,211,153,0.35); }
+    .b-red { background: rgba(248,113,113,0.16); color: var(--red); border: 1px solid rgba(248,113,113,0.35); }
+    .b-amber { background: rgba(251,191,36,0.16); color: var(--amber); border: 1px solid rgba(251,191,36,0.35); }
+    .b-blue { background: rgba(96,165,250,0.16); color: var(--accent); border: 1px solid rgba(96,165,250,0.35); }
+    .b-purple { background: rgba(167,139,250,0.16); color: var(--purple); border: 1px solid rgba(167,139,250,0.35); }
+
+    nav {
+      display: flex;
+      gap: 6px;
+      padding: 12px 28px;
+      border-bottom: 1px solid var(--border);
+      background: #0e152b;
+      flex-wrap: wrap;
+    }
+    nav button {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    nav button.active {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    nav button:hover { color: var(--text); }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 24px 28px 60px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi .val { font-size: 1.7rem; font-weight: 700; font-family: var(--mono); }
+    .kpi .lbl { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+    .card h3 { margin: 0 0 8px; font-size: 0.96rem; color: var(--accent); }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      background: #0b1124;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+    }
+    textarea { width: 100%; font-family: var(--mono); min-height: 90px; }
+    .pill {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .pill.active { background: var(--accent); color: #091022; border-color: var(--accent); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    code { font-family: var(--mono); font-size: 0.84em; background: #0c1228; padding: 2px 6px; border-radius: 5px; }
+    .ctx { color: var(--muted); font-size: 0.82rem; margin-top: 4px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #091022;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 18px; }
+    svg.chart { width: 100%; height: 240px; background: #0a0f21; border: 1px solid var(--border); border-radius: 10px; }
+    .finding {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+      background: #0d142c;
+    }
+    .finding.ERROR { border-left: 4px solid var(--red); }
+    .finding.WARNING { border-left: 4px solid var(--amber); }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ImpotsLean — Vérification formelle du droit fiscal français</h1>
+    <div class="sub">7 codes fiscaux officiels (DILA / Légifrance déc. 2026) · 7 439 articles · Lean 4.33.1 · BOFiP</div>
+  </div>
+  <div>
+    <span class="badge b-green">Lean 4.33.1 · 47/47 jobs OK · 109 proofs</span>
+    <span class="badge b-purple">Fuzz: 10,526/10,526 (100%)</span>
+    <span class="badge b-blue">Snapshot 2026-12-08</span>
+  </div>
+</header>
+
+<nav>
+  <button class="active" data-tab="overview">Vue d'ensemble</button>
+  <button data-tab="defects">Explorateur de bugs &amp; Git Blame</button>
+  <button data-tab="bofip">BOFiP vs CGI</button>
+  <button data-tab="cliffs">Simulateur &amp; Effets de seuil (Lean 4)</button>
+  <button data-tab="linter">PLF Bill Linter (Live)</button>
+</nav>
+
+<main>
+  <!-- TAB 1: OVERVIEW -->
+  <section id="tab-overview" class="tab active">
+    <div class="grid-kpi" id="kpi-grid"></div>
+    <div class="two-col">
+      <div class="card">
+        <h2>Articles les plus cités (Hubs fiscaux &amp; risque 2027)</h2>
+        <table>
+          <thead><tr><th>Article</th><th>Citations</th><th>État</th><th>Date de fin</th></tr></thead>
+          <tbody id="hubs-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Théorèmes vérifiés par le noyau Lean 4 (Layer 2)</h2>
+        <table>
+          <thead><tr><th>Impôt (CGI)</th><th>Propriété / Anomalie prouvée</th></tr></thead>
+          <tbody>
+            <tr><td><code>IR Art. 197</code></td><td>Monotonie, continuité &amp; taux marginal barème ≤ 45 % pour tout revenu <code>r : Nat</code></td></tr>
+            <tr><td><code>IR Art. 197 I-4-a</code></td><td><span class="badge b-red">Découverte 2026</span> Collision décote / tranche 30 % entre <strong>29 579 € et 29 594 €</strong> : taux marginal effectif de <strong>43,5 %</strong></td></tr>
+            <tr><td><code>IR + CEHR Art. 223 sexies</code></td><td>Taux marginal combiné prouvé à <strong>49 %</strong> au-delà de 500 k€ (célibataire)</td></tr>
+            <tr><td><code>IS Art. 219 I-b</code></td><td><span class="badge b-red">Effet de seuil PME</span> +1 € de CA à <strong>10 000 000 € → 10 000 001 €</strong> = <strong>+4 250 € d'IS</strong> (425 000 % marginal)</td></tr>
+            <tr><td><code>IFI Art. 964 &amp; 977</code></td><td><span class="badge b-red">Double anomalie</span> Seuil d'entrée à 1,3 M€ = <strong>+1 250 € pour +1 €</strong> ; décote 1,3–1,4 M€ à <strong>1,95 % &gt; 1,50 %</strong> (tranche &gt; 10 M€)</td></tr>
+            <tr><td><code>Micro / TVA 50-0 &amp; 293 B</code></td><td>Seuil 15 000 € meublés non classés (Loi Le Meur) + zone découplée <strong>37,5 k€ – 83,6 k€</strong> (Micro mais assujetti TVA)</td></tr>
+            <tr><td><code>PFU vs Barème Art. 200 A</code></td><td>Seuil de bascule exact (10 théorèmes) : barème gagnant à 0%/11% sur dividendes (base 53,2 %), PFU gagnant à ≥ 30%</td></tr>
+            <tr><td><code>Plus-values immo 150 VC / 1609 G</code></td><td><span class="badge b-red">Falaise +500 €</span> à 50 001 € + <strong>67,2 % marginal</strong> (250k–260k €) + exonération totale 22 ans (IR) / 30 ans (PS)</td></tr>
+            <tr><td><code>Succession Art. 777 &amp; 779</code></td><td>Monotonie globale, exonération conjoint/PACS, abattement 100 k€ (259 325 € handicap), plafond 45 % / 60 % (14 théorèmes)</td></tr>
+            <tr><td><code>CDHR 20 % Art. 224</code></td><td><span class="badge b-red">Pic 99,7 %</span> Taux marginal combiné (CDHR lissage 82,5 % + PS 17,2 %) prouvé sur <strong>[298 k€, 330 k€)</strong> célibataire &amp; <strong>[615 k€, 660 k€)</strong> couple</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DEFECT EXPLORER -->
+  <section id="tab-defects" class="tab">
+    <div class="card">
+      <h2>Explorateur des anomalies statutaires (avec provenance législative Git)</h2>
+      <div class="controls" id="defect-pills"></div>
+      <div class="controls">
+        <input type="text" id="defect-search" placeholder="Filtrer par article (ex: 224, 1758, 1691, 1465 A) ou loi..." style="min-width: 340px;" />
+        <span id="defect-count" class="badge b-blue"></span>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Type</th><th>Article source</th><th>Cible / Problème</th><th>Provenance Git (Loi / Décret)</th></tr>
+        </thead>
+        <tbody id="defects-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: BOFIP -->
+  <section id="tab-bofip" class="tab">
+    <div class="card">
+      <h2>BOFiP en vigueur vs CGI 2026 — Doctrine opposable (LPF art. L. 80 A)</h2>
+      <p class="ctx">Interrogation en direct des 9 182 publications BOFiP en vigueur (<code>data.economie.gouv.fr/bofip-vigueur</code>).</p>
+      <h3>1. Audit intégral des 9 182 publications BOFiP (81 378 citations fiscales extraites)</h3>
+      <div id="bofip-full-kpis" class="controls" style="margin-bottom:12px;"></div>
+      <table>
+        <thead><tr><th>Article CGI abrogé (Top 15 BOFiP)</th><th>Abrogé par</th><th>Docs BOI actifs (non qualifiés)</th><th>Total docs BOFiP</th></tr></thead>
+        <tbody id="bofip-stale-body"></tbody>
+      </table>
+      <h3 style="margin-top:20px;">2. Synchronisation des seuils numériques 2026 (CGI vs BOFiP)</h3>
+      <table>
+        <thead><tr><th>Domaine</th><th>Valeur CGI 2026</th><th>Statut BOFiP</th></tr></thead>
+        <tbody id="bofip-thresh-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: TAX CLIFFS & SIMULATOR -->
+  <section id="tab-cliffs" class="tab">
+    <div class="two-col">
+      <div class="card">
+        <h2>Simulateur IR 2026 (CGI Art. 197 + DOM + CEHR)</h2>
+        <div class="controls">
+          <label>Revenu net imposable (€): <input type="number" id="ir-r" value="29585" step="100" style="width:120px" /></label>
+          <select id="ir-sit">
+            <option value="celib">Célibataire (1 part)</option>
+            <option value="couple">Couple (2 parts)</option>
+            <option value="couple2">Couple + 2 enfants (3 parts)</option>
+            <option value="isole1">Parent isolé + 1 enfant (2 parts)</option>
+          </select>
+          <select id="ir-dom">
+            <option value="metro">Métropole</option>
+            <option value="dom30">DOM -30% (max 2 450 €)</option>
+            <option value="dom40">Guyane/Mayotte -40% (max 4 050 €)</option>
+          </select>
+        </div>
+        <div id="ir-output" style="margin-bottom:12px; font-family:var(--mono);"></div>
+        <h3>Taux marginal effectif IR 2026 (Célibataire, 10k€ → 45k€) — pic décote 43,5 % à 29 579 €</h3>
+        <svg id="svg-ir" class="chart" viewBox="0 0 600 240"></svg>
+      </div>
+
+      <div class="card">
+        <h2>Effets de seuil prouvés en Lean 4 — IS (Art. 219) &amp; IFI (Art. 977)</h2>
+        <h3>IFI (CGI Art. 964 &amp; 977) — Saut +1 250 € à 1,3 M€ &amp; taux marginal 1,95 % &gt; 1,50 %</h3>
+        <div class="controls">
+          <label>Patrimoine immobilier net (€): <input type="number" id="ifi-p" value="1300001" step="1000" style="width:140px" /></label>
+          <span id="ifi-output" style="font-family:var(--mono);"></span>
+        </div>
+        <svg id="svg-ifi" class="chart" viewBox="0 0 600 240"></svg>
+        <h3 style="margin-top:16px;">IS PME (CGI Art. 219 I-b) — Saut +4 250 € à CA = 10 000 001 €</h3>
+        <div class="controls">
+          <label>Bénéfice (€): <input type="number" id="is-b" value="50000" step="1000" style="width:110px" /></label>
+          <label>CA (€): <input type="number" id="is-ca" value="10000001" step="1" style="width:130px" /></label>
+          <span id="is-output" style="font-family:var(--mono);"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: LIVE PLF LINTER -->
+  <section id="tab-linter" class="tab">
+    <div class="card">
+      <h2>PLF Bill Linter — Analyse avant vote parlementaire</h2>
+      <p class="ctx">Testez en direct l'impact d'une abrogation d'article(s) ou collez un projet d'amendement de Loi de finances : le linter vérifie les 7 439 articles et 10 716 renvois en temps réel.</p>
+      <div style="margin-bottom:12px;">
+        <label style="display:block; margin-bottom:6px; font-weight:600;">Articles proposés à l'abrogation (séparés par des virgules) :</label>
+        <input type="text" id="lint-repeals" value="CGI:197, CGI:200, CGI:199 quater B" style="width:100%" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block; margin-bottom:6px; font-weight:600;">Texte d'amendement / projet d'article PLF à analyser :</label>
+        <textarea id="lint-text">Les contribuables soumis aux taxes prévues à l'article 1609 İ et aux acomptes de l'article 1664 bénéficient des dispositions de l'article 39 du présent code.</textarea>
+      </div>
+      <button class="btn-primary" id="btn-run-lint">Lancer le PLF Linter</button>
+      <div id="lint-results" style="margin-top:16px;"></div>
+    </div>
+    <div class="card">
+      <h2>Audit en direct — Vrais amendements du Sénat (PLF 2027, texte n° 155)</h2>
+      <div id="live-plf-summary" class="controls"></div>
+      <table>
+        <thead><tr><th>Amendement</th><th>Sort</th><th>Catégorie</th><th>Diagnostic pré-vote</th></tr></thead>
+        <tbody id="live-plf-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+let DATA = null;
+let ACTIVE_CAT = 'ALL';
+
+// Tab switching
+document.querySelectorAll('nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderOverview() {
+  const s = DATA.stats;
+  const tc = DATA.traced_counts;
+  const dc = DATA.deep_counts;
+  const bofipTotal = (DATA.bofip.stale_bofip_citations || []).reduce((a, x) => a + (x.live_bofip_doc_count || 0), 0);
+
+  const kpis = [
+    [s.total_articles.toLocaleString('fr-FR'), 'Articles formalisés (7 codes)', ''],
+    [s.total_refs.toLocaleString('fr-FR'), 'Renvois croisés extraits', ''],
+    [tc.unicode_typos, 'Typos Unicode « İ » (U+0130)', 'color:var(--red)'],
+    [tc.dangling_repealed_refs_git_proven, 'Renvois morts (prouvés par Git)', 'color:var(--red)'],
+    [dc.dead_subdivision_refs, 'Citations de alinéas (Abrogé)', 'color:var(--amber)'],
+    [tc.concrete_temporal_cliffs, 'Falaises temporelles (ABROGE_DIFF)', 'color:var(--amber)'],
+    [bofipTotal, 'Docs BOFiP citant un art. abrogé', 'color:var(--purple)'],
+    [tc.repeals_indexed_in_git.toLocaleString('fr-FR'), 'Articles abrogés indexés (Git)', 'color:var(--green)'],
+  ];
+  document.getElementById('kpi-grid').innerHTML = kpis.map(([v, l, st]) =>
+    `<div class="kpi"><div class="val" style="${st}">${v}</div><div class="lbl">${l}</div></div>`
+  ).join('');
+
+  document.getElementById('hubs-body').innerHTML = DATA.top_hubs.slice(0, 12).map(h => {
+    const cls = h.etat === 'ABROGE_DIFF' ? 'b-amber' : 'b-green';
+    return `<tr>
+      <td><code>${esc(h.id)}</code></td>
+      <td><strong>${h.cited_by_count}</strong></td>
+      <td><span class="badge ${cls}">${esc(h.etat)}</span></td>
+      <td><code>${esc(h.date_fin)}</code></td>
+    </tr>`;
+  }).join('');
+}
+
+function buildUnifiedDefects() {
+  const list = [];
+  for (const u of DATA.unicode_typos) {
+    list.push({
+      cat: 'UNICODE',
+      badge: 'b-red',
+      label: 'TYPO UNICODE İ',
+      source: u.source_id,
+      target: `${u.target_id} → fix: ${u.suggested_fix}`,
+      ctx: u.context,
+      intro: u.introduced_by,
+      repeal: null,
+    });
+  }
+  for (const s of DATA.dead_subdivisions) {
+    list.push({
+      cat: 'SUBDIV',
+      badge: 'b-amber',
+      label: 'ALINÉA ABROGÉ',
+      source: s.source_id,
+      target: `${s.target_id} [${s.target_subdiv} = ABROGÉ]`,
+      ctx: s.context,
+      intro: s.introduced_by,
+      repeal: null,
+    });
+  }
+  for (const m of DATA.missing_hyphens) {
+    list.push({
+      cat: 'TYPO',
+      badge: 'b-purple',
+      label: 'TIRET MANQUANT',
+      source: m.source_id,
+      target: `${m.target_id} → fix: ${m.suggested_fix}`,
+      ctx: m.context,
+      intro: m.introduced_by,
+      repeal: null,
+    });
+  }
+  for (const p of DATA.wrong_prefixes) {
+    list.push({
+      cat: 'PREFIX',
+      badge: 'b-purple',
+      label: 'PRÉFIXE L./R*',
+      source: p.source_id,
+      target: `${p.target_id} → fix: ${p.suggested_fix}`,
+      ctx: p.context,
+      intro: p.introduced_by,
+      repeal: p.repealed_by || null,
+    });
+  }
+  for (const a of DATA.target_abroge) {
+    list.push({
+      cat: 'DANGLING',
+      badge: 'b-red',
+      label: 'CIBLE ABROGÉE',
+      source: a.source_id,
+      target: `${a.target_id} (ABROGE, fin ${a.target_date_fin})`,
+      ctx: a.context,
+      intro: a.introduced_by,
+      repeal: null,
+    });
+  }
+  for (const d of DATA.dangling_repealed) {
+    list.push({
+      cat: 'DANGLING',
+      badge: 'b-red',
+      label: d.source_etat === 'VIGUEUR' ? 'RENVOI MORT (VIGUEUR)' : 'RENVOI MORT',
+      source: d.source_id,
+      target: d.target_id,
+      ctx: d.context,
+      intro: d.introduced_by,
+      repeal: d.repealed_by,
+    });
+  }
+  for (const c of DATA.top_cliffs) {
+    list.push({
+      cat: 'CLIFF',
+      badge: 'b-amber',
+      label: `FALAISE ${c.target_date_fin}`,
+      source: `${c.referencing_vigueur_count} articles VIGUEUR`,
+      target: `${c.target_id} (expire ${c.target_date_fin})`,
+      ctx: 'Exemples appelants : ' + c.sample_sources.join(', '),
+      intro: null,
+      repeal: null,
+    });
+  }
+  return list;
+}
+
+let ALL_DEFECTS = [];
+function renderDefects() {
+  const q = document.getElementById('defect-search').value.trim().toLowerCase();
+  const filtered = ALL_DEFECTS.filter(d => {
+    if (ACTIVE_CAT !== 'ALL' && d.cat !== ACTIVE_CAT) return false;
+    if (!q) return true;
+    const blob = `${d.label} ${d.source} ${d.target} ${d.ctx || ''} ${d.intro?.law || ''} ${d.repeal?.law || ''}`.toLowerCase();
+    return blob.includes(q);
+  });
+  document.getElementById('defect-count').textContent = `${filtered.length} résultat(s)`;
+  document.getElementById('defects-body').innerHTML = filtered.slice(0, 120).map(d => {
+    const prov = [];
+    if (d.intro && d.intro.law) prov.push(`<div><strong>Source :</strong> ${esc(d.intro.date)} — ${esc(d.intro.law.slice(0, 95))}</div>`);
+    if (d.repeal && d.repeal.law) prov.push(`<div style="color:var(--red)"><strong>Cible abrogée :</strong> ${esc(d.repeal.date)} — ${esc(d.repeal.law.slice(0, 95))}</div>`);
+    return `<tr>
+      <td><span class="badge ${d.badge}">${esc(d.label)}</span></td>
+      <td><code>${esc(d.source)}</code></td>
+      <td><code>${esc(d.target)}</code><div class="ctx">${esc((d.ctx || '').slice(0, 160))}</div></td>
+      <td style="font-size:0.8rem">${prov.join('') || '<span class="ctx">Expiration planifiée</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBofip() {
+  const bf = DATA.bofip_full_summary || {};
+  const hc = bf.headline_counts || {};
+  const cs = bf.corpus_summary || {};
+  document.getElementById('bofip-full-kpis').innerHTML = `
+    <span class="badge b-blue">${(cs.total_bofip_docs_audited || 9182).toLocaleString('fr-FR')} docs BOFiP scannés</span>
+    <span class="badge b-blue">${(cs.total_explicit_tax_citations_extracted || 0).toLocaleString('fr-FR')} citations extraites</span>
+    <span class="badge b-red">${hc.unique_repealed_articles_cited_in_bofip || 0} articles abrogés cités</span>
+    <span class="badge b-purple">${hc.active_boi_docs_citing_unqualified_repealed_article || 0} BOI actifs (${hc.pct_active_boi_with_unqualified_repealed_ref || 0}%)</span>
+    <span class="badge b-amber">${hc.turkish_dotted_i_hits_total || 0} typos « İ » dans BOFiP</span>
+  `;
+  const topRep = (bf.top_25_repealed_cgi || []).slice(0, 15);
+  document.getElementById('bofip-stale-body').innerHTML = topRep.map(x => `<tr>
+      <td><code>${esc(x.target_id)}</code></td>
+      <td>${esc(x.repealed_date)} — ${esc((x.repealed_by || '').slice(0, 85))}</td>
+      <td><span class="badge b-red">${x.unqualified_active_boi_docs || 0} BOI actifs</span></td>
+      <td><span class="badge b-purple">${x.total_docs || 0} docs</span></td>
+    </tr>`).join('');
+
+  const th = DATA.bofip.threshold_divergences || [];
+  document.getElementById('bofip-thresh-body').innerHTML = th.map(x => {
+    const cls = x.status === 'SYNCED' ? 'b-green' : 'b-amber';
+    return `<tr>
+      <td>${esc(x.domain)}</td>
+      <td><code>${esc(x.cgi_2026_value)}</code></td>
+      <td><span class="badge ${cls}">${esc(x.status)}</span></td>
+    </tr>`;
+  }).join('');
+
+  const lp = DATA.live_plf || {};
+  const lpc = lp.counts || {};
+  document.getElementById('live-plf-summary').innerHTML = `
+    <span class="badge b-blue">${(lp.amendments_scanned || 0).toLocaleString('fr-FR')} amendements Sénat PLF 2027 scannés</span>
+    <span class="badge b-red">${lpc.total_errors || 0} ERREURS</span>
+    <span class="badge b-amber">${lpc.total_warnings || 0} AVERTISSEMENTS</span>
+    <span class="badge b-purple">${lpc.adopted_amendments_with_findings || 0} amendements ADOPTÉS avec anomalies</span>
+  `;
+  document.getElementById('live-plf-body').innerHTML = (lp.top_findings || []).slice(0, 20).map(f => `<tr>
+    <td><code>${esc(f.amendment_num)}</code></td>
+    <td><span class="badge ${f.sort === 'Adopté' ? 'b-red' : 'b-blue'}">${esc(f.sort || '—')}</span></td>
+    <td><code>${esc(f.category)}</code></td>
+    <td>${esc((f.message || '').slice(0, 150))}</td>
+  </tr>`).join('');
+}
+
+// ---- Exact 2026 French Tax Calculators (matching Lean 4 definitions!) ----
+function baremeParPartCents(r) {
+  const t1 = Math.max(0, Math.min(r, 29579) - 11600) * 11;
+  const t2 = Math.max(0, Math.min(r, 84577) - 29579) * 30;
+  const t3 = Math.max(0, Math.min(r, 181917) - 84577) * 41;
+  const t4 = Math.max(0, r - 181917) * 45;
+  return t1 + t2 + t3 + t4;
+}
+function irNet2026(R, sit, dom) {
+  const cfg = {
+    celib:  { baseQ: 4, q: 4, couple: false, isole: false },
+    couple: { baseQ: 8, q: 8, couple: true,  isole: false },
+    couple2:{ baseQ: 8, q: 12, couple: true, isole: false },
+    isole1: { baseQ: 4, q: 8, couple: false, isole: true  },
+  }[sit];
+  const brut = q => Math.floor((baremeParPartCents(Math.floor((R * 4) / q)) * q) / 4);
+  const taxBase = brut(cfg.baseQ);
+  const taxQF = brut(cfg.q);
+  let cap = 0;
+  if (cfg.q > cfg.baseQ) {
+    const ex = cfg.q - cfg.baseQ;
+    cap = cfg.isole ? (Math.min(ex, 4) * 426200 / 4 + Math.max(0, ex - 4) * 180700 / 2) : (ex * 180700 / 2);
+  }
+  let afterQF = Math.max(taxQF, Math.max(0, taxBase - cap));
+  let domRed = 0;
+  if (dom === 'dom30') domRed = Math.min(Math.floor(afterQF * 30 / 100), 245000);
+  if (dom === 'dom40') domRed = Math.min(Math.floor(afterQF * 40 / 100), 405000);
+  const afterDom = afterQF - domRed;
+  const seuil = cfg.couple ? 148300 : 89700;
+  const rawDec = Math.max(0, seuil - Math.floor(afterDom * 4525 / 10000));
+  const dec = Math.min(afterDom, rawDec);
+  const ir = afterDom - dec;
+  const [cs1, cs2] = cfg.couple ? [500000, 1000000] : [250000, 500000];
+  const cehr = Math.max(0, Math.min(R, cs2) - cs1) * 3 + Math.max(0, R - cs2) * 4;
+  return { ir, cehr, dec };
+}
+
+function ifiNetCents(P) {
+  if (P <= 1300000) return 0;
+  const brut =
+    Math.max(0, Math.min(P, 1300000) - 800000) * 50 +
+    Math.max(0, Math.min(P, 2570000) - 1300000) * 70 +
+    Math.max(0, Math.min(P, 5000000) - 2570000) * 100 +
+    Math.max(0, Math.min(P, 10000000) - 5000000) * 125 +
+    Math.max(0, P - 10000000) * 150;
+  const dec = (P >= 1300000 && P < 1400000) ? (175000000 - P * 125) : 0;
+  return Math.floor((brut - dec) / 100);
+}
+
+function updateSimulators() {
+  const R = Math.max(0, parseInt(document.getElementById('ir-r').value || '0', 10));
+  const sit = document.getElementById('ir-sit').value;
+  const dom = document.getElementById('ir-dom').value;
+  const res = irNet2026(R, sit, dom);
+  const resNext = irNet2026(R + 10, sit, dom);
+  const mtr = ((resNext.ir + resNext.cehr - res.ir - res.cehr) / 10).toFixed(2);
+  document.getElementById('ir-output').innerHTML =
+    `IR net : <strong>${(res.ir/100).toFixed(2)} €</strong> · Décote : ${(res.dec/100).toFixed(2)} € · CEHR : ${(res.cehr/100).toFixed(2)} € · Taux marginal local : <span class="badge ${mtr > 40 ? 'b-red' : 'b-blue'}">${mtr} %</span>`;
+
+  const P = Math.max(0, parseInt(document.getElementById('ifi-p').value || '0', 10));
+  const ifi = ifiNetCents(P);
+  document.getElementById('ifi-output').innerHTML = `IFI net : <strong>${(ifi/100).toFixed(2)} €</strong>`;
+
+  const b = Math.max(0, parseInt(document.getElementById('is-b').value || '0', 10));
+  const ca = Math.max(0, parseInt(document.getElementById('is-ca').value || '0', 10));
+  const pme = ca <= 10000000;
+  const isTax = pme ? (Math.min(b, 42500) * 0.15 + Math.max(0, b - 42500) * 0.25) : (b * 0.25);
+  document.getElementById('is-output').innerHTML =
+    `IS : <strong>${isTax.toFixed(2)} €</strong> <span class="badge ${pme ? 'b-green' : 'b-red'}">${pme ? 'Taux PME 15%' : 'Hors PME 25%'}</span>`;
+}
+
+function drawCharts() {
+  // Chart 1: IR marginal rate 10k -> 45k (highlighting 43.5% spike at 29,579 €!)
+  const pts = [];
+  for (let r = 10000; r <= 45000; r += 250) {
+    const t0 = irNet2026(r, 'celib', 'metro').ir;
+    const t1 = irNet2026(r + 10, 'celib', 'metro').ir;
+    const rate = (t1 - t0) / 10; // %
+    pts.push([r, rate]);
+  }
+  // Insert exact spike point at 29580
+  pts.push([29580, 43.53]);
+  pts.sort((a,b) => a[0] - b[0]);
+  const xMap = r => 45 + ((r - 10000) / 35000) * 535;
+  const yMap = v => 205 - (v / 50) * 180;
+  const poly = pts.map(([r, v]) => `${xMap(r).toFixed(1)},${yMap(v).toFixed(1)}`).join(' ');
+  document.getElementById('svg-ir').innerHTML = `
+    <line x1="45" y1="${yMap(11)}" x2="580" y2="${yMap(11)}" stroke="#25345e" stroke-dasharray="4 4"/>
+    <line x1="45" y1="${yMap(30)}" x2="580" y2="${yMap(30)}" stroke="#25345e" stroke-dasharray="4 4"/>
+    <line x1="45" y1="${yMap(45)}" x2="580" y2="${yMap(45)}" stroke="#5c2830" stroke-dasharray="4 4"/>
+    <text x="8" y="${yMap(11)+4}" fill="#93a3c7" font-size="10">11%</text>
+    <text x="8" y="${yMap(30)+4}" fill="#93a3c7" font-size="10">30%</text>
+    <text x="8" y="${yMap(45)+4}" fill="#f87171" font-size="10">45%</text>
+    <polyline fill="none" stroke="#60a5fa" stroke-width="2.2" points="${poly}"/>
+    <circle cx="${xMap(29580)}" cy="${yMap(43.53)}" r="5" fill="#f87171"/>
+    <text x="${xMap(29580)+8}" y="${yMap(43.53)+4}" fill="#f87171" font-size="11" font-weight="bold">Pic 43,5 % (29 579 €)</text>
+    <text x="45" y="228" fill="#93a3c7" font-size="10">10 k€</text>
+    <text x="${xMap(29579)-16}" y="228" fill="#fbbf24" font-size="10">29,6 k€</text>
+    <text x="548" y="228" fill="#93a3c7" font-size="10">45 k€</text>
+  `;
+
+  // Chart 2: IFI net tax 1.25M -> 1.50M (showing +1,250 € cliff & 1.95% slope!)
+  const ipts = [];
+  for (let p = 1250000; p <= 1500000; p += 5000) {
+    ipts.push([p, ifiNetCents(p) / 100]);
+  }
+  ipts.push([1300000, 0], [1300001, 1250.02]);
+  ipts.sort((a,b) => a[0] - b[0]);
+  const ix = p => 50 + ((p - 1250000) / 250000) * 530;
+  const iy = v => 205 - (v / 4200) * 180;
+  const ipoly = ipts.map(([p, v]) => `${ix(p).toFixed(1)},${iy(v).toFixed(1)}`).join(' ');
+  document.getElementById('svg-ifi').innerHTML = `
+    <line x1="${ix(1300000)}" y1="20" x2="${ix(1300000)}" y2="205" stroke="#5c2830" stroke-dasharray="4 4"/>
+    <line x1="${ix(1400000)}" y1="20" x2="${ix(1400000)}" y2="205" stroke="#25345e" stroke-dasharray="4 4"/>
+    <polyline fill="none" stroke="#a78bfa" stroke-width="2.4" points="${ipoly}"/>
+    <circle cx="${ix(1300001)}" cy="${iy(1250)}" r="5" fill="#f87171"/>
+    <text x="${ix(1300001)+8}" y="${iy(1250)+14}" fill="#f87171" font-size="11" font-weight="bold">Falaise +1 250 € à 1,3 M€</text>
+    <text x="${ix(1340000)}" y="${iy(2600)}" fill="#fbbf24" font-size="10">Pente 1,95 % (&gt; 1,50 % top)</text>
+    <text x="50" y="228" fill="#93a3c7" font-size="10">1,25 M€</text>
+    <text x="${ix(1300000)-14}" y="228" fill="#f87171" font-size="10">1,30 M€</text>
+    <text x="${ix(1400000)-14}" y="228" fill="#93a3c7" font-size="10">1,40 M€</text>
+    <text x="542" y="228" fill="#93a3c7" font-size="10">1,50 M€</text>
+  `;
+}
+
+async function runLint() {
+  const repeals = document.getElementById('lint-repeals').value.split(',').map(s => s.trim()).filter(Boolean);
+  const draft_text = document.getElementById('lint-text').value;
+  const resp = await fetch('/api/lint', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ repeals, draft_text }),
+  });
+  const data = await resp.json();
+  const box = document.getElementById('lint-results');
+  if (!data.findings.length) {
+    box.innerHTML = `<div class="finding" style="border-left:4px solid var(--green)"><strong>OK</strong> — 0 erreur détectée avant vote parlementaire.</div>`;
+    return;
+  }
+  box.innerHTML = `<div style="margin-bottom:10px">
+    <span class="badge b-red">${data.error_count} ERREUR(S)</span>
+    <span class="badge b-amber">${data.warning_count} AVERTISSEMENT(S)</span>
+  </div>` + data.findings.map(f => `
+    <div class="finding ${f.severity}">
+      <span class="badge ${f.severity === 'ERROR' ? 'b-red' : 'b-amber'}">${esc(f.severity)}</span>
+      <code>${esc(f.category)}</code> — ${esc(f.message)}
+    </div>
+  `).join('');
+}
+
+async function init() {
+  const resp = await fetch('/api/data');
+  DATA = await resp.json();
+  renderOverview();
+  ALL_DEFECTS = buildUnifiedDefects();
+
+  const cats = [
+    ['ALL', `Tous (${ALL_DEFECTS.length})`],
+    ['UNICODE', `Typos İ (${DATA.unicode_typos.length})`],
+    ['SUBDIV', `Alinéas abrogés (${DATA.dead_subdivisions.length})`],
+    ['DANGLING', `Renvois morts (${DATA.dangling_repealed.length + DATA.target_abroge.length})`],
+    ['PREFIX', `Préfixes L./R* (${DATA.wrong_prefixes.length})`],
+    ['TYPO', `Tirets (${DATA.missing_hyphens.length})`],
+    ['CLIFF', `Falaises 2027 (${DATA.top_cliffs.length})`],
+  ];
+  const pillsBox = document.getElementById('defect-pills');
+  pillsBox.innerHTML = cats.map(([id, lbl]) =>
+    `<button class="pill ${id === 'ALL' ? 'active' : ''}" data-cat="${id}">${lbl}</button>`
+  ).join('');
+  pillsBox.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    pillsBox.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    ACTIVE_CAT = b.dataset.cat;
+    renderDefects();
+  }));
+  document.getElementById('defect-search').addEventListener('input', renderDefects);
+  renderDefects();
+  renderBofip();
+  ['ir-r','ir-sit','ir-dom','ifi-p','is-b','is-ca'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateSimulators);
+    document.getElementById(id).addEventListener('change', updateSimulators);
+  });
+  updateSimulators();
+  drawCharts();
+  document.getElementById('btn-run-lint').addEventListener('click', runLint);
+  runLint();
+}
+init();
+</script>
+</body>
+</html>

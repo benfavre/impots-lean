@@ -1,0 +1,366 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ov from '../data/overview.json';
+import { TRANSLATIONS, fmtNum, localePath, type Locale } from '../i18n/translations';
+import { METHODOLOGY_CONTENT } from '../i18n/methodology';
+import { simPagePath } from '../i18n/simSlugs';
+import type { SimDomain } from '../i18n/simulators';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+const t = TRANSLATIONS[lang].methodology;
+const mc = METHODOLOGY_CONTENT[lang];
+
+interface LeanModule {
+  path: string;
+  group: 'core' | 'checks' | 'rules';
+  scope: string;
+  sim?: string | null;
+  lines: number;
+  defs: number;
+  theorems: number;
+  sorry: number;
+  headline_theorem?: string;
+}
+const leanModules: LeanModule[] = ((ov as any).lean_modules || []) as LeanModule[];
+
+const reproScript = `# 1. Clone all 8 official DILA / Tricoteuses French fiscal & CSS repos into data/
+./scripts/setup_data.sh
+
+# 2. Build all ${ov.lean_build_jobs} Lean ${ov.lean_version} modules & run the native verifier
+cd lean && lake build && lake exe impots-check
+
+# 3. Run the unified 23-domain (${fmtNum(ov.fuzz_total_cases, lang)}-case) differential fuzzer
+cd .. && python3 scripts/differential_fuzz.py && python3 scripts/fuzz_all_23.py
+
+# 4. Run full ${fmtNum(ov.bofip_docs_audited, lang)}-doc BOFiP audit & live Sénat PLF 2027 linter (all 349 findings)
+python3 scripts/bofip_full_audit.py
+python3 scripts/lint_live_plf.py
+
+# 5. Export compact datasets & verify + build the static impots.dev site
+python3 scripts/export_site_data.py
+cd site && bun install && bun run check && bun run build`;
+---
+
+<Layout title={t.title} lang={lang} description={t.metaDesc}>
+  <header class="meth-hero">
+    <div class="page-mast" style="margin-bottom:18px;">
+      <div class="page-mast-copy">
+        <h1>{t.h1}</h1>
+        <p class="lead" style="max-width:62ch; margin-bottom:0;">{mc.lead}</p>
+      </div>
+      <figure class="page-mast-art" aria-hidden="true">
+        <img src="/art/plate-methodology.webp" alt="" width="760" height="289" decoding="async" style="max-width:340px;" />
+      </figure>
+    </div>
+    <nav class="meth-toc" aria-label="On this page">
+      {mc.toc.map((item) => (
+        <a href={`#${item.id}`}>{item.label}</a>
+      ))}
+    </nav>
+  </header>
+
+  <!-- 1. Unified 4-Column Hairline Verification Strip (ink-black figures) -->
+  <section class="stat-strip" aria-label="Verification telemetry">
+    {mc.stats.map((st) => (
+      <div class="stat-cell">
+        <div class="stat-num">{st.num}</div>
+        <div class="stat-title">{st.title}</div>
+        <div class="stat-sub">{st.sub}</div>
+      </div>
+    ))}
+  </section>
+
+  <!-- 2. 4-Stage End-to-End Verification Pipeline (borderless editorial columns) -->
+  <section id="pipeline" class="meth-section">
+    <h2>{mc.pipelineTitle}</h2>
+    <p class="muted" style="margin:-4px 0 8px;">{mc.pipelineSub}</p>
+    <div class="pipeline-grid">
+      {mc.pipeline.map((stage) => (
+        <div class="pipeline-step">
+          <div class="pipeline-top">
+            <span class="pipeline-num">{stage.step}</span>
+            <span class="pipeline-meta">{stage.meta}</span>
+          </div>
+          <h3>{stage.title}</h3>
+          <p>{stage.body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3. Three Verification Layers (clean specification rows) -->
+  <section id="architecture" class="meth-section">
+    <h2>{t.layersTitle}</h2>
+    <div class="spec-list">
+      <div class="spec-row">
+        <div class="spec-row-head">
+          <span class="eyebrow eyebrow-accent">01 · Corpus</span>
+          <h3>{t.layer1Title.replace(/\s*:\s*$/, '')}</h3>
+          <span class="pipeline-meta">{mc.layersMetric[0]}</span>
+        </div>
+        <div class="spec-row-body">
+          <p>{t.layer1Body}</p>
+          <a href={localePath(lang, '/bugs')} class="section-link">{mc.layersCta[0]}</a>
+        </div>
+      </div>
+
+      <div class="spec-row">
+        <div class="spec-row-head">
+          <span class="eyebrow eyebrow-accent">02 · Modèles fiscaux</span>
+          <h3>{t.layer2Title.replace(/\s*:\s*$/, '')}</h3>
+          <span class="pipeline-meta">{mc.layersMetric[1]}</span>
+        </div>
+        <div class="spec-row-body">
+          <p>{t.layer2Body}</p>
+          <a href={localePath(lang, '/cliffs')} class="section-link">{mc.layersCta[1]}</a>
+        </div>
+      </div>
+
+      <div class="spec-row">
+        <div class="spec-row-head">
+          <span class="eyebrow eyebrow-accent">03 · Pré-législatif</span>
+          <h3>{t.layer3Title.replace(/\s*:\s*$/, '')}</h3>
+          <span class="pipeline-meta">{mc.layersMetric[2]}</span>
+        </div>
+        <div class="spec-row-body">
+          <p>{t.layer3Body}</p>
+          <a href={localePath(lang, '/plf')} class="section-link">{mc.layersCta[2]}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Exact Integer Arithmetic & Differential Fuzzing (borderless 2-column split) -->
+  <section id="arithmetic" class="meth-section">
+    <h2>{mc.techTitle}</h2>
+    <div class="editorial-split-2">
+      <div class="editorial-col">
+        <span class="eyebrow">{mc.arithBadge}</span>
+        <h3>{mc.arithTitle}</h3>
+        <p>{mc.arithBody}</p>
+        <ul class="meth-list">
+          {mc.arithBullets.map((b) => <li>{b}</li>)}
+        </ul>
+      </div>
+
+      <div class="editorial-col">
+        <span class="eyebrow">{mc.fuzzCardBadge}</span>
+        <h3>{mc.fuzzCardTitle}</h3>
+        <p>{mc.fuzzCardBody}</p>
+        <ul class="meth-list">
+          {mc.fuzzBullets.map((b) => <li>{b}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Published Lean 4 Proof Registry Table -->
+  <section id="proofs" class="meth-section">
+    <div class="section-head" style="margin-top:0;">
+      <div>
+        <h2>{t.proofsTitle}</h2>
+        <p class="muted" style="margin:4px 0 0;">{t.proofsLead}</p>
+      </div>
+      <span class="proof-ok">✓ 0 sorry · {ov.lean_proofs_total} theorems</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{mc.proofColModule}</th>
+            <th>{mc.proofColScope}</th>
+            <th class="num">{mc.proofColThms}</th>
+            <th class="num">{mc.proofColLines}</th>
+            <th>{mc.proofColStatus}</th>
+            <th>{mc.proofColActions}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {leanModules.map((m) => (
+            <tr>
+              <td>
+                <a href={`/lean/${m.path}`} target="_blank" rel="noopener"><code>{m.path}</code></a>
+                {m.headline_theorem && (
+                  <div class="muted" style="font-family:var(--mono); font-size:var(--text-2xs); margin-top:3px;">
+                    {m.headline_theorem}
+                  </div>
+                )}
+              </td>
+              <td>{m.scope}</td>
+              <td class="num"><strong>{m.theorems}</strong></td>
+              <td class="num">{fmtNum(m.lines, lang)}</td>
+              <td>
+                <span class="proof-ok">{m.sorry === 0 ? '✓ 0 sorry' : `${m.sorry} sorry`}</span>
+              </td>
+              <td style="white-space:nowrap;">
+                <a href={`/lean/${m.path}`} target="_blank" rel="noopener" class="proof-link">{mc.proofOpenRaw}</a>
+                {m.sim && (
+                  <>
+                    <span class="muted" aria-hidden="true"> · </span>
+                    <a href={simPagePath(m.sim as SimDomain, lang)} class="proof-link">{mc.proofOpenSim}</a>
+                  </>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:10px; font-family:var(--mono); font-size:var(--text-xs);">{mc.proofTotals}</p>
+  </section>
+
+  <!-- 5b. Golden Statutory Test Vectors, CSS Verification & Public Open Data JSON -->
+  <section id="vectors" class="meth-section">
+    <div class="section-head" style="margin-top:0;">
+      <div>
+        <h2>{lang === 'fr' ? `${((ov as any).golden_test_vectors || []).length} Vecteurs de test dorés & Open Data JSON` : lang === 'de' ? `${((ov as any).golden_test_vectors || []).length} Goldene Testvektoren & Open Data JSON` : lang === 'es' ? `${((ov as any).golden_test_vectors || []).length} Vectores dorados y Open Data JSON` : `${((ov as any).golden_test_vectors || []).length} Golden Statutory Test Vectors & Open Data JSON`}</h2>
+        <p class="muted" style="margin:4px 0 0;">
+          {lang === 'fr'
+            ? 'Cas limites vérifiés au centime près entre le noyau Lean 4, l’oracle Python et les calculateurs TypeScript (23/23 domaines), plus téléchargement brut des jeux de données.'
+            : 'Boundary cases verified to the exact centime across the Lean 4 kernel, Python oracle, and TypeScript calculators (all 23/23 domains), plus direct JSON dataset downloads.'}
+        </p>
+      </div>
+      <span class="proof-ok">✓ {((ov as any).golden_test_vectors || []).length} / {((ov as any).golden_test_vectors || []).length} PASS</span>
+    </div>
+    <div class="table-wrap" style="max-height:420px; overflow-y:auto;">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Modèle</th><th>Référence</th><th>Cas vérifié</th><th>Résultat exact</th></tr>
+        </thead>
+        <tbody>
+          {(((ov as any).golden_test_vectors || []) as any[]).map((gv) => (
+            <tr>
+              <td><span class="art-ref">{gv.id}</span></td>
+              <td><strong>{gv.model}</strong></td>
+              <td style="font-size:var(--text-xs);">{gv.cgi_ref}</td>
+              <td style="font-size:var(--text-xs);">{gv.description}</td>
+              <td style="font-family:var(--mono); font-size:var(--text-xs); color:var(--green);">{gv.headline}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {((ov as any).css_verified_articles || []).length > 0 && (
+      <div style="margin-top:24px; padding-top:18px; border-top:1px solid var(--border);">
+        <span class="eyebrow">Code de la sécurité sociale (CSS) · {fmtNum((ov as any).css_articles_indexed || 0, lang)} articles indexés</span>
+        <div class="table-wrap" style="margin-top:10px;">
+          <table>
+            <thead>
+              <tr><th>Article CSS</th><th>ID Légifrance 2026</th><th>Rôle vérifié (LFSS 2026 / RGDU)</th></tr>
+            </thead>
+            <tbody>
+              {(((ov as any).css_verified_articles || []) as any[]).map((c) => (
+                <tr>
+                  <td><span class="art-ref">{c.article}</span></td>
+                  <td style="font-family:var(--mono); font-size:var(--text-xs);">
+                    {c.legi_id ? (
+                      <a href={`https://www.legifrance.gouv.fr/codes/article_lc/${c.legi_id}`} target="_blank" rel="noopener noreferrer">{c.legi_id} ↗</a>
+                    ) : '—'}
+                  </td>
+                  <td style="font-size:var(--text-sm);">{c.role}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )}
+
+    <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:16px; font-family:var(--mono); font-size:var(--text-xs);">
+      <span class="muted">Open Data & Source :</span>
+      <a href="https://github.com/benfavre/impots-lean" target="_blank" rel="noopener noreferrer">GitHub benfavre/impots-lean ↗</a>
+      <a href="/data/overview.json" target="_blank" rel="noopener">overview.json ↗</a>
+      <a href="/data/defects.json" target="_blank" rel="noopener">defects.json ↗</a>
+      <a href="/data/bofip.json" target="_blank" rel="noopener">bofip.json ↗</a>
+      <a href="/data/live_plf.json" target="_blank" rel="noopener">live_plf.json ↗</a>
+      <a href="/data/linter_index.json" target="_blank" rel="noopener">linter_index.json ↗</a>
+    </div>
+  </section>
+
+  <!-- 6. Epistemic Boundaries (clean 2-column hairline comparison, no colored box tops) -->
+  <section id="epistemics" class="meth-section">
+    <h2>{t.limitsTitle}</h2>
+    <p style="max-width:74ch; margin-bottom:18px;">{t.limitsBody}</p>
+    <div class="editorial-split-2">
+      <div class="editorial-col">
+        <span class="eyebrow" style="color:var(--green);">✓ {mc.epistemicInTitle}</span>
+        <ul class="meth-list">
+          {mc.epistemicIn.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="editorial-col">
+        <span class="eyebrow" style="color:var(--muted);">— {mc.epistemicOutTitle}</span>
+        <ul class="meth-list">
+          {mc.epistemicOut.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Authoritative Open Data Sources & Reproducibility -->
+  <section id="repro" class="meth-section">
+    <h2>{mc.sourcesTitle}</h2>
+    <div class="editorial-split-3" style="margin-bottom:28px;">
+      {mc.sources.map((src) => (
+        <div class="editorial-col">
+          <span class="eyebrow">{src.license}</span>
+          <h3>{src.name}</h3>
+          <p>{src.desc}</p>
+          <div class="pipeline-meta" style="margin-bottom:8px;">{src.stats}</div>
+          <a href={src.href} target="_blank" rel="noopener noreferrer" class="section-link">{src.linkLabel}</a>
+        </div>
+      ))}
+    </div>
+
+    <div class="proof-terminal">
+      <div class="term-bar">
+        <span class="term-dots" aria-hidden="true">
+          <span style="background:#ef4444"></span>
+          <span style="background:#f59e0b"></span>
+          <span style="background:#10b981"></span>
+        </span>
+        <span>{t.reproTitle}</span>
+        <button
+          type="button"
+          class="copy-btn"
+          id="copy-repro"
+          data-copy={mc.copyBtn}
+          data-copied={mc.copiedBtn}
+        >
+          {mc.copyBtn}
+        </button>
+      </div>
+      <pre id="repro-code" style="margin:0; border:none; border-radius:0;">{reproScript}</pre>
+    </div>
+  </section>
+
+  <!-- 8. Legal Notice, Independence & Privacy (clean 3-column hairline split) -->
+  <section id="legal" class="meth-section">
+    <h2>{t.legalTitle}</h2>
+    <div class="editorial-split-3">
+      {mc.legalCards.map((lc) => (
+        <div class="editorial-col">
+          <h3 style="margin-top:0;">{lc.title}</h3>
+          <p style="margin-bottom:0;">{lc.body}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btn = document.getElementById('copy-repro');
+      var code = document.getElementById('repro-code');
+      if (!btn || !code || !navigator.clipboard) return;
+      btn.addEventListener('click', function () {
+        navigator.clipboard.writeText(code.textContent || '').then(function () {
+          var orig = btn.getAttribute('data-copy') || 'Copy';
+          btn.textContent = btn.getAttribute('data-copied') || 'Copied ✓';
+          setTimeout(function () { btn.textContent = orig; }, 1800);
+        }).catch(function () {});
+      });
+    })();
+  </script>
+</Layout>

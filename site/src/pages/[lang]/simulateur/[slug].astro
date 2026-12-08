@@ -1,0 +1,22 @@
+---
+import SimulatorDetailView from '../../../views/SimulatorDetailView.astro';
+import { LOCALES, type Locale } from '../../../i18n/translations';
+import { SIM_CATALOG, type SimMeta } from '../../../i18n/simSlugs';
+
+export function getStaticPaths() {
+  return LOCALES.filter((l): l is Locale => l !== 'fr').flatMap((lang) =>
+    SIM_CATALOG.map((meta) => ({
+      params: { lang, slug: meta.slug },
+      props: { lang, meta },
+    })),
+  );
+}
+
+interface Props {
+  lang: Locale;
+  meta: SimMeta;
+}
+const { lang, meta } = Astro.props;
+---
+
+<SimulatorDetailView lang={lang} domain={meta.domain} />

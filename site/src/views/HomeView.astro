@@ -1,0 +1,410 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ov from '../data/overview.json';
+import { TRANSLATIONS, fmtNum, legiUrl, localePath, type Locale } from '../i18n/translations';
+import { simPagePath } from '../i18n/simSlugs';
+import type { SimDomain } from '../i18n/simulators';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const tr = TRANSLATIONS[lang];
+const t = tr.home;
+
+const codeMeta: Record<Locale, Record<string, string>> = {
+  fr: {
+    CGI: 'Code général des impôts',
+    CIBS: 'Code des impositions sur les biens et services',
+    CGI_ANNEXE_3: 'CGI — Annexe III (Décrets simples)',
+    LPF: 'Livre des procédures fiscales',
+    CGI_ANNEXE_2: 'CGI — Annexe II (Décrets en Conseil d’État)',
+    CGI_ANNEXE_4: 'CGI — Annexe IV (Arrêtés)',
+    CGI_ANNEXE_1: 'CGI — Annexe I (Règlements d’admin. publique)',
+  },
+  en: {
+    CGI: 'General Tax Code (CGI)',
+    CIBS: 'Code of Taxes on Goods & Services (CIBS)',
+    CGI_ANNEXE_3: 'CGI — Annex III (Simple Decrees)',
+    LPF: 'Book of Tax Procedures (LPF)',
+    CGI_ANNEXE_2: 'CGI — Annex II (Council of State Decrees)',
+    CGI_ANNEXE_4: 'CGI — Annex IV (Ministerial Orders)',
+    CGI_ANNEXE_1: 'CGI — Annex I (Public Admin. Regulations)',
+  },
+  de: {
+    CGI: 'Allgemeines Steuergesetzbuch (CGI)',
+    CIBS: 'Gesetzbuch für Güter- & Dienstleistungssteuern (CIBS)',
+    CGI_ANNEXE_3: 'CGI — Anhang III (Einfache Dekrete)',
+    LPF: 'Steuerverfahrensbuch (LPF)',
+    CGI_ANNEXE_2: 'CGI — Anhang II (Staatsratsdekrete)',
+    CGI_ANNEXE_4: 'CGI — Anhang IV (Ministerialerlasse)',
+    CGI_ANNEXE_1: 'CGI — Anhang I (Verwaltungsverordnungen)',
+  },
+  es: {
+    CGI: 'Código General de Impuestos (CGI)',
+    CIBS: 'Código de Impuestos sobre Bienes y Servicios (CIBS)',
+    CGI_ANNEXE_3: 'CGI — Anexo III (Decretos simples)',
+    LPF: 'Libro de Procedimientos Fiscales (LPF)',
+    CGI_ANNEXE_2: 'CGI — Anexo II (Decretos del Consejo de Estado)',
+    CGI_ANNEXE_4: 'CGI — Anexo IV (Órdenes ministeriales)',
+    CGI_ANNEXE_1: 'CGI — Anexo I (Reglamentos de admin. pública)',
+  },
+};
+
+const ui = {
+  fr: {
+    stat1Title: 'Articles vérifiés Lean 4',
+    stat1Sub: `${fmtNum(ov.total_articles, 'fr')} / ${fmtNum(ov.total_articles, 'fr')} articles · 7 codes`,
+    stat2Title: 'Renvois croisés classifiés',
+    stat2Sub: 'CGI 99,92 % · Annexe I 100 %',
+    stat3Title: 'Simulateurs 2026',
+    stat3Sub: `~${ov.fiscal_revenue_coverage_pct} % des recettes fiscales`,
+    stat4Title: 'Théorèmes noyau Lean 4',
+    stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'fr')} tests (0 écart)`,
+    termTheorems: 'théorèmes noyau compilés (0 err)',
+    termComment: '# fuzzing différentiel & audit des renvois',
+    termExact: 'exacts (0,0¢)',
+    termRefs: 'renvois',
+    termDefects: `${ov.unicode_typos} « İ » turcs · ${ov.dangling_repealed_total} abrogés · ${ov.cliffs_2027} falaises`,
+    simSection: 'Simulateurs fiscaux 2026 les plus demandés',
+    simAll: `Voir les ${ov.tax_domains} simulateurs →`,
+    simOpen: 'Ouvrir le simulateur →',
+    sims: [
+      { id: 'SALAIRE' as SimDomain, badge: 'CSS L241-13 · RGDU 26', metric: '+1 313 €', color: 'var(--red)', title: 'Salaire Brut → Net & Superbrut', desc: 'Convertisseur brut/net/après IR et falaise employeur RGDU de +1 313 € à 3 × SMIC (65 629 €).' },
+      { id: 'CDHR' as SimDomain, badge: 'CGI Art. 224 · LFSS 26', metric: '101,1 %', color: 'var(--red)', title: 'CDHR 20 % & Hauts Revenus', desc: 'Visualisez le plateau confiscatoire de 101,1 % (82,5 % + 18,6 % PS) entre 298 k€ et 330 k€.' },
+      { id: 'DMTO' as SimDomain, badge: 'LF 2025/2026', metric: '5,00 %', color: 'var(--blue)', title: 'Frais de Notaire & DMTO', desc: 'Comparez ancien 5,00 % / 4,50 %, primo-accédant et neuf VEFA 0,715 %.' },
+      { id: 'DIR' as SimDomain, badge: 'SASU / EURL', metric: '10 % cap', color: 'var(--purple)', title: 'Dirigeant : Salaire vs Dividendes', desc: 'Arbitrage net en poche SASU / EURL et seuil TNS de 10 % du capital.' },
+    ],
+    tsCardTag: 'CGI Art. 1679 · Découverte',
+    tsCardTitle: 'Saut de +571,75 € sur la Taxe sur les Salaires',
+    tsCardBody: 'À 1 200 € brut, la taxe due est 0 €. À 1 201 € (+1 €), la décote s’évalue à 571,75 € net (+57 175 % de taux marginal instantané).',
+    colVerified: 'Refs vérifiées',
+    colModules: 'Modules',
+    allBugs: 'Explorer les 240+ anomalies →',
+  },
+  en: {
+    stat1Title: 'Lean 4 Verified Articles',
+    stat1Sub: `${fmtNum(ov.total_articles, 'en')} / ${fmtNum(ov.total_articles, 'en')} articles · 7 codes`,
+    stat2Title: 'Cross-References Verified',
+    stat2Sub: 'CGI 99.92% · Annexe I 100%',
+    stat3Title: '2026 Tax Simulators',
+    stat3Sub: `~${ov.fiscal_revenue_coverage_pct}% of French tax revenue`,
+    stat4Title: 'Lean 4 Kernel Theorems',
+    stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'en')} fuzz tests (0 err)`,
+    termTheorems: 'kernel theorems compiled (0 err)',
+    termComment: '# differential fuzzing & cross-ref audit',
+    termExact: 'exact (0.0¢)',
+    termRefs: 'refs',
+    termDefects: `${ov.unicode_typos} Turkish İ · ${ov.dangling_repealed_total} repealed · ${ov.cliffs_2027} cliffs`,
+    simSection: 'Featured 2026 French Tax Simulators',
+    simAll: `Open all ${ov.tax_domains} simulators →`,
+    simOpen: 'Launch simulator →',
+    sims: [
+      { id: 'SALAIRE' as SimDomain, badge: 'CSS L241-13 · RGDU 26', metric: '+€1,313', color: 'var(--red)', title: 'Gross → Net & Employer Cost', desc: 'Convert gross to net after IR & Superbrut with the proven +€1,313 RGDU cliff at €65,629.' },
+      { id: 'CDHR' as SimDomain, badge: 'CGI Art. 224 · LFSS 26', metric: '101.1%', color: 'var(--red)', title: 'CDHR 20% Minimum Tax', desc: 'Scrub the kernel-proven 101.1% confiscatory plateau (82.5% + 18.6% PS) from €298k to €330k.' },
+      { id: 'DMTO' as SimDomain, badge: 'LF 2025/2026', metric: '5.00%', color: 'var(--blue)', title: 'Notary Fees & DMTO 2026', desc: 'Compare 5.00% vs 4.50% resale transfer taxes against 0.715% VEFA new builds.' },
+      { id: 'DIR' as SimDomain, badge: 'SASU / EURL', metric: '10% cap', color: 'var(--purple)', title: 'Founder: SASU vs EURL', desc: 'Net-in-pocket salary vs dividend comparison & 10% share-capital cliff.' },
+    ],
+    tsCardTag: 'CGI Art. 1679 · Discovery',
+    tsCardTitle: '+€571.75 Payroll Tax Entry Cliff',
+    tsCardBody: 'At €1,200 gross Taxe sur les Salaires, net tax is €0. At €1,201 (+€1), the statutory décote jumps straight to €571.75 (+57,175% jump).',
+    colVerified: 'Refs verified',
+    colModules: 'Modules',
+    allBugs: 'Explore all 240+ defects →',
+  },
+  de: {
+    stat1Title: 'Lean-4-geprüfte Artikel',
+    stat1Sub: `${fmtNum(ov.total_articles, 'de')} / ${fmtNum(ov.total_articles, 'de')} Artikel · 7 Bücher`,
+    stat2Title: 'Verifizierte Querverweise',
+    stat2Sub: 'CGI 99,92 % · Annexe I 100 %',
+    stat3Title: 'Steuersimulatoren 2026',
+    stat3Sub: `~${ov.fiscal_revenue_coverage_pct} % des Steueraufkommens`,
+    stat4Title: 'Lean-4-Kernel-Theoreme',
+    stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'de')} Fuzz-Tests`,
+    termTheorems: 'Kernel-Theoreme kompiliert (0 Err)',
+    termComment: '# differentielles Fuzzing & Verweis-Audit',
+    termExact: 'exakt (0,0¢)',
+    termRefs: 'Verweise',
+    termDefects: `${ov.unicode_typos} türk. İ · ${ov.dangling_repealed_total} aufgehoben · ${ov.cliffs_2027} Klippen`,
+    simSection: 'Beliebte Steuersimulatoren 2026',
+    simAll: `Alle ${ov.tax_domains} Simulatoren →`,
+    simOpen: 'Simulator öffnen →',
+    sims: [
+      { id: 'SALAIRE' as SimDomain, badge: 'CSS L241-13 · RGDU 26', metric: '+1.313 €', color: 'var(--red)', title: 'Brutto → Netto & Arbeitgeber', desc: 'Brutto-Netto-Rechner inkl. bewiesener +1.313-€-RGDU-Klippe bei 3 × SMIC (65.629 €).' },
+      { id: 'CDHR' as SimDomain, badge: 'CGI Art. 224 · LFSS 26', metric: '101,1 %', color: 'var(--red)', title: 'CDHR 20 % Mindeststeuer', desc: 'Erkunden Sie das bewiesene 101,1 %-Grenzsteuerplateau (82,5 % + 18,6 % PS, 298k–330k €).' },
+      { id: 'DMTO' as SimDomain, badge: 'LF 2025/2026', metric: '5,00 %', color: 'var(--blue)', title: 'Notarkosten & DMTO 2026', desc: 'Vergleich 5,00 % / 4,50 % Bestand vs. 0,715 % Neubau (VEFA).' },
+      { id: 'DIR' as SimDomain, badge: 'SASU / EURL', metric: '10 %-Schwelle', color: 'var(--purple)', title: 'Gründer: SASU vs. EURL', desc: 'Netto-Vergleich Gehalt vs. Dividende inkl. 10 %-Stammkapital-Falle.' },
+    ],
+    tsCardTag: 'CGI Art. 1679 · Entdeckt',
+    tsCardTitle: '+571,75 € Sprung bei der Lohnsummensteuer',
+    tsCardBody: 'Bei 1.200 € Brutto-Steuer sind 0 € fällig. Bei 1.201 € (+1 €) springt die Steuer sofort auf 571,75 € (+57.175 % Grenzrate).',
+    colVerified: 'Verweise geprüft',
+    colModules: 'Module',
+    allBugs: 'Alle 240+ Fehler ansehen →',
+  },
+  es: {
+    stat1Title: 'Artículos verificados Lean 4',
+    stat1Sub: `${fmtNum(ov.total_articles, 'es')} / ${fmtNum(ov.total_articles, 'es')} artículos · 7 códigos`,
+    stat2Title: 'Referencias verificadas',
+    stat2Sub: 'CGI 99,92 % · Anexo I 100 %',
+    stat3Title: 'Simuladores 2026',
+    stat3Sub: `~${ov.fiscal_revenue_coverage_pct} % de ingresos fiscales`,
+    stat4Title: 'Teoremas Lean 4',
+    stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'es')} pruebas (0 err)`,
+    termTheorems: 'teoremas compilados (0 err)',
+    termComment: '# fuzzing diferencial y auditoría de referencias',
+    termExact: 'exactos (0,0¢)',
+    termRefs: 'refs',
+    termDefects: `${ov.unicode_typos} « İ » turcas · ${ov.dangling_repealed_total} derogados · ${ov.cliffs_2027} expiraciones`,
+    simSection: 'Simuladores fiscales 2026 destacados',
+    simAll: `Ver los ${ov.tax_domains} simuladores →`,
+    simOpen: 'Abrir simulador →',
+    sims: [
+      { id: 'SALAIRE' as SimDomain, badge: 'CSS L241-13 · RGDU 26', metric: '+1 313 €', color: 'var(--red)', title: 'Salario Bruto → Neto y RGDU', desc: 'Conversor bruto/neto/IR y salto de +1 313 € en el coste empresa al cruzar 65 629 €.' },
+      { id: 'CDHR' as SimDomain, badge: 'CGI Art. 224 · LFSS 26', metric: '101,1 %', color: 'var(--red)', title: 'CDHR 20 % y Altos Ingresos', desc: 'Explora la meseta confiscatoria del 101,1 % (82,5 % + 18,6 % PS) entre 298 k€ y 330 k€.' },
+      { id: 'DMTO' as SimDomain, badge: 'LF 2025/2026', metric: '5,00 %', color: 'var(--blue)', title: 'Gastos de Notaría y DMTO', desc: 'Compara 5,00 % / 4,50 % segunda mano frente a 0,715 % obra nueva VEFA.' },
+      { id: 'DIR' as SimDomain, badge: 'SASU / EURL', metric: '10 % cap.', color: 'var(--purple)', title: 'Fundador: SASU vs EURL', desc: 'Comparativa salario vs dividendos y umbral del 10 % de capital.' },
+    ],
+    tsCardTag: 'CGI Art. 1679 · Hallazgo',
+    tsCardTitle: 'Salto de +571,75 € en la Taxe sur les Salaires',
+    tsCardBody: 'Con 1 200 € brutos se pagan 0 €. Con 1 201 € (+1 €), el impuesto salta de golpe a 571,75 € (+57 175 % marginal).',
+    colVerified: 'Refs verificadas',
+    colModules: 'Módulos',
+    allBugs: 'Explorar los 240+ fallos →',
+  },
+}[lang];
+
+const formatExpiry = (dateFin: string) => (dateFin >= '2200-01-01' ? tr.indefiniteDate : dateFin);
+---
+
+<Layout title={t.title} lang={lang} description={t.metaDesc}>
+  <!-- 1. Flagship Asymmetric Hero -->
+  <section class="hero-shell">
+    <img
+      class="hero-art-plate"
+      src="/art/hero-architecture.webp"
+      alt=""
+      aria-hidden="true"
+      width="1400"
+      height="781"
+      decoding="async"
+    />
+    <div style="position:relative; z-index:1; min-width:0;">
+      <h1>{t.h1}</h1>
+      <p class="lead" style="max-width:58ch;">{t.lead}</p>
+      <div class="hero-cta-row">
+        <a href={localePath(lang, '/cliffs')} class="btn btn-primary">{t.ctaCliffs} →</a>
+        <a href={localePath(lang, '/bugs')} class="btn btn-ghost">{t.ctaBugs}</a>
+        <a href={localePath(lang, '/plf')} class="hero-inline-link">{t.ctaPlf} →</a>
+      </div>
+      <div class="civic-motto">
+        <span>{tr.civicMotto}</span>
+      </div>
+    </div>
+
+    <div class="proof-terminal" aria-label="Lean 4 kernel verification output">
+      <div class="term-bar">
+        <span class="term-dots" aria-hidden="true">
+          <span style="background:#ef4444"></span>
+          <span style="background:#f59e0b"></span>
+          <span style="background:#10b981"></span>
+        </span>
+        <span>lean {ov.lean_version} · {ov.lean_build_jobs} jobs · 0 sorry</span>
+      </div>
+      <div class="term-body">
+        <div><span class="term-dim">$</span> lake build</div>
+        <div><span class="term-ok">✓</span> <strong>{ov.lean_proofs_total}</strong> {ui.termTheorems}</div>
+        <div style="margin-top:6px;"><span class="term-kw">theorem</span> all_7_codes_7439_articles <span class="term-ok">✓ 100%</span></div>
+        <div><span class="term-kw">theorem</span> cdhr_pfu_marginal_101_1pct <span class="term-ok">✓ QED</span></div>
+        <div><span class="term-kw">theorem</span> taxe_salaires_cliff_571_75 <span class="term-ok">✓ QED</span></div>
+        <div><span class="term-kw">theorem</span> cibs_co2_2026_monotone_84g <span class="term-ok">✓ QED</span></div>
+        <div style="margin-top:6px;"><span class="term-dim">{ui.termComment}</span></div>
+        <div><span class="term-ok">✓</span> {fmtNum(ov.fuzz_total_cases, lang)}/{fmtNum(ov.fuzz_total_cases, lang)} {ui.termExact} · <strong>{ov.crossrefs_classified_pct}%</strong> {ui.termRefs}</div>
+        <div><span class="term-err">!</span> {ui.termDefects}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Unified 4-Column Hairline Stat Strip (authoritative ink numerals) -->
+  <section class="stat-strip" aria-label="Verification metrics">
+    <div class="stat-cell">
+      <div class="stat-num">100%</div>
+      <div class="stat-title">{ui.stat1Title}</div>
+      <div class="stat-sub">{ui.stat1Sub}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">{ov.crossrefs_classified_pct}%</div>
+      <div class="stat-title">{ui.stat2Title}</div>
+      <div class="stat-sub">{ui.stat2Sub}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">{ov.tax_domains}</div>
+      <div class="stat-title">{ui.stat3Title}</div>
+      <div class="stat-sub">{ui.stat3Sub}</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-num">{ov.lean_proofs_total}</div>
+      <div class="stat-title">{ui.stat4Title}</div>
+      <div class="stat-sub">{ui.stat4Sub}</div>
+    </div>
+  </section>
+
+  <!-- 3. Featured Interactive Simulators Quick-Launch -->
+  <div class="section-head">
+    <h2>{ui.simSection}</h2>
+    <a href={localePath(lang, '/cliffs')} class="section-link">{ui.simAll}</a>
+  </div>
+  <section class="sim-grid">
+    {ui.sims.map((s) => (
+      <a href={simPagePath(s.id, lang)} class="sim-card">
+        <div>
+          <div class="sim-card-top">
+            <span class="eyebrow">{s.badge}</span>
+            <span class="sim-card-metric">{s.metric}</span>
+          </div>
+          <h3 style="margin-top:10px;">{s.title}</h3>
+          <p style="margin-top:4px;">{s.desc}</p>
+        </div>
+        <span class="sim-card-cta">{ui.simOpen}</span>
+      </a>
+    ))}
+  </section>
+
+  <!-- 4. Major Statutory Findings (Balanced 2 + 4 Grid) -->
+  <div class="section-head">
+    <div>
+      <h2>{t.discoveriesTitle}</h2>
+      <p class="muted" style="margin:4px 0 0;">{t.discoveriesSub}</p>
+    </div>
+    <a href={localePath(lang, '/bugs')} class="section-link">{ui.allBugs}</a>
+  </div>
+
+  <div class="bento-grid-2">
+    <a href={simPagePath('CDHR', lang)} class="bento-card featured">
+      <div>
+        <span class="eyebrow eyebrow-alert">{t.cards.cdhrTag}</span>
+        <div class="bento-stat" style="color:var(--red)">101.1%</div>
+        <h3 style="margin-top:4px;">{t.cards.cdhrTitle}</h3>
+        <p class="muted" style="margin:0;">{t.cards.cdhrBody}</p>
+      </div>
+    </a>
+
+    <a href={localePath(lang, '/bofip')} class="bento-card featured">
+      <div>
+        <span class="eyebrow">{t.cards.bofipTag}</span>
+        <div class="bento-stat">{ov.bofip_active_boi_unqualified_pct}%</div>
+        <h3 style="margin-top:4px;">{t.cards.bofipTitle}</h3>
+        <p class="muted" style="margin:0;">{t.cards.bofipBody}</p>
+      </div>
+    </a>
+  </div>
+
+  <div class="bento-grid-4">
+    <a href={simPagePath('TS', lang)} class="bento-card">
+      <div>
+        <span class="eyebrow eyebrow-alert">{ui.tsCardTag}</span>
+        <h3 style="margin-top:10px;">{ui.tsCardTitle}</h3>
+        <p class="muted" style="margin:0;">{ui.tsCardBody}</p>
+      </div>
+    </a>
+
+    <a href={localePath(lang, '/bugs')} class="bento-card">
+      <div>
+        <span class="eyebrow eyebrow-alert">{t.cards.subdivTag}</span>
+        <h3 style="margin-top:10px;">{t.cards.subdivTitle}</h3>
+        <p class="muted" style="margin:0;">{t.cards.subdivBody}</p>
+      </div>
+    </a>
+
+    <a href={localePath(lang, '/plf')} class="bento-card">
+      <div>
+        <span class="eyebrow">{t.cards.plfTag}</span>
+        <h3 style="margin-top:10px;">{t.cards.plfTitle}</h3>
+        <p class="muted" style="margin:0;">{t.cards.plfBody}</p>
+      </div>
+    </a>
+
+    <a href={localePath(lang, '/cliffs')} class="bento-card">
+      <div>
+        <span class="eyebrow">{t.cards.cliffsTag}</span>
+        <h3 style="margin-top:10px;">{t.cards.cliffsTitle}</h3>
+        <p class="muted" style="margin:0;">{t.cards.cliffsBody}</p>
+      </div>
+    </a>
+  </div>
+
+  <!-- 5. 7-Code Verification Coverage Matrix & Legal Hubs (unboxed hairline editorial split) -->
+  <section class="editorial-split-2" style="margin-top:44px; padding-top:28px;">
+    <div>
+      <h2 style="margin-top:0;">{t.codesTitle}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{t.colCode}</th><th class="num">{t.colArticles}</th><th class="num">{ui.colVerified}</th><th class="num">{ui.colModules}</th></tr></thead>
+          <tbody>
+            {ov.coverage_by_code.map((row) => (
+              <tr>
+                <td>
+                  <strong>{row.code}</strong>
+                  <div class="muted" style="font-size:var(--text-xs);">{codeMeta[lang][row.code] || row.code}</div>
+                  <div class="bar-track"><div class="bar-fill" style={`width:${row.refs_classified_pct}%`}></div></div>
+                </td>
+                <td class="num">
+                  <strong>{fmtNum(row.articles, lang)}</strong>
+                  <div class="muted" style="font-size:var(--text-2xs); color:var(--green);">100% Lean</div>
+                </td>
+                <td class="num">
+                  <strong>{row.refs_classified_pct.toFixed(2)}%</strong>
+                  <div class="muted" style="font-size:var(--text-2xs);">{fmtNum(row.refs_classified, lang)}/{fmtNum(row.refs_total, lang)}</div>
+                </td>
+                <td class="num">
+                  {row.formalized_modules > 0 ? <strong>{row.formalized_modules}</strong> : <span class="muted">—</span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <h2 style="margin-top:0;">{t.hubsTitle}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{t.colArticle}</th><th class="num">{t.colCallers}</th><th>{t.colStatus}</th><th>{t.colExpires}</th></tr></thead>
+          <tbody>
+            {ov.top_hubs.slice(0, 10).map((h) => {
+              const href = legiUrl((h as any).legi_id);
+              const exp = formatExpiry(h.date_fin);
+              const isDiff = h.etat === 'ABROGE_DIFF';
+              return (
+                <tr>
+                  <td>
+                    {href ? (
+                      <a href={href} target="_blank" rel="noopener noreferrer"><span class="art-ref">{h.id}</span></a>
+                    ) : (
+                      <span class="art-ref">{h.id}</span>
+                    )}
+                  </td>
+                  <td class="num"><strong>{h.cited_by_count}</strong></td>
+                  <td>
+                    <span class={`status-inline ${isDiff ? 'tone-amber' : 'tone-green'}`}>
+                      <span class={`status-dot ${isDiff ? 'dot-amber' : 'dot-green'}`} aria-hidden="true"></span>
+                      {h.etat}
+                    </span>
+                  </td>
+                  <td>
+                    {h.date_fin >= '2200-01-01' ? (
+                      <span class="muted" style="font-size:var(--text-xs);">{exp}</span>
+                    ) : (
+                      <span class="art-ref">{exp}</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Layout>

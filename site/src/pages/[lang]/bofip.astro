@@ -1,0 +1,9 @@
+---
+import BofipView from '../../views/BofipView.astro';
+import type { Locale } from '../../i18n/translations';
+export function getStaticPaths() {
+  return [{ params: { lang: 'en' } }, { params: { lang: 'de' } }, { params: { lang: 'es' } }];
+}
+const { lang } = Astro.params as { lang: Locale };
+---
+<BofipView lang={lang} />

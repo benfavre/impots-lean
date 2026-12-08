@@ -1,0 +1,32 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PlfLinter from '../components/PlfLinter.svelte';
+import ov from '../data/overview.json';
+import { TRANSLATIONS, fmtNum, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+const t = TRANSLATIONS[lang].plf;
+---
+
+<Layout title={t.title} lang={lang} description={t.metaDesc}>
+  <header class="page-mast">
+    <div class="page-mast-copy">
+      <h1>{t.h1}</h1>
+      <p class="lead" style="max-width:62ch; margin-bottom:0;">{t.lead}</p>
+    </div>
+    <figure class="page-mast-art" aria-hidden="true">
+      <img src="/art/plate-plf.webp" alt="" width="760" height="707" decoding="async" style="max-width:250px;" />
+    </figure>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="val">{fmtNum(ov.plf_amendments_scanned, lang)}</div><div class="lbl">{t.kpiScanned}</div></div>
+    <div class="kpi"><div class="val">{fmtNum(ov.plf_tax_amendments, lang)}</div><div class="lbl">{t.kpiTax}</div></div>
+    <div class="kpi"><div class="val" style="color:var(--red)">{ov.plf_errors}</div><div class="lbl">{t.kpiErrors}</div></div>
+    <div class="kpi"><div class="val">{ov.plf_findings_total}</div><div class="lbl">{t.kpiTotal}</div></div>
+    <div class="kpi"><div class="val" style="color:var(--red)">{ov.plf_adopted_with_findings}</div><div class="lbl">{t.kpiAdopted}</div></div>
+  </div>
+
+  <PlfLinter lang={lang} client:load />
+</Layout>

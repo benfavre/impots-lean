@@ -1,0 +1,18 @@
+---
+import SimulatorDetailView from '../../views/SimulatorDetailView.astro';
+import { SIM_CATALOG, type SimMeta } from '../../i18n/simSlugs';
+
+export function getStaticPaths() {
+  return SIM_CATALOG.map((meta) => ({
+    params: { slug: meta.slug },
+    props: { meta },
+  }));
+}
+
+interface Props {
+  meta: SimMeta;
+}
+const { meta } = Astro.props;
+---
+
+<SimulatorDetailView lang="fr" domain={meta.domain} />
