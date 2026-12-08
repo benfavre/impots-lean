@@ -233,8 +233,8 @@ const pqHome = {
 ---
 
 <Layout title={t.title} lang={lang} description={t.metaDesc}>
-  <!-- 1. Flagship Asymmetric Hero -->
-  <section class="hero-shell">
+  <!-- 1. Calm Editorial Hero (clean single-column alongside the live right sidepanel) -->
+  <section class="hero-shell hero-shell-clean">
     <img
       class="hero-art-plate"
       src="/art/hero-architecture.webp"
@@ -244,43 +244,22 @@ const pqHome = {
       height="781"
       decoding="async"
     />
-    <div style="position:relative; z-index:1; min-width:0;">
+    <div style="position:relative; z-index:1; min-width:0; max-width:68ch;">
+      <div class="hero-proof-line">
+        <span class="status-dot dot-green" aria-hidden="true"></span>
+        <span>Lean {ov.lean_version} · {ov.lean_proofs_total} {ui.termTheorems} · 0 sorry · {fmtNum(ov.fuzz_total_cases, lang)} {ui.termExact}</span>
+      </div>
       <h1>{t.h1}</h1>
-      <p class="lead" style="max-width:58ch;">{t.lead}</p>
+      <p class="lead" style="max-width:60ch;">{t.lead}</p>
       <div class="hero-cta-row">
         <a href={localePath(lang, '/cliffs')} class="btn btn-primary">{t.ctaCliffs} →</a>
         <a href={localePath(lang, '/bugs')} class="btn btn-ghost">{t.ctaBugs}</a>
         <a href={localePath(lang, '/plf')} class="hero-inline-link">{t.ctaPlf} →</a>
       </div>
-      <div class="civic-motto">
-        <span>{tr.civicMotto}</span>
-      </div>
-    </div>
-
-    <div class="proof-terminal" aria-label="Lean 4 kernel verification output">
-      <div class="term-bar">
-        <span class="term-dots" aria-hidden="true">
-          <span style="background:#ef4444"></span>
-          <span style="background:#f59e0b"></span>
-          <span style="background:#10b981"></span>
-        </span>
-        <span>lean {ov.lean_version} · {ov.lean_build_jobs} jobs · 0 sorry</span>
-      </div>
-      <div class="term-body">
-        <div><span class="term-dim">$</span> lake build</div>
-        <div><span class="term-ok">✓</span> <strong>{ov.lean_proofs_total}</strong> {ui.termTheorems}</div>
-        <div style="margin-top:6px;"><span class="term-kw">theorem</span> all_7_codes_7439_articles <span class="term-ok">✓ 100%</span></div>
-        <div><span class="term-kw">theorem</span> cdhr_pfu_marginal_101_1pct <span class="term-ok">✓ QED</span></div>
-        <div><span class="term-kw">theorem</span> taxe_salaires_cliff_571_75 <span class="term-ok">✓ QED</span></div>
-        <div><span class="term-kw">theorem</span> cibs_co2_2026_monotone_84g <span class="term-ok">✓ QED</span></div>
-        <div style="margin-top:6px;"><span class="term-dim">{ui.termComment}</span></div>
-        <div><span class="term-ok">✓</span> {fmtNum(ov.fuzz_total_cases, lang)}/{fmtNum(ov.fuzz_total_cases, lang)} {ui.termExact} · <strong>{ov.crossrefs_classified_pct}%</strong> {ui.termRefs}</div>
-        <div><span class="term-err">!</span> {ui.termDefects}</div>
-      </div>
     </div>
   </section>
 
-  <!-- 2. Unified 4-Column Hairline Stat Strip (authoritative ink numerals) -->
+  <!-- 2. Unified 4-Column Hairline Stat Strip -->
   <section class="stat-strip" aria-label="Verification metrics">
     <div class="stat-cell">
       <div class="stat-num">100%</div>
@@ -325,15 +304,14 @@ const pqHome = {
     ))}
   </section>
 
-  <!-- 3b. Zero-Knowledge Post-Quantum Profile & unkernel.dev Visual Explainer -->
+  <!-- 4. Zero-Knowledge Post-Quantum Profile & unkernel.dev Visual Explainer (Compact) -->
   <section class="home-pq-band" aria-labelledby="home-pq-title">
     <div class="section-head" style="margin-top:0;">
       <div>
         <span class="eyebrow">{pqHome.eyebrow}</span>
         <h2 id="home-pq-title" style="margin-top:6px;">{pqHome.title}</h2>
-        <p class="muted" style="max-width:74ch; margin:6px 0 0;">{pqHome.sub}</p>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; flex-shrink:0;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex-shrink:0;">
         <a href={localePath(lang, '/profile')} class="btn btn-primary">{pqHome.ctaPrimary}</a>
         <a href={localePath(lang, '/sandbox')} class="btn btn-ghost">{pqHome.ctaSandbox}</a>
       </div>
@@ -350,31 +328,27 @@ const pqHome = {
       />
     </figure>
 
-    <div class="pipeline-grid" style="margin-top:20px;">
+    <div class="pq-mini-steps">
       {pqHome.steps.map((s) => (
-        <div class="pipeline-step">
-          <div class="pipeline-top">
-            <span class="pipeline-num">{s.num}</span>
-            <span class="pipeline-meta">{s.meta}</span>
+        <div class="pq-mini-step">
+          <span class="pipeline-num">{s.num}</span>
+          <div>
+            <strong>{s.title}</strong>
+            <span>{s.meta}</span>
           </div>
-          <h3>{s.title}</h3>
-          <p>{s.body}</p>
         </div>
       ))}
     </div>
   </section>
 
-  <!-- 4. Major Statutory Findings (Balanced 2 + 4 Grid) -->
+  <!-- 5. Key Statutory Findings (Streamlined 3-Card Row) -->
   <div class="section-head">
-    <div>
-      <h2>{t.discoveriesTitle}</h2>
-      <p class="muted" style="margin:4px 0 0;">{t.discoveriesSub}</p>
-    </div>
+    <h2>{t.discoveriesTitle}</h2>
     <a href={localePath(lang, '/bugs')} class="section-link">{ui.allBugs}</a>
   </div>
 
-  <div class="bento-grid-2">
-    <a href={simPagePath('CDHR', lang)} class="bento-card featured">
+  <div class="home-findings-3">
+    <a href={simPagePath('CDHR', lang)} class="bento-card">
       <div>
         <span class="eyebrow eyebrow-alert">{t.cards.cdhrTag}</span>
         <div class="bento-stat" style="color:var(--red)">101.1%</div>
@@ -383,7 +357,7 @@ const pqHome = {
       </div>
     </a>
 
-    <a href={localePath(lang, '/bofip')} class="bento-card featured">
+    <a href={localePath(lang, '/bofip')} class="bento-card">
       <div>
         <span class="eyebrow">{t.cards.bofipTag}</span>
         <div class="bento-stat">{ov.bofip_active_boi_unqualified_pct}%</div>
@@ -391,127 +365,121 @@ const pqHome = {
         <p class="muted" style="margin:0;">{t.cards.bofipBody}</p>
       </div>
     </a>
-  </div>
-
-  <div class="bento-grid-4">
-    <a href={simPagePath('TS', lang)} class="bento-card">
-      <div>
-        <span class="eyebrow eyebrow-alert">{ui.tsCardTag}</span>
-        <h3 style="margin-top:10px;">{ui.tsCardTitle}</h3>
-        <p class="muted" style="margin:0;">{ui.tsCardBody}</p>
-      </div>
-    </a>
-
-    <a href={localePath(lang, '/bugs')} class="bento-card">
-      <div>
-        <span class="eyebrow eyebrow-alert">{t.cards.subdivTag}</span>
-        <h3 style="margin-top:10px;">{t.cards.subdivTitle}</h3>
-        <p class="muted" style="margin:0;">{t.cards.subdivBody}</p>
-      </div>
-    </a>
 
     <a href={localePath(lang, '/plf')} class="bento-card">
       <div>
         <span class="eyebrow">{t.cards.plfTag}</span>
-        <h3 style="margin-top:10px;">{t.cards.plfTitle}</h3>
+        <div class="bento-stat">{ov.plf_findings_total}</div>
+        <h3 style="margin-top:4px;">{t.cards.plfTitle}</h3>
         <p class="muted" style="margin:0;">{t.cards.plfBody}</p>
-      </div>
-    </a>
-
-    <a href={localePath(lang, '/cliffs')} class="bento-card">
-      <div>
-        <span class="eyebrow">{t.cards.cliffsTag}</span>
-        <h3 style="margin-top:10px;">{t.cards.cliffsTitle}</h3>
-        <p class="muted" style="margin:0;">{t.cards.cliffsBody}</p>
       </div>
     </a>
   </div>
 
-  <!-- 5. 7-Code Verification Coverage Matrix & Legal Hubs (unboxed hairline editorial split) -->
-  <section class="editorial-split-2" style="margin-top:44px; padding-top:28px;">
-    <div>
-      <h2 style="margin-top:0;">{t.codesTitle}</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>{t.colCode}</th><th class="num">{t.colArticles}</th><th class="num">{ui.colVerified}</th><th class="num">{ui.colModules}</th></tr></thead>
-          <tbody>
-            {ov.coverage_by_code.map((row) => (
-              <tr>
-                <td>
-                  <strong>{row.code}</strong>
-                  <div class="muted" style="font-size:var(--text-xs);">{codeMeta[lang][row.code] || row.code}</div>
-                  <div class="bar-track"><div class="bar-fill" style={`width:${row.refs_classified_pct}%`}></div></div>
-                </td>
-                <td class="num">
-                  <strong>{fmtNum(row.articles, lang)}</strong>
-                  <div class="muted" style="font-size:var(--text-2xs); color:var(--green);">100% Lean</div>
-                </td>
-                <td class="num">
-                  <strong>{row.refs_classified_pct.toFixed(2)}%</strong>
-                  <div class="muted" style="font-size:var(--text-2xs);">{fmtNum(row.refs_classified, lang)}/{fmtNum(row.refs_total, lang)}</div>
-                </td>
-                <td class="num">
-                  {row.formalized_modules > 0 ? <strong>{row.formalized_modules}</strong> : <span class="muted">—</span>}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div>
-      <h2 style="margin-top:0;">{t.hubsTitle}</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>{t.colArticle}</th><th class="num">{t.colCallers}</th><th>{t.colStatus}</th><th>{t.colExpires}</th></tr></thead>
-          <tbody>
-            {ov.top_hubs.slice(0, 10).map((h) => {
-              const href = legiUrl((h as any).legi_id);
-              const exp = formatExpiry(h.date_fin);
-              const isDiff = h.etat === 'ABROGE_DIFF';
-              return (
+  <!-- 6. Collapsible 7-Code Verification Matrix & Top Legal Hubs -->
+  <details class="home-details">
+    <summary>
+      <span>{t.codesTitle} &amp; {t.hubsTitle} ({fmtNum(ov.total_articles, lang)} articles · 7 codes)</span>
+      <span class="home-details-caret" aria-hidden="true">▾</span>
+    </summary>
+    <section class="editorial-split-2" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+      <div>
+        <h3 style="margin-top:0;">{t.codesTitle}</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>{t.colCode}</th><th class="num">{t.colArticles}</th><th class="num">{ui.colVerified}</th><th class="num">{ui.colModules}</th></tr></thead>
+            <tbody>
+              {ov.coverage_by_code.map((row) => (
                 <tr>
                   <td>
-                    {href ? (
-                      <a href={href} target="_blank" rel="noopener noreferrer"><span class="art-ref">{h.id}</span></a>
-                    ) : (
-                      <span class="art-ref">{h.id}</span>
-                    )}
+                    <strong>{row.code}</strong>
+                    <div class="muted" style="font-size:var(--text-xs);">{codeMeta[lang][row.code] || row.code}</div>
+                    <div class="bar-track"><div class="bar-fill" style={`width:${row.refs_classified_pct}%`}></div></div>
                   </td>
-                  <td class="num"><strong>{h.cited_by_count}</strong></td>
-                  <td>
-                    <span class={`status-inline ${isDiff ? 'tone-amber' : 'tone-green'}`}>
-                      <span class={`status-dot ${isDiff ? 'dot-amber' : 'dot-green'}`} aria-hidden="true"></span>
-                      {h.etat}
-                    </span>
+                  <td class="num">
+                    <strong>{fmtNum(row.articles, lang)}</strong>
+                    <div class="muted" style="font-size:var(--text-2xs); color:var(--green);">100% Lean</div>
                   </td>
-                  <td>
-                    {h.date_fin >= '2200-01-01' ? (
-                      <span class="muted" style="font-size:var(--text-xs);">{exp}</span>
-                    ) : (
-                      <span class="art-ref">{exp}</span>
-                    )}
+                  <td class="num">
+                    <strong>{row.refs_classified_pct.toFixed(2)}%</strong>
+                    <div class="muted" style="font-size:var(--text-2xs);">{fmtNum(row.refs_classified, lang)}/{fmtNum(row.refs_total, lang)}</div>
+                  </td>
+                  <td class="num">
+                    {row.formalized_modules > 0 ? <strong>{row.formalized_modules}</strong> : <span class="muted">—</span>}
                   </td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
-  </section>
+
+      <div>
+        <h3 style="margin-top:0;">{t.hubsTitle}</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>{t.colArticle}</th><th class="num">{t.colCallers}</th><th>{t.colStatus}</th><th>{t.colExpires}</th></tr></thead>
+            <tbody>
+              {ov.top_hubs.slice(0, 10).map((h) => {
+                const href = legiUrl((h as any).legi_id);
+                const exp = formatExpiry(h.date_fin);
+                const isDiff = h.etat === 'ABROGE_DIFF';
+                return (
+                  <tr>
+                    <td>
+                      {href ? (
+                        <a href={href} target="_blank" rel="noopener noreferrer"><span class="art-ref">{h.id}</span></a>
+                      ) : (
+                        <span class="art-ref">{h.id}</span>
+                      )}
+                    </td>
+                    <td class="num"><strong>{h.cited_by_count}</strong></td>
+                    <td>
+                      <span class={`status-inline ${isDiff ? 'tone-amber' : 'tone-green'}`}>
+                        <span class={`status-dot ${isDiff ? 'dot-amber' : 'dot-green'}`} aria-hidden="true"></span>
+                        {h.etat}
+                      </span>
+                    </td>
+                    <td>
+                      {h.date_fin >= '2200-01-01' ? (
+                        <span class="muted" style="font-size:var(--text-xs);">{exp}</span>
+                      ) : (
+                        <span class="art-ref">{exp}</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </details>
 </Layout>
 
 <style>
+  .hero-shell-clean {
+    grid-template-columns: 1fr;
+    padding: 36px 34px 32px;
+  }
+  .hero-proof-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: var(--text-2xs);
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
   .home-pq-band {
-    margin-top: 48px;
-    padding-top: 32px;
+    margin-top: 40px;
+    padding-top: 26px;
     border-top: 1px solid var(--border);
   }
   .home-pq-plate {
-    margin: 18px 0 0;
-    padding: 20px 22px;
+    margin: 14px 0 0;
+    padding: 16px 18px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: #ffffff;
@@ -521,5 +489,71 @@ const pqHome = {
     display: block;
     width: 100%;
     height: auto;
+  }
+  .pq-mini-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 820px) {
+    .pq-mini-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .pq-mini-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+  .pq-mini-step > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .pq-mini-step strong {
+    font-size: var(--text-xs);
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .pq-mini-step span {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .home-findings-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 820px) {
+    .home-findings-3 { grid-template-columns: 1fr; }
+  }
+  .home-details {
+    margin-top: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 14px 18px;
+  }
+  .home-details summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--text);
+    list-style: none;
+  }
+  .home-details summary::-webkit-details-marker { display: none; }
+  .home-details[open] .home-details-caret { transform: rotate(180deg); }
+  .home-details-caret {
+    font-size: 12px;
+    color: var(--muted);
+    transition: transform 0.16s ease;
   }
 </style>

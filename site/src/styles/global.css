@@ -653,6 +653,11 @@ html.has-unkernel-fullscreen {
     padding-right: var(--dock-panel-w, 460px);
   }
 }
+@media (min-width: 980px) and (max-width: 1560px) {
+  html.has-unkernel-sidepanel .sim-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 /* Client-side A4 Editorial Print Dossier (#impots-print-root) */
 #impots-print-root {

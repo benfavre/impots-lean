@@ -24,7 +24,8 @@
     type FiscalProfile2026,
     type UnlockedSession,
   } from '../lib/profileStore';
-  import { computeEstateAndSuccession, syncDerivedProfileTotals } from '../lib/wealthOptimizer';
+  import { computeEstateAndSuccession, computeTaxOptimizations, syncDerivedProfileTotals } from '../lib/wealthOptimizer';
+  import { computeClaimableAides2026 } from '../lib/aides2026';
   import {
     loadVaultFromIDB,
     saveVaultToIDB,
@@ -273,6 +274,100 @@
 
   const MODE_STORAGE_KEY = 'impots-unkernel-dock-mode-v1';
   const WIDTH_STORAGE_KEY = 'impots-unkernel-dock-width-v1';
+  const MISSIONS_STORAGE_KEY = 'impots-gamify-missions-v1';
+
+  type MissionId = 'aides' | 'optimize' | 'succession' | 'edit' | 'pdf' | 'vault';
+
+  interface MissionDef {
+    id: MissionId;
+    xp: number;
+    label: string;
+    badge: string;
+  }
+
+  let missionsOpen = $state(false);
+  let completedMissions = $state<MissionId[]>([]);
+  let xpToast = $state<string | null>(null);
+  let xpToastTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const missionDefs = $derived<MissionDef[]>(
+    lang === 'en'
+      ? [
+          { id: 'aides', xp: 15, label: 'Claim 2026 Aides', badge: 'Aides' },
+          { id: 'optimize', xp: 15, label: 'Find Tax Savings', badge: 'Optimizer' },
+          { id: 'succession', xp: 15, label: 'Simulate Inheritance', badge: 'Art. 669' },
+          { id: 'edit', xp: 20, label: 'Customize Family / Assets', badge: 'Custom' },
+          { id: 'pdf', xp: 15, label: 'Export A4 PDF Dossier', badge: 'PDF A4' },
+          { id: 'vault', xp: 20, label: 'Seal PQ Vault / Boot Linux', badge: 'PQ / Linux' },
+        ]
+      : lang === 'de'
+        ? [
+            { id: 'aides', xp: 15, label: 'Förderungen 2026 prüfen', badge: 'Förderung' },
+            { id: 'optimize', xp: 15, label: 'Steuerersparnis finden', badge: 'Optimierer' },
+            { id: 'succession', xp: 15, label: 'Erbschaft simulieren', badge: 'Art. 669' },
+            { id: 'edit', xp: 20, label: 'Familie / Vermögen anpassen', badge: 'Profil' },
+            { id: 'pdf', xp: 15, label: 'PDF-Dossier exportieren', badge: 'PDF A4' },
+            { id: 'vault', xp: 20, label: 'PQ-Tresor / Linux starten', badge: 'PQ / Linux' },
+          ]
+        : lang === 'es'
+          ? [
+              { id: 'aides', xp: 15, label: 'Descubrir ayudas 2026', badge: 'Ayudas' },
+              { id: 'optimize', xp: 15, label: 'Detectar ahorros fiscales', badge: 'Optimizador' },
+              { id: 'succession', xp: 15, label: 'Simular sucesiones', badge: 'Art. 669' },
+              { id: 'edit', xp: 20, label: 'Editar familia / bienes', badge: 'A medida' },
+              { id: 'pdf', xp: 15, label: 'Exportar dossier PDF', badge: 'PDF A4' },
+              { id: 'vault', xp: 20, label: 'Sellar bóveda PQ / Linux', badge: 'PQ / Linux' },
+            ]
+          : [
+              { id: 'aides', xp: 15, label: 'Débloquer mes aides 2026', badge: 'Aides' },
+              { id: 'optimize', xp: 15, label: 'Détecter mes économies IR', badge: 'Optimiseur' },
+              { id: 'succession', xp: 15, label: 'Simuler succession & Art. 669', badge: 'Art. 669' },
+              { id: 'edit', xp: 20, label: 'Personnaliser famille / biens', badge: 'Sur-mesure' },
+              { id: 'pdf', xp: 15, label: 'Exporter mon dossier PDF', badge: 'Dossier PDF' },
+              { id: 'vault', xp: 20, label: 'Sceller Coffre PQ ou Linux 7.x', badge: 'PQ / Linux' },
+            ],
+  );
+
+  function completeMission(id: MissionId) {
+    if (completedMissions.includes(id)) return;
+    completedMissions = [...completedMissions, id];
+    try {
+      window.sessionStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(completedMissions));
+    } catch {}
+    const def = missionDefs.find((m) => m.id === id);
+    if (def) {
+      xpToast = `✓ +${def.xp} XP · ${def.label}`;
+      if (xpToastTimer) clearTimeout(xpToastTimer);
+      xpToastTimer = setTimeout(() => { xpToast = null; }, 2600);
+    }
+  }
+
+  function launchMission(id: MissionId) {
+    switch (id) {
+      case 'aides':
+        activeTab = 'calc';
+        runProfileAction('aides');
+        break;
+      case 'optimize':
+        activeTab = 'calc';
+        runProfileAction('optimize');
+        break;
+      case 'succession':
+        activeTab = 'calc';
+        runProfileAction('succession');
+        break;
+      case 'edit':
+        activeTab = 'profile';
+        break;
+      case 'pdf':
+        handleDownloadPdf();
+        break;
+      case 'vault':
+        if (session) completeMission('vault');
+        else window.location.href = localePath(lang, '/profile');
+        break;
+    }
+  }
 
   let session = $state<UnlockedSession | null>(null);
   let draft = $state<FiscalProfile2026>(createDefaultProfile());
@@ -320,6 +415,30 @@
   let draggingResize = false;
 
   let estate = $derived.by(() => (draft ? computeEstateAndSuccession(draft) : null));
+  let optSummary = $derived.by(() => (draft ? computeTaxOptimizations(draft) : null));
+  let aidesSummary = $derived.by(() => (draft ? computeClaimableAides2026(draft) : null));
+
+  let totalXp = $derived(
+    missionDefs.reduce((acc, m) => acc + (completedMissions.includes(m.id) ? m.xp : 0), 0),
+  );
+  let masteryRank = $derived.by(() => {
+    const xp = totalXp;
+    if (lang === 'en') {
+      if (xp >= 95) return { lvl: 5, name: 'PQ Sovereign' };
+      if (xp >= 75) return { lvl: 4, name: 'CGI Master' };
+      if (xp >= 50) return { lvl: 3, name: 'Wealth Architect' };
+      if (xp >= 25) return { lvl: 2, name: 'Tax Strategist' };
+      return { lvl: 1, name: 'Explorer' };
+    }
+    if (xp >= 95) return { lvl: 5, name: 'Souverain PQ' };
+    if (xp >= 75) return { lvl: 4, name: 'Maître CGI' };
+    if (xp >= 50) return { lvl: 3, name: 'Architecte' };
+    if (xp >= 25) return { lvl: 2, name: 'Stratège' };
+    return { lvl: 1, name: 'Explorateur' };
+  });
+  let totalEurosUnlocked = $derived(
+    (optSummary?.totalCombinedSavings ?? 0) + (aidesSummary?.totalAnnualEligibleEuros ?? 0),
+  );
 
   let synth = $derived.by(() => {
     if (!draft) return null;
@@ -440,6 +559,7 @@
       bootMs = Math.round(performance.now() - t0);
       vmState = 'wasm';
       bootPhase = '';
+      completeMission('vault');
       appendLog(`[unkernel.dev] Linux 7.x booted in ${bootMs} ms — ${probe.stdout.trim()}`);
       appendLog('[9p] mounted /impots/profile.json (RAM-only, air-gapped)');
     } catch (err: any) {
@@ -576,12 +696,15 @@
     const sal = synth?.sal;
     switch (key) {
       case 'aides':
+        completeMission('aides');
         executeCommand('impots-calc aides', 'aides', 'aides');
         break;
       case 'optimize':
+        completeMission('optimize');
         executeCommand('impots-calc optimize', 'optimize', 'optimize');
         break;
       case 'succession':
+        completeMission('succession');
         executeCommand('impots-calc succession', 'succession', 'succession');
         break;
       case 'profile':
@@ -631,6 +754,7 @@
 
   function onDraftEdited(domainCmd?: string) {
     if (!draft) return;
+    completeMission('edit');
     syncDerivedProfileTotals(draft);
     dirty = true;
     draft.updatedAt = new Date().toISOString();
@@ -765,12 +889,14 @@
 
   function handleDownloadPdf() {
     if (!draft) return;
+    completeMission('pdf');
     downloadFiscalDossierPdf({ profile: draft, vault: session?.vault ?? lockedVault, lang });
     appendLog(`[pdf] generated binary PDF-1.4 dossier (${draft.label}) — 0 bytes sent to server ✓`);
   }
 
   function handlePrintDossier() {
     if (!draft) return;
+    completeMission('pdf');
     appendLog(`[print] formatting A4 editorial dossier + SVG charts for print/PDF…`);
     printFiscalDossier({
       profile: draft,
@@ -865,6 +991,11 @@
       if (Number.isFinite(savedW) && savedW >= 360 && savedW <= 680) {
         panelWidth = savedW;
       }
+      const savedMissions = window.sessionStorage.getItem(MISSIONS_STORAGE_KEY);
+      if (savedMissions) {
+        const parsed = JSON.parse(savedMissions);
+        if (Array.isArray(parsed)) completedMissions = parsed as MissionId[];
+      }
     } catch {}
 
     loadVaultFromIDB().then((v) => { lockedVault = v; }).catch(() => {});
@@ -880,6 +1011,7 @@
         sync9pProfile(draft);
         if (wasLocked) {
           showQuickUnlock = false;
+          completeMission('vault');
           appendLog(`[session] PQ Profile "${s.profile.label}" mounted in RAM (FP ${s.keys.fingerprintHex.slice(0, 12)}…)`);
           setTimeout(() => {
             if (!activeResult && draft) runProfileAction('profile');
@@ -903,6 +1035,7 @@
   onDestroy(() => {
     unsubSession?.();
     if (autoRunTimer) clearTimeout(autoRunTimer);
+    if (xpToastTimer) clearTimeout(xpToastTimer);
     if (typeof window !== 'undefined') {
       window.removeEventListener('impots:dock-open', onExternalDockOpen);
       window.removeEventListener('impots:dock-lock', onExternalDockLock);
@@ -1064,6 +1197,38 @@
           <input type="checkbox" bind:checked={autoRun} />
           <span>{t.autoRun}</span>
         </label>
+      </div>
+
+      <!-- Gamified Mastery Progress & Missions Strip -->
+      <div class="uk-gamify">
+        <div class="uk-gamify-row">
+          <button type="button" class="uk-rank-btn" onclick={() => { missionsOpen = !missionsOpen; }} aria-expanded={missionsOpen}>
+            <span class="uk-rank-pill">Niv.{masteryRank.lvl} · {masteryRank.name}</span>
+            <span class="uk-xp-num">{totalXp}/100 XP</span>
+            <span class="uk-mission-cnt">{completedMissions.length}/{missionDefs.length} {missionsOpen ? '▴' : '▾'}</span>
+          </button>
+          <span class="uk-euros-chip" title="Économies fiscales + aides annuelles détectées">
+            +{fmtEur(totalEurosUnlocked, lang, 0)}
+          </span>
+        </div>
+        <div class="uk-xp-track" role="progressbar" aria-valuenow={totalXp} aria-valuemin={0} aria-valuemax={100}>
+          <div class="uk-xp-fill" style={`width:${Math.max(4, totalXp)}%;`}></div>
+        </div>
+        {#if xpToast}
+          <div class="uk-xp-toast" role="status">{xpToast}</div>
+        {/if}
+        {#if missionsOpen}
+          <div class="uk-missions-box">
+            {#each missionDefs as m}
+              {@const done = completedMissions.includes(m.id)}
+              <button type="button" class="uk-mission-item {done ? 'is-done' : ''}" onclick={() => launchMission(m.id)}>
+                <span class="uk-mission-check">{done ? '✓' : '○'}</span>
+                <span class="uk-mission-lbl">{m.label}</span>
+                <span class="uk-mission-xp">+{m.xp} XP</span>
+              </button>
+            {/each}
+          </div>
+        {/if}
       </div>
 
       <!-- Main Workspace Shell (1-col vertical in compose/sidepanel; 2-col split in fullscreen) -->
@@ -1777,6 +1942,145 @@
     user-select: none;
   }
   .uk-autorun input { accent-color: var(--blue); }
+
+  /* Gamified Mastery Progress & Missions Strip */
+  .uk-gamify {
+    padding: 8px 12px 9px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .uk-gamify-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .uk-rank-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--sans);
+    min-width: 0;
+  }
+  .uk-rank-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(0, 0, 145, 0.08);
+    color: var(--blue);
+    border: 1px solid rgba(0, 0, 145, 0.22);
+    white-space: nowrap;
+  }
+  :global([data-theme="dark"]) .uk-rank-pill {
+    background: rgba(96, 165, 250, 0.14);
+    border-color: rgba(96, 165, 250, 0.3);
+  }
+  .uk-xp-num {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .uk-mission-cnt {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .uk-euros-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    background: rgba(5, 150, 105, 0.09);
+    border: 1px solid rgba(5, 150, 105, 0.24);
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .uk-xp-track {
+    height: 5px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .uk-xp-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--blue) 0%, var(--green) 100%);
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .uk-xp-toast {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--green);
+    background: rgba(5, 150, 105, 0.08);
+    border: 1px solid rgba(5, 150, 105, 0.24);
+    border-radius: 5px;
+    padding: 4px 8px;
+  }
+  .uk-missions-box {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    padding-top: 3px;
+  }
+  .uk-mission-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--sans);
+    font-size: 10.5px;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+  .uk-mission-item:hover { border-color: var(--blue); }
+  .uk-mission-item.is-done {
+    border-color: rgba(5, 150, 105, 0.3);
+    background: rgba(5, 150, 105, 0.06);
+  }
+  .uk-mission-check {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .uk-mission-item.is-done .uk-mission-check { color: var(--green); }
+  .uk-mission-lbl {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .uk-mission-xp {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--blue);
+    flex-shrink: 0;
+  }
+  .uk-mission-item.is-done .uk-mission-xp { color: var(--green); }
 
   /* Main scrollable workspace */
   .uk-body {
