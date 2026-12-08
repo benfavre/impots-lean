@@ -23,15 +23,18 @@
     verifyPQVaultSignature,
     enrollSecurityKey,
     authenticateSecurityKey,
-    isWebAuthnAvailable,
+    detectPasskeySupport,
     saveVaultToIDB,
     loadVaultFromIDB,
     deleteVaultFromIDB,
     zeroize,
     zeroizeKeyBundle,
     CIPHER_SUITE,
+    type AuthenticatorKind,
+    type PasskeyCapabilities,
     type PQVaultRecord,
     type UnlockedKeyBundle,
+    type WebAuthnKeyMeta,
   } from '../lib/pqVault';
   import UnkernelWorkspace from './UnkernelWorkspace.svelte';
 
@@ -43,16 +46,23 @@
   const copy = {
     fr: {
       secTitle: 'Créer votre coffre fiscal Post-Quantique',
-      secLead: 'Vos données ne quittent jamais votre navigateur. Elles sont chiffrées localement par ML-KEM-1024 (NIST FIPS 203) + X25519 + AES-256-GCM, signées par ML-DSA-87 (FIPS 204) et liées à votre clé de sécurité FIDO2.',
-      keyLabel: 'Nom de votre clé de sécurité',
-      preferUsb: 'Exiger une clé matérielle USB / NFC (YubiKey, Titan, SoloKey)',
-      passOpt: 'Phrase secrète additionnelle (recommandée en défense en profondeur, obligatoire sans PRF)',
+      secLead: 'Vos données ne quittent jamais votre navigateur. Elles sont chiffrées localement par ML-KEM-1024 (NIST FIPS 203) + X25519 + AES-256-GCM, signées par ML-DSA-87 (FIPS 204) et liées à votre Passkey navigateur ou clé de sécurité FIDO2.',
+      modePasskey: 'Passkey navigateur (Touch ID, Windows Hello, iCloud, Chrome, 1Password)',
+      modeSecKey: 'Clé de sécurité matérielle USB / NFC (YubiKey, Titan, SoloKey)',
+      passkeyDetected: 'Passkey navigateur détectée sur cet appareil ✓',
+      passkeyFallbackNote: 'Votre Passkey a bien été enregistrée mais ce fournisseur ne renvoie pas encore WebAuthn PRF : saisissez une phrase secrète compagnon (min. 10 car.) pour finaliser sans re-scanner.',
+      keyLabel: 'Nom de votre Passkey / clé',
+      passOpt: 'Phrase secrète additionnelle (optionnelle si PRF supporté, défense en profondeur)',
       passOnly: 'Phrase secrète forte (min. 10 caractères)',
-      btnCreateKey: 'Enrôler ma clé de sécurité & créer le coffre PQ',
+      btnCreatePasskey: 'Créer avec une Passkey navigateur (ML-KEM-1024)',
+      btnCreateKey: 'Enrôler ma clé USB / NFC & créer le coffre PQ',
+      btnFinalizePending: 'Finaliser le coffre avec ma Passkey + phrase secrète',
       btnCreatePass: 'Créer avec phrase secrète uniquement (ML-KEM-1024)',
       btnImport: 'Importer un fichier .impots-pq.json',
       lockedTitle: 'Coffre fiscal Post-Quantique verrouillé',
+      btnUnlockPasskey: 'Déverrouiller avec ma Passkey',
       btnUnlockKey: 'Déverrouiller avec ma clé de sécurité',
+      btnUnlockDiscover: 'Autre Passkey synchronisée',
       btnUnlockPass: 'Déverrouiller le coffre',
       btnExport: 'Exporter .impots-pq.json',
       btnDelete: 'Supprimer le coffre local',
@@ -72,16 +82,23 @@
     },
     en: {
       secTitle: 'Create your Post-Quantum Fiscal Vault',
-      secLead: 'Your financial data never leaves your browser. It is encrypted locally with ML-KEM-1024 (NIST FIPS 203) + X25519 + AES-256-GCM, signed with ML-DSA-87 (FIPS 204), and bound to your FIDO2 Security Key.',
-      keyLabel: 'Security key label',
-      preferUsb: 'Require external USB / NFC security key (YubiKey, Titan, SoloKey)',
-      passOpt: 'Additional passphrase (recommended defense-in-depth; required if key lacks PRF)',
+      secLead: 'Your financial data never leaves your browser. It is encrypted locally with ML-KEM-1024 (NIST FIPS 203) + X25519 + AES-256-GCM, signed with ML-DSA-87 (FIPS 204), and bound to your Browser Passkey or FIDO2 Security Key.',
+      modePasskey: 'Browser Passkey (Touch ID, Windows Hello, iCloud, Chrome, 1Password)',
+      modeSecKey: 'Hardware Security Key USB / NFC (YubiKey, Titan, SoloKey)',
+      passkeyDetected: 'Browser Passkey authenticator available on this device ✓',
+      passkeyFallbackNote: 'Your Passkey is enrolled, but this provider did not return WebAuthn PRF: enter a companion passphrase (min. 10 chars) below to finish without re-scanning.',
+      keyLabel: 'Passkey / Security key label',
+      passOpt: 'Additional passphrase (optional when PRF is supported; defense-in-depth)',
       passOnly: 'Strong passphrase (min. 10 characters)',
-      btnCreateKey: 'Enroll Security Key & Create PQ Vault',
+      btnCreatePasskey: 'Create with Browser Passkey (ML-KEM-1024)',
+      btnCreateKey: 'Enroll USB / NFC Security Key & Create Vault',
+      btnFinalizePending: 'Finish Vault with Enrolled Passkey + Passphrase',
       btnCreatePass: 'Create with Passphrase Only (ML-KEM-1024)',
       btnImport: 'Import .impots-pq.json Backup',
       lockedTitle: 'Post-Quantum Fiscal Vault Locked',
+      btnUnlockPasskey: 'Unlock with Passkey',
       btnUnlockKey: 'Unlock with Security Key',
+      btnUnlockDiscover: 'Use Synced Passkey',
       btnUnlockPass: 'Unlock Vault',
       btnExport: 'Export .impots-pq.json',
       btnDelete: 'Delete Local Vault',
@@ -101,16 +118,23 @@
     },
     de: {
       secTitle: 'Post-Quanten-Steuertresor erstellen',
-      secLead: 'Ihre Daten verlassen niemals Ihren Browser. Lokale Verschlüsselung mit ML-KEM-1024 (FIPS 203) + X25519 + AES-256-GCM, Signatur ML-DSA-87 (FIPS 204) und FIDO2-Sicherheitsschlüssel.',
-      keyLabel: 'Bezeichnung Sicherheitsschlüssel',
-      preferUsb: 'Externen USB-/NFC-Sicherheitsschlüssel erzwingen (YubiKey, Nitrokey)',
-      passOpt: 'Zusätzliche Passphrase (empfohlen; Pflicht ohne WebAuthn PRF)',
+      secLead: 'Ihre Daten verlassen niemals Ihren Browser. Lokale Verschlüsselung mit ML-KEM-1024 (FIPS 203) + X25519 + AES-256-GCM, ML-DSA-87 (FIPS 204) und Browser-Passkey oder FIDO2-Sicherheitsschlüssel.',
+      modePasskey: 'Browser-Passkey (Touch ID, Windows Hello, iCloud, Chrome, 1Password)',
+      modeSecKey: 'Hardware-Sicherheitsschlüssel USB / NFC (YubiKey, Nitrokey)',
+      passkeyDetected: 'Browser-Passkey auf diesem Gerät verfügbar ✓',
+      passkeyFallbackNote: 'Passkey wurde registriert, liefert aber kein WebAuthn PRF: geben Sie eine Begleit-Passphrase (min. 10 Zeichen) ein.',
+      keyLabel: 'Passkey- / Schlüsselname',
+      passOpt: 'Zusätzliche Passphrase (optional bei PRF; Defense-in-Depth)',
       passOnly: 'Starke Passphrase (min. 10 Zeichen)',
-      btnCreateKey: 'Sicherheitsschlüssel koppeln & Tresor erstellen',
+      btnCreatePasskey: 'Mit Browser-Passkey erstellen (ML-KEM-1024)',
+      btnCreateKey: 'USB-/NFC-Schlüssel koppeln & Tresor erstellen',
+      btnFinalizePending: 'Tresor mit Passkey + Passphrase abschließen',
       btnCreatePass: 'Nur mit Passphrase erstellen (ML-KEM-1024)',
       btnImport: 'Backup .impots-pq.json importieren',
       lockedTitle: 'Post-Quanten-Tresor gesperrt',
+      btnUnlockPasskey: 'Mit Passkey entsperren',
       btnUnlockKey: 'Mit Sicherheitsschlüssel entsperren',
+      btnUnlockDiscover: 'Synchronisierte Passkey wählen',
       btnUnlockPass: 'Tresor entsperren',
       btnExport: 'Export .impots-pq.json',
       btnDelete: 'Lokalen Tresor löschen',
@@ -130,16 +154,23 @@
     },
     es: {
       secTitle: 'Crear bóveda fiscal Post-Cuántica',
-      secLead: 'Tus datos nunca salen del navegador. Cifrado local con ML-KEM-1024 (FIPS 203) + X25519 + AES-256-GCM, firma ML-DSA-87 (FIPS 204) y llave de seguridad FIDO2.',
-      keyLabel: 'Nombre de la llave de seguridad',
-      preferUsb: 'Exigir llave física USB / NFC (YubiKey, Titan, SoloKey)',
-      passOpt: 'Frase secreta adicional (recomendada; obligatoria sin PRF)',
+      secLead: 'Tus datos nunca salen del navegador. Cifrado local con ML-KEM-1024 (FIPS 203) + X25519 + AES-256-GCM, firma ML-DSA-87 (FIPS 204) y Passkey del navegador o llave FIDO2.',
+      modePasskey: 'Passkey del navegador (Touch ID, Windows Hello, iCloud, Chrome, 1Password)',
+      modeSecKey: 'Llave de seguridad física USB / NFC (YubiKey, Titan, SoloKey)',
+      passkeyDetected: 'Passkey del navegador disponible en este dispositivo ✓',
+      passkeyFallbackNote: 'Tu Passkey se registró correctamente, pero este proveedor no devuelve WebAuthn PRF: introduce una frase secreta compañera (mín. 10 car.) para finalizar.',
+      keyLabel: 'Nombre de la Passkey / llave',
+      passOpt: 'Frase secreta adicional (opcional con PRF; defensa en profundidad)',
       passOnly: 'Frase secreta fuerte (mín. 10 caracteres)',
-      btnCreateKey: 'Registrar llave de seguridad y crear bóveda PQ',
+      btnCreatePasskey: 'Crear con Passkey del navegador (ML-KEM-1024)',
+      btnCreateKey: 'Registrar llave USB / NFC y crear bóveda',
+      btnFinalizePending: 'Finalizar bóveda con Passkey + frase secreta',
       btnCreatePass: 'Crear solo con frase secreta (ML-KEM-1024)',
       btnImport: 'Importar copia .impots-pq.json',
       lockedTitle: 'Bóveda fiscal Post-Cuántica bloqueada',
+      btnUnlockPasskey: 'Desbloquear con Passkey',
       btnUnlockKey: 'Desbloquear con llave de seguridad',
+      btnUnlockDiscover: 'Otra Passkey sincronizada',
       btnUnlockPass: 'Desbloquear bóveda',
       btnExport: 'Exportar .impots-pq.json',
       btnDelete: 'Eliminar bóveda local',
@@ -164,15 +195,16 @@
   let busy = $state(false);
   let statusMsg = $state('');
   let errorMsg = $state('');
-  let webauthnOk = $state(false);
+  let passkeyCaps = $state<PasskeyCapabilities>({ webauthn: false, platformPasskey: false, conditionalMediation: false });
 
   let vault = $state<PQVaultRecord | null>(null);
   let sigValid = $state(false);
   let unlockedKeys = $state<UnlockedKeyBundle | null>(null);
   let profile = $state<FiscalProfile2026 | null>(null);
 
-  let keyLabel = $state('YubiKey / Passkey impots.dev');
-  let preferUsb = $state(false);
+  let authKind = $state<AuthenticatorKind>('passkey');
+  let keyLabel = $state('Passkey impots.dev');
+  let pendingWebAuthnMeta = $state<WebAuthnKeyMeta | null>(null);
   let passphrase = $state('');
   let activeTab = $state(0);
   let savedFlash = $state(false);
@@ -203,7 +235,7 @@
   });
 
   onMount(async () => {
-    webauthnOk = isWebAuthnAvailable();
+    passkeyCaps = await detectPasskeySupport();
     try {
       const existing = await Promise.race([
         loadVaultFromIDB(),
@@ -236,33 +268,42 @@
     statusMsg = '';
     busy = true;
     try {
-      const enrolled = await enrollSecurityKey(keyLabel.trim() || 'FIDO2 Security Key', preferUsb);
-      const hasPrf = Boolean(enrolled.prfSecret);
-      if (!hasPrf && passphrase.trim().length < 10) {
-        throw new Error(
-          lang === 'fr'
-            ? 'Votre clé / navigateur ne renvoie pas WebAuthn PRF : saisissez aussi une phrase secrète (min. 10 caractères) pour dériver la clé ML-KEM-1024.'
-            : 'This authenticator/browser did not return a WebAuthn PRF secret: please also enter a passphrase (min. 10 chars) to derive the ML-KEM-1024 KEK.',
+      let meta = pendingWebAuthnMeta;
+      let prfSecret: Uint8Array | undefined;
+      if (!meta) {
+        const enrolled = await enrollSecurityKey(
+          keyLabel.trim() || (authKind === 'passkey' ? 'Browser Passkey' : 'FIDO2 Security Key'),
+          authKind,
         );
+        meta = enrolled.meta;
+        prfSecret = enrolled.prfSecret;
+      }
+      const hasPrf = Boolean(prfSecret);
+      if (!hasPrf && passphrase.trim().length < 10) {
+        // Keep the enrolled Passkey/Key so the user does NOT have to re-scan!
+        pendingWebAuthnMeta = meta;
+        errorMsg = t.passkeyFallbackNote;
+        return;
       }
       const initial = createDefaultProfile();
       const res = await createPQVault(initial, {
         unlockMode: hasPrf ? 'webauthn-prf' : 'webauthn-passphrase',
-        prfSecret: enrolled.prfSecret,
+        prfSecret,
         passphrase: passphrase.trim() || undefined,
-        webauthn: enrolled.meta,
+        webauthn: meta,
       });
-      zeroize(enrolled.prfSecret);
+      zeroize(prfSecret);
       await saveVaultToIDB(res.vault);
       vault = res.vault;
       sigValid = true;
       unlockedKeys = res.keys;
       profile = initial;
+      pendingWebAuthnMeta = null;
       passphrase = '';
       setUnlockedProfile(initial);
       statusMsg = hasPrf
-        ? 'WebAuthn FIDO2 PRF + ML-KEM-1024 + X25519 + ML-DSA-87 ✓'
-        : 'WebAuthn FIDO2 + Scrypt + ML-KEM-1024 + X25519 + ML-DSA-87 ✓';
+        ? `${meta.authenticatorKind === 'passkey' ? 'Browser Passkey' : 'FIDO2 Key'} PRF + ML-KEM-1024 + X25519 + ML-DSA-87 ✓`
+        : `${meta.authenticatorKind === 'passkey' ? 'Browser Passkey' : 'FIDO2 Key'} + Scrypt + ML-KEM-1024 + ML-DSA-87 ✓`;
     } catch (e: any) {
       errorMsg = e?.message || String(e);
     } finally {
@@ -299,7 +340,7 @@
     }
   }
 
-  async function handleUnlock() {
+  async function handleUnlock(discoverable = false) {
     if (!vault) return;
     errorMsg = '';
     statusMsg = '';
@@ -307,11 +348,15 @@
     try {
       let prfSecret: Uint8Array | undefined;
       if (vault.webauthn) {
-        const auth = await authenticateSecurityKey(vault.webauthn.credentialIdB64, vault.webauthn.prfSaltB64);
-        if (!auth.verified) throw new Error('Security Key verification failed.');
+        const auth = await authenticateSecurityKey(
+          vault.webauthn.credentialIdB64,
+          vault.webauthn.prfSaltB64,
+          discoverable,
+        );
+        if (!auth.verified) throw new Error('Passkey / Security Key verification failed.');
         prfSecret = auth.prfSecret;
         if (vault.unlockMode === 'webauthn-prf' && !prfSecret) {
-          throw new Error('Security key did not return WebAuthn PRF output.');
+          throw new Error('Authenticator did not return WebAuthn PRF output.');
         }
       }
       const res = await unlockPQVault(vault, {
@@ -404,17 +449,39 @@
 
     <div class="editorial-split-2">
       <div class="editorial-col">
-        <span class="eyebrow" style="color:var(--green);">Option 1 · WebAuthn FIDO2 + ML-KEM-1024</span>
+        <span class="eyebrow" style="color:var(--green);">
+          Option 1 · Browser Passkey / FIDO2 + ML-KEM-1024
+        </span>
+        {#if passkeyCaps.platformPasskey}
+          <div style="font-family:var(--mono); font-size:var(--text-2xs); color:var(--green); margin-top:6px;">
+            {t.passkeyDetected}
+          </div>
+        {/if}
+        <div class="controls" style="margin-top:12px; gap:8px;">
+          <button
+            type="button"
+            class="pill"
+            class:active={authKind === 'passkey'}
+            onclick={() => { authKind = 'passkey'; pendingWebAuthnMeta = null; keyLabel = 'Passkey impots.dev'; }}
+          >
+            {lang === 'fr' ? 'Passkey navigateur' : lang === 'de' ? 'Browser-Passkey' : lang === 'es' ? 'Passkey navegador' : 'Browser Passkey'}
+          </button>
+          <button
+            type="button"
+            class="pill"
+            class:active={authKind === 'security-key'}
+            onclick={() => { authKind = 'security-key'; pendingWebAuthnMeta = null; keyLabel = 'YubiKey / FIDO2 impots.dev'; }}
+          >
+            {lang === 'fr' ? 'Clé USB / NFC' : lang === 'de' ? 'USB- / NFC-Schlüssel' : lang === 'es' ? 'Llave USB / NFC' : 'USB / NFC Key'}
+          </button>
+        </div>
+        <p class="muted" style="font-size:var(--text-xs); margin:4px 0 0;">
+          {authKind === 'passkey' ? t.modePasskey : t.modeSecKey}
+        </p>
         <div class="sim-form-grid" style="grid-template-columns:1fr; margin-top:12px;">
           <div class="sim-field">
             <label class="sim-field-lbl" for="pq-key-lbl">{t.keyLabel}</label>
             <input id="pq-key-lbl" type="text" bind:value={keyLabel} />
-          </div>
-          <div class="sim-field">
-            <label class="sim-check">
-              <input type="checkbox" bind:checked={preferUsb} />
-              {t.preferUsb}
-            </label>
           </div>
           <div class="sim-field">
             <label class="sim-field-lbl" for="pq-pass-opt">{t.passOpt}</label>
@@ -425,10 +492,16 @@
           type="button"
           class="btn btn-primary"
           style="margin-top:14px;"
-          disabled={busy || !webauthnOk}
+          disabled={busy || !passkeyCaps.webauthn}
           onclick={handleCreateWithSecurityKey}
         >
-          {busy ? '…' : t.btnCreateKey}
+          {busy
+            ? '…'
+            : pendingWebAuthnMeta
+              ? t.btnFinalizePending
+              : authKind === 'passkey'
+                ? t.btnCreatePasskey
+                : t.btnCreateKey}
         </button>
       </div>
 
@@ -502,9 +575,20 @@
         </div>
       {/if}
       <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-        <button type="button" class="btn btn-primary" disabled={busy} onclick={handleUnlock}>
-          {busy ? '…' : vault.webauthn ? t.btnUnlockKey : t.btnUnlockPass}
+        <button type="button" class="btn btn-primary" disabled={busy} onclick={() => handleUnlock(false)}>
+          {busy
+            ? '…'
+            : vault.webauthn
+              ? vault.webauthn.authenticatorKind === 'security-key'
+                ? t.btnUnlockKey
+                : t.btnUnlockPasskey
+              : t.btnUnlockPass}
         </button>
+        {#if vault.webauthn}
+          <button type="button" class="btn btn-ghost" disabled={busy} onclick={() => handleUnlock(true)}>
+            {t.btnUnlockDiscover}
+          </button>
+        {/if}
         <button type="button" class="btn btn-ghost" onclick={handleExport}>{t.btnExport}</button>
         <label class="btn btn-ghost" style="cursor:pointer;">
           {t.btnImport}

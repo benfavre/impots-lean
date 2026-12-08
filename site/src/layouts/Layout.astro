@@ -34,48 +34,61 @@ const ogImage = 'https://impots.dev/og-image.png';
 
 const extraNav = {
   fr: {
-    profile: 'Profil PQ',
-    profileDesc: 'Coffre fiscal chiffré ML-KEM-1024 + Clé de sécurité FIDO2',
-    sandbox: 'unkernel',
-    sandboxDesc: 'Sandbox Linux 7.x en WebAssembly (unkernel.dev)',
+    audit: 'Audit',
+    auditAria: 'Ouvrir le menu Audit & Outils',
+    profile: 'Mon Profil',
+    profileDesc: 'Coffre fiscal chiffré ML-KEM-1024 + Passkey / Clé FIDO2',
+    sandbox: 'Sandbox unkernel.dev',
+    sandboxDesc: 'Linux 7.x en WebAssembly (air-gapped)',
   },
   en: {
-    profile: 'PQ Profile',
-    profileDesc: 'ML-KEM-1024 + FIDO2 Security Key encrypted fiscal vault',
-    sandbox: 'unkernel',
-    sandboxDesc: 'Air-gapped Linux 7.x WebAssembly sandbox (unkernel.dev)',
+    audit: 'Audit',
+    auditAria: 'Open Audit & Tools menu',
+    profile: 'My Profile',
+    profileDesc: 'ML-KEM-1024 + Passkey / FIDO2 encrypted fiscal vault',
+    sandbox: 'unkernel.dev Sandbox',
+    sandboxDesc: 'Air-gapped Linux 7.x WebAssembly kernel',
   },
   de: {
-    profile: 'PQ-Profil',
-    profileDesc: 'ML-KEM-1024 + FIDO2 verschlüsseltes Steuerprofil',
-    sandbox: 'unkernel',
-    sandboxDesc: 'Linux 7.x WebAssembly Sandbox (unkernel.dev)',
+    audit: 'Audit',
+    auditAria: 'Audit- & Werkzeugmenü öffnen',
+    profile: 'Mein Profil',
+    profileDesc: 'ML-KEM-1024 + Passkey / FIDO2 Steuertresor',
+    sandbox: 'unkernel.dev Sandbox',
+    sandboxDesc: 'Linux 7.x WebAssembly Sandbox (air-gapped)',
   },
   es: {
-    profile: 'Perfil PQ',
-    profileDesc: 'Bóveda fiscal cifrada ML-KEM-1024 + Llave FIDO2',
-    sandbox: 'unkernel',
-    sandboxDesc: 'Sandbox Linux 7.x WebAssembly (unkernel.dev)',
+    audit: 'Auditoría',
+    auditAria: 'Abrir menú de Auditoría y Herramientas',
+    profile: 'Mi Perfil',
+    profileDesc: 'Bóveda fiscal cifrada ML-KEM-1024 + Passkey / FIDO2',
+    sandbox: 'Sandbox unkernel.dev',
+    sandboxDesc: 'Núcleo Linux 7.x en WebAssembly (air-gapped)',
   },
 }[lang];
 
-const primaryNav = [
-  { route: '/cliffs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
+const auditSubNav = [
   { route: '/bugs', label: t.nav.bugs, desc: nm.descBugs },
   { route: '/bofip', label: t.nav.bofip, desc: nm.descBofip },
   { route: '/plf', label: t.nav.plf, desc: nm.descPlf },
-  { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
   { route: '/sandbox', label: extraNav.sandbox, desc: extraNav.sandboxDesc },
+];
+
+const allPagesNav = [
+  { route: '/cliffs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
+  { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
+  ...auditSubNav,
   { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
 ];
 
 const mobileNav = [
   { route: '/', label: t.nav.overview, desc: nm.descOverview },
-  ...primaryNav,
+  ...allPagesNav,
 ];
 
 const isSimulatorDetail = baseRoute.startsWith('/simulateur/');
-const activePageNav = primaryNav.find((item) => item.route === baseRoute);
+const isAuditRoute = auditSubNav.some((item) => item.route === baseRoute);
+const activePageNav = allPagesNav.find((item) => item.route === baseRoute);
 
 const simOrder: SimDomain[] = [
   'CDHR', 'IR', 'SALAIRE', 'NICHES', 'PFU', 'CRYPTO', 'PER', 'BSPCE',
@@ -196,19 +209,69 @@ const jsonLd = {
         </a>
 
         <nav class="site-nav" aria-label={nm.primaryAria}>
-          {primaryNav.map((item) => (
-            <a
-              href={localePath(lang, item.route)}
-              class={baseRoute === item.route || (isSimulatorDetail && item.route === '/cliffs') ? 'active' : ''}
-              aria-current={baseRoute === item.route ? 'page' : undefined}
+          <a
+            href={localePath(lang, '/cliffs')}
+            class={baseRoute === '/cliffs' || isSimulatorDetail ? 'active' : ''}
+            aria-current={baseRoute === '/cliffs' ? 'page' : undefined}
+          >
+            <span>{t.nav.cliffs}</span>
+            <span class="nav-count">{ov.tax_domains}</span>
+          </a>
+
+          <div class="nav-dropdown">
+            <button
+              type="button"
+              class={`nav-drop-trigger ${isAuditRoute ? 'active' : ''}`}
+              id="audit-toggle"
+              aria-label={extraNav.auditAria}
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="audit-menu"
             >
-              <span>{item.label}</span>
-              {item.count && <span class="nav-count">{item.count}</span>}
-            </a>
-          ))}
+              <span>{extraNav.audit}</span>
+              <svg class="lang-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="nav-menu" id="audit-menu" role="menu" aria-label={extraNav.auditAria} hidden>
+              {auditSubNav.map((item) => (
+                <a
+                  href={localePath(lang, item.route)}
+                  role="menuitem"
+                  class={baseRoute === item.route ? 'active' : ''}
+                  aria-current={baseRoute === item.route ? 'page' : undefined}
+                >
+                  <span class="nav-menu-title">{item.label}</span>
+                  <span class="nav-menu-desc">{item.desc}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <a
+            href={localePath(lang, '/methodology')}
+            class={baseRoute === '/methodology' ? 'active' : ''}
+            aria-current={baseRoute === '/methodology' ? 'page' : undefined}
+          >
+            <span>{t.nav.methodology}</span>
+          </a>
         </nav>
 
         <div class="header-tools">
+          <a
+            href={localePath(lang, '/profile')}
+            class={`tool-btn profile-trigger ${baseRoute === '/profile' ? 'is-active' : ''}`}
+            aria-current={baseRoute === '/profile' ? 'page' : undefined}
+            title={extraNav.profileDesc}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+            <span>{extraNav.profile}</span>
+            <span class="profile-vault-dot" id="header-vault-dot" aria-hidden="true" hidden></span>
+          </a>
+
           <button
             type="button"
             class="tool-btn search-trigger"
@@ -221,7 +284,6 @@ const jsonLd = {
               <circle cx="11" cy="11" r="7" />
               <line x1="20" y1="20" x2="16.65" y2="16.65" />
             </svg>
-            <span class="search-label">{nm.searchBtn}</span>
             <kbd class="search-kbd">⌘K</kbd>
           </button>
 
@@ -522,25 +584,65 @@ const jsonLd = {
           });
         });
 
-        // 4. Desktop language dropdown
+        // 4. Desktop language & Audit dropdowns
         var langBtn = document.getElementById('lang-toggle');
         var langMenu = document.getElementById('lang-menu');
+        var auditBtn = document.getElementById('audit-toggle');
+        var auditMenu = document.getElementById('audit-menu');
         function setLangOpen(open) {
           if (!langBtn || !langMenu) return;
           langMenu.hidden = !open;
           langBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         }
+        function setAuditOpen(open) {
+          if (!auditBtn || !auditMenu) return;
+          auditMenu.hidden = !open;
+          auditBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
         if (langBtn && langMenu) {
           langBtn.addEventListener('click', function (ev) {
             ev.stopPropagation();
+            setAuditOpen(false);
             setLangOpen(langMenu.hidden);
           });
-          document.addEventListener('click', function (ev) {
-            if (!langMenu.hidden && !langMenu.contains(ev.target) && !langBtn.contains(ev.target)) {
-              setLangOpen(false);
-            }
+        }
+        if (auditBtn && auditMenu) {
+          auditBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            setLangOpen(false);
+            setAuditOpen(auditMenu.hidden);
           });
         }
+        document.addEventListener('click', function (ev) {
+          if (langMenu && !langMenu.hidden && !langMenu.contains(ev.target) && !langBtn.contains(ev.target)) {
+            setLangOpen(false);
+          }
+          if (auditMenu && !auditMenu.hidden && !auditMenu.contains(ev.target) && !auditBtn.contains(ev.target)) {
+            setAuditOpen(false);
+          }
+        });
+
+        // 4b. Show subtle green indicator dot on My Profile when a local encrypted PQ vault exists
+        try {
+          if (window.indexedDB) {
+            var vReq = indexedDB.open('impots-dev-pq-vault', 1);
+            vReq.onupgradeneeded = function () {
+              if (!vReq.result.objectStoreNames.contains('vaults')) vReq.result.createObjectStore('vaults');
+            };
+            vReq.onsuccess = function () {
+              try {
+                var db = vReq.result;
+                var tx = db.transaction('vaults', 'readonly');
+                var gReq = tx.objectStore('vaults').get('primary');
+                gReq.onsuccess = function () {
+                  var dot = document.getElementById('header-vault-dot');
+                  if (dot && gReq.result) dot.hidden = false;
+                  db.close();
+                };
+              } catch (e) {}
+            };
+          }
+        } catch (e) {}
 
         // 5. Mobile drawer with backdrop, Escape, resize reset & icon toggle
         var navBtn = document.getElementById('nav-toggle');
@@ -687,6 +789,7 @@ const jsonLd = {
           }
           if (ev.key === 'Escape') {
             if (cmdModal && !cmdModal.hidden) { setCmdOpen(false); return; }
+            if (auditMenu && !auditMenu.hidden) { setAuditOpen(false); if (auditBtn) auditBtn.focus(); return; }
             if (langMenu && !langMenu.hidden) { setLangOpen(false); if (langBtn) langBtn.focus(); return; }
             if (drawer && !drawer.hidden) { setDrawerOpen(false); if (navBtn) navBtn.focus(); return; }
           }

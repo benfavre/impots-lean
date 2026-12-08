@@ -24,14 +24,22 @@ export const VAULT_VERSION = 'impots-pq-v1' as const;
 export const CIPHER_SUITE = 'ML-KEM-1024 + X25519 + HKDF-SHA-512 + AES-256-GCM + ML-DSA-87' as const;
 
 export type UnlockMode = 'webauthn-prf' | 'webauthn-passphrase' | 'passphrase-only';
+export type AuthenticatorKind = 'passkey' | 'security-key';
 
 export interface WebAuthnKeyMeta {
   credentialIdB64: string;
   prfSaltB64: string;
   rpId: string;
   keyLabel: string;
+  authenticatorKind: AuthenticatorKind;
   prfSupported: boolean;
   createdAt: string;
+}
+
+export interface PasskeyCapabilities {
+  webauthn: boolean;
+  platformPasskey: boolean;
+  conditionalMediation: boolean;
 }
 
 export interface PQVaultRecord {
@@ -468,25 +476,51 @@ export function isWebAuthnAvailable(): boolean {
   return typeof window !== 'undefined' && typeof navigator !== 'undefined' && !!navigator.credentials && typeof PublicKeyCredential !== 'undefined';
 }
 
+export async function detectPasskeySupport(): Promise<PasskeyCapabilities> {
+  const webauthn = isWebAuthnAvailable();
+  if (!webauthn) {
+    return { webauthn: false, platformPasskey: false, conditionalMediation: false };
+  }
+  let platformPasskey = false;
+  let conditionalMediation = false;
+  try {
+    if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+      platformPasskey = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    }
+  } catch {}
+  try {
+    const pkc = PublicKeyCredential as unknown as { isConditionalMediationAvailable?: () => Promise<boolean> };
+    if (typeof pkc.isConditionalMediationAvailable === 'function') {
+      conditionalMediation = await pkc.isConditionalMediationAvailable();
+    }
+  } catch {}
+  return { webauthn, platformPasskey, conditionalMediation };
+}
+
+/**
+ * Enroll either a Browser Passkey (discoverable resident key via Touch ID, Windows Hello,
+ * iCloud Keychain, Google Password Manager, 1Password, Bitwarden, etc.)
+ * OR an external Hardware Security Key (USB / NFC FIDO2: YubiKey, Titan, SoloKey, Nitrokey).
+ */
 export async function enrollSecurityKey(
   keyLabel: string,
-  preferCrossPlatform = false,
+  kind: AuthenticatorKind = 'passkey',
 ): Promise<{ meta: WebAuthnKeyMeta; prfSecret?: Uint8Array }> {
   if (!isWebAuthnAvailable()) {
-    throw new Error('WebAuthn is not available in this browser or context (requires HTTPS or localhost).');
+    throw new Error('WebAuthn / Passkeys are not available in this browser or context (requires HTTPS or localhost).');
   }
   const rpId = window.location.hostname;
   const challenge = randomBytes(32);
   const userId = randomBytes(16);
   const prfSalt = randomBytes(32);
 
-  const createOptions: CredentialCreationOptions = {
+  const buildOptions = (residentKey: ResidentKeyRequirement): CredentialCreationOptions => ({
     publicKey: {
       rp: { name: 'impots.dev — Post-Quantum Fiscal Vault', id: rpId },
       user: {
         id: asArrayBuffer(userId),
-        name: keyLabel || 'impots-pq-profile',
-        displayName: keyLabel || 'impots.dev Fiscal Profile',
+        name: keyLabel || (kind === 'passkey' ? 'impots.dev Passkey' : 'impots.dev Security Key'),
+        displayName: keyLabel || (kind === 'passkey' ? 'impots.dev Passkey' : 'impots.dev Security Key'),
       },
       challenge: asArrayBuffer(challenge),
       pubKeyCredParams: [
@@ -495,8 +529,9 @@ export async function enrollSecurityKey(
         { type: 'public-key', alg: -8 },   // EdDSA
       ],
       authenticatorSelection: {
-        ...(preferCrossPlatform ? { authenticatorAttachment: 'cross-platform' as const } : {}),
-        residentKey: 'preferred',
+        ...(kind === 'security-key' ? { authenticatorAttachment: 'cross-platform' as const } : {}),
+        residentKey,
+        requireResidentKey: residentKey === 'required',
         userVerification: 'required',
       },
       timeout: 90000,
@@ -505,10 +540,23 @@ export async function enrollSecurityKey(
         prf: { eval: { first: asArrayBuffer(prfSalt) } },
       } as AuthenticationExtensionsClientInputs,
     },
-  };
+  });
 
-  const cred = (await navigator.credentials.create(createOptions)) as PublicKeyCredential | null;
-  if (!cred) throw new Error('Security key enrollment was cancelled.');
+  let cred: PublicKeyCredential | null = null;
+  try {
+    // Request a genuine discoverable Passkey first (residentKey: 'required')
+    cred = (await navigator.credentials.create(
+      buildOptions(kind === 'passkey' ? 'required' : 'preferred'),
+    )) as PublicKeyCredential | null;
+  } catch (err: any) {
+    // Graceful fallback if an older authenticator rejects residentKey:'required'
+    if (kind === 'passkey' && err?.name !== 'NotAllowedError') {
+      cred = (await navigator.credentials.create(buildOptions('preferred'))) as PublicKeyCredential | null;
+    } else {
+      throw err;
+    }
+  }
+  if (!cred) throw new Error('Passkey / Security key enrollment was cancelled.');
 
   const credId = new Uint8Array(cred.rawId);
   const extOut = (cred.getClientExtensionResults?.() ?? {}) as {
@@ -522,7 +570,8 @@ export async function enrollSecurityKey(
     prfSecret = new Uint8Array(extOut.prf.results.first);
     prfSupported = true;
   } else if (prfSupported) {
-    // Some authenticators report prf.enabled=true on create() and evaluate PRF on first get()
+    // Many browser passkey providers (Chrome/Safari/iCloud/1Password) signal prf.enabled=true
+    // on create() and evaluate the PRF output on the first get() assertion.
     const authRes = await authenticateSecurityKey(toB64(credId), toB64(prfSalt));
     if (authRes.prfSecret) {
       prfSecret = authRes.prfSecret;
@@ -535,7 +584,8 @@ export async function enrollSecurityKey(
       credentialIdB64: toB64(credId),
       prfSaltB64: toB64(prfSalt),
       rpId,
-      keyLabel: keyLabel || 'FIDO2 Security Key',
+      keyLabel: keyLabel || (kind === 'passkey' ? 'Browser Passkey' : 'FIDO2 Security Key'),
+      authenticatorKind: kind,
       prfSupported: Boolean(prfSecret),
       createdAt: new Date().toISOString(),
     },
@@ -546,19 +596,20 @@ export async function enrollSecurityKey(
 export async function authenticateSecurityKey(
   credentialIdB64: string,
   prfSaltB64: string,
+  discoverable = false,
 ): Promise<{ verified: boolean; prfSecret?: Uint8Array }> {
   if (!isWebAuthnAvailable()) {
-    throw new Error('WebAuthn is not available in this browser.');
+    throw new Error('WebAuthn / Passkeys are not available in this browser.');
   }
   const challenge = randomBytes(32);
-  const credId = fromB64(credentialIdB64);
+  const credId = credentialIdB64 ? fromB64(credentialIdB64) : null;
   const prfSalt = fromB64(prfSaltB64);
 
   const assertion = (await navigator.credentials.get({
     publicKey: {
       challenge: asArrayBuffer(challenge),
       rpId: window.location.hostname,
-      allowCredentials: [{ type: 'public-key', id: asArrayBuffer(credId) }],
+      ...(!discoverable && credId ? { allowCredentials: [{ type: 'public-key', id: asArrayBuffer(credId) }] } : {}),
       userVerification: 'required',
       timeout: 90000,
       extensions: {
@@ -567,7 +618,7 @@ export async function authenticateSecurityKey(
     },
   })) as PublicKeyCredential | null;
 
-  if (!assertion) throw new Error('Security key authentication was cancelled.');
+  if (!assertion) throw new Error('Passkey / Security key authentication was cancelled.');
 
   const extOut = (assertion.getClientExtensionResults?.() ?? {}) as {
     prf?: { results?: { first?: ArrayBuffer } };
