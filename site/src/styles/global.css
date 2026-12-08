@@ -296,6 +296,11 @@ a:hover { text-decoration: underline; }
   gap: 12px;
   flex-wrap: nowrap;
 }
+.site-header.is-full-app .header-inner {
+  max-width: none;
+  padding-left: 18px;
+  padding-right: 18px;
+}
 .brand {
   display: inline-flex;
   align-items: center;

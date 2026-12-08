@@ -307,7 +307,7 @@ const jsonLd = {
     </div>
     <a class="skip-link" href="#main-content">{t.skipToContent}</a>
 
-    <header class="site-header" id="site-header">
+    <header class={`site-header${fullApp ? ' is-full-app' : ''}`} id="site-header">
       <div class="tricolor-bar" aria-hidden="true"></div>
       <div class="header-inner">
         <a

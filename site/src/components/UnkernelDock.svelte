@@ -2046,6 +2046,12 @@
     border-top: none;
     padding: 10px 18px;
   }
+  .uk-dock-standalone .uk-tabs-bar {
+    padding: 0 18px;
+  }
+  .uk-dock-standalone .uk-gamify {
+    padding: 10px 18px;
+  }
   .uk-editorial-vignette {
     margin: auto 0 0;
     padding: 14px 10px 4px;
