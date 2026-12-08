@@ -12,6 +12,7 @@ import '@fontsource/geist-mono/600.css';
 import '@fontsource/geist-mono/700.css';
 import '../styles/global.css';
 import Logo from '../components/Logo.astro';
+import UnkernelDock from '../components/UnkernelDock.svelte';
 import ov from '../data/overview.json';
 import { LOCALES, LOCALE_NAMES, TRANSLATIONS, localePath, stripLocale, type Locale } from '../i18n/translations';
 import { SIM_UI, type SimDomain } from '../i18n/simulators';
@@ -44,8 +45,16 @@ const extraNav = {
     popEmptyTitle: 'Aucun coffre local',
     popEmptyDesc: 'Créez un profil fiscal 2026 chiffré sur votre appareil par Passkey ou clé FIDO2.',
     popFoundTitle: 'Coffre Post-Quantique prêt',
+    popUnlockedTitle: 'Session active · unkernel.dev',
     popCtaCreate: 'Créer mon coffre PQ →',
     popCtaUnlock: 'Déverrouiller mon profil →',
+    popCtaDock: 'Ouvrir le dock unkernel.dev',
+    popDockSide: 'Ancrer en panneau droit',
+    popDockSideDesc: 'Pousse le site à gauche · profil + machine live',
+    popDockUnlock: 'Déverrouiller dans le dock',
+    popDockUnlockDesc: 'Passkey / FIDO2 sans quitter cette page',
+    popLock: 'Verrouiller & effacer RAM',
+    popLockDesc: 'Zéroïse les clés et arrête la VM unkernel.dev',
     popOpenProfile: 'Ouvrir Mon Profil',
     popOpenProfileDesc: 'Saisir mes revenus, niches, IFI & synthèses',
     popExport: 'Exporter .impots-pq.json',
@@ -65,8 +74,16 @@ const extraNav = {
     popEmptyTitle: 'No local vault yet',
     popEmptyDesc: 'Create a 2026 fiscal profile encrypted on-device with your Browser Passkey or FIDO2 key.',
     popFoundTitle: 'Post-Quantum Vault Ready',
+    popUnlockedTitle: 'Unlocked Session · unkernel.dev',
     popCtaCreate: 'Create my PQ vault →',
     popCtaUnlock: 'Unlock my profile →',
+    popCtaDock: 'Open unkernel.dev Dock',
+    popDockSide: 'Dock to Right Sidepanel',
+    popDockSideDesc: 'Pushes site left · live profile + machine',
+    popDockUnlock: 'Quick-Unlock in Dock',
+    popDockUnlockDesc: 'Passkey / FIDO2 right on this page',
+    popLock: 'Lock & Zeroize RAM',
+    popLockDesc: 'Wipes session keys & halts unkernel.dev VM',
     popOpenProfile: 'Open My Profile',
     popOpenProfileDesc: 'Edit income, credits, wealth & live synthesis',
     popExport: 'Export .impots-pq.json',
@@ -86,8 +103,16 @@ const extraNav = {
     popEmptyTitle: 'Kein lokaler Tresor',
     popEmptyDesc: 'Erstellen Sie ein lokal per Passkey oder FIDO2 verschlüsseltes Steuerprofil 2026.',
     popFoundTitle: 'Post-Quanten-Tresor bereit',
+    popUnlockedTitle: 'Sitzung aktiv · unkernel.dev',
     popCtaCreate: 'PQ-Tresor erstellen →',
     popCtaUnlock: 'Profil entsperren →',
+    popCtaDock: 'unkernel.dev Dock öffnen',
+    popDockSide: 'Rechtes Seitenpanel',
+    popDockSideDesc: 'Schiebt Seite links · Profil + Live-VM',
+    popDockUnlock: 'Im Dock entsperren',
+    popDockUnlockDesc: 'Passkey / FIDO2 direkt auf dieser Seite',
+    popLock: 'Sperren & RAM löschen',
+    popLockDesc: 'Löscht Sitzungsschlüssel & stoppt VM',
     popOpenProfile: 'Mein Profil öffnen',
     popOpenProfileDesc: 'Einkommen, Gutschriften, IFI & Synthese',
     popExport: '.impots-pq.json exportieren',
@@ -107,8 +132,16 @@ const extraNav = {
     popEmptyTitle: 'Sin bóveda local',
     popEmptyDesc: 'Crea un perfil fiscal 2026 cifrado en tu dispositivo con Passkey o llave FIDO2.',
     popFoundTitle: 'Bóveda Post-Cuántica lista',
+    popUnlockedTitle: 'Sesión activa · unkernel.dev',
     popCtaCreate: 'Crear mi bóveda PQ →',
     popCtaUnlock: 'Desbloquear mi perfil →',
+    popCtaDock: 'Abrir dock unkernel.dev',
+    popDockSide: 'Anclar panel derecho',
+    popDockSideDesc: 'Empuja el sitio a la izquierda · perfil + VM',
+    popDockUnlock: 'Desbloquear en el dock',
+    popDockUnlockDesc: 'Passkey / FIDO2 sin salir de esta página',
+    popLock: 'Bloquear y borrar RAM',
+    popLockDesc: 'Borra claves y detiene la VM unkernel.dev',
     popOpenProfile: 'Abrir Mi Perfil',
     popOpenProfileDesc: 'Ingresos, deducciones, patrimonio y síntesis',
     popExport: 'Exportar .impots-pq.json',
@@ -244,6 +277,17 @@ const jsonLd = {
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
         }
+        try {
+          if (
+            window.sessionStorage &&
+            sessionStorage.getItem('impots-pq-tab-session-v1') &&
+            sessionStorage.getItem('impots-unkernel-dock-mode-v1') === 'sidepanel'
+          ) {
+            var w = Number(sessionStorage.getItem('impots-unkernel-dock-width-v1') || 460);
+            if (w >= 360 && w <= 680) document.documentElement.style.setProperty('--dock-panel-w', w + 'px');
+            document.documentElement.classList.add('has-unkernel-sidepanel');
+          }
+        } catch (e) {}
       })();
     </script>
   </head>
@@ -350,7 +394,7 @@ const jsonLd = {
 
                 <div class="profile-pop-status is-ready" id="pop-status-found" hidden>
                   <span class="status-dot dot-green" aria-hidden="true"></span>
-                  <strong>{extraNav.popFoundTitle}</strong>
+                  <strong data-label-found={extraNav.popFoundTitle} data-label-unlocked={extraNav.popUnlockedTitle}>{extraNav.popFoundTitle}</strong>
                 </div>
                 <div class="profile-pop-meta" id="pop-vault-meta" hidden></div>
 
@@ -363,9 +407,25 @@ const jsonLd = {
                 >
                   {extraNav.popCtaCreate}
                 </a>
+                <button
+                  type="button"
+                  class="btn btn-primary profile-pop-cta"
+                  id="pop-dock-cta"
+                  hidden
+                >
+                  {extraNav.popCtaDock}
+                </button>
               </div>
 
               <div class="profile-pop-list">
+                <button type="button" class="profile-pop-item" id="pop-dock-side-btn" hidden>
+                  <span class="nav-menu-title">{extraNav.popDockSide}</span>
+                  <span class="nav-menu-desc">{extraNav.popDockSideDesc}</span>
+                </button>
+                <button type="button" class="profile-pop-item" id="pop-dock-unlock-btn" hidden>
+                  <span class="nav-menu-title">{extraNav.popDockUnlock}</span>
+                  <span class="nav-menu-desc">{extraNav.popDockUnlockDesc}</span>
+                </button>
                 <a href={localePath(lang, '/profile')} class="profile-pop-item">
                   <span class="nav-menu-title">{extraNav.popOpenProfile}</span>
                   <span class="nav-menu-desc">{extraNav.popOpenProfileDesc}</span>
@@ -373,6 +433,10 @@ const jsonLd = {
                 <button type="button" class="profile-pop-item" id="pop-export-btn" hidden>
                   <span class="nav-menu-title">{extraNav.popExport}</span>
                   <span class="nav-menu-desc">{extraNav.popExportDesc}</span>
+                </button>
+                <button type="button" class="profile-pop-item" id="pop-lock-btn" hidden>
+                  <span class="nav-menu-title" style="color:var(--red);">{extraNav.popLock}</span>
+                  <span class="nav-menu-desc">{extraNav.popLockDesc}</span>
                 </button>
                 <a href={localePath(lang, '/sandbox')} class="profile-pop-item">
                   <span class="nav-menu-title">{extraNav.sandbox}</span>
@@ -761,9 +825,74 @@ const jsonLd = {
           }
         });
 
-        // 4b. Populate live public PQ Vault status & 1-click encrypted export inside Profile popover
+        // 4b. Populate live public PQ Vault status, active tab session & dock controls inside Profile popover
         var cachedHeaderVault = null;
         var popExportBtn = document.getElementById('pop-export-btn');
+        var popDockCta = document.getElementById('pop-dock-cta');
+        var popDockSideBtn = document.getElementById('pop-dock-side-btn');
+        var popDockUnlockBtn = document.getElementById('pop-dock-unlock-btn');
+        var popLockBtn = document.getElementById('pop-lock-btn');
+        var popPrimaryCta = document.getElementById('pop-primary-cta');
+
+        function syncHeaderSessionUI() {
+          var unlocked = false;
+          try { unlocked = Boolean(window.sessionStorage && sessionStorage.getItem('impots-pq-tab-session-v1')); } catch (e) {}
+          var sFound = document.getElementById('pop-status-found');
+          var sTitle = sFound ? sFound.querySelector('strong') : null;
+          var dot = document.getElementById('header-vault-dot');
+          if (unlocked) {
+            if (dot) dot.hidden = false;
+            var sEmpty = document.getElementById('pop-status-empty');
+            var dEmpty = document.getElementById('pop-desc-empty');
+            if (sEmpty) sEmpty.hidden = true;
+            if (dEmpty) dEmpty.hidden = true;
+            if (sFound) sFound.hidden = false;
+            if (sTitle && sTitle.getAttribute('data-label-unlocked')) {
+              sTitle.textContent = sTitle.getAttribute('data-label-unlocked');
+            }
+            if (popPrimaryCta) popPrimaryCta.hidden = true;
+            if (popDockCta) popDockCta.hidden = false;
+            if (popDockSideBtn) popDockSideBtn.hidden = false;
+            if (popDockUnlockBtn) popDockUnlockBtn.hidden = true;
+            if (popLockBtn) popLockBtn.hidden = false;
+          } else {
+            if (sTitle && sTitle.getAttribute('data-label-found')) {
+              sTitle.textContent = sTitle.getAttribute('data-label-found');
+            }
+            if (popPrimaryCta) popPrimaryCta.hidden = false;
+            if (popDockCta) popDockCta.hidden = true;
+            if (popDockSideBtn) popDockSideBtn.hidden = true;
+            if (popLockBtn) popLockBtn.hidden = true;
+            if (popDockUnlockBtn) popDockUnlockBtn.hidden = !cachedHeaderVault;
+          }
+        }
+
+        if (popDockCta) {
+          popDockCta.addEventListener('click', function () {
+            setProfileOpen(false);
+            window.dispatchEvent(new CustomEvent('impots:dock-open', { detail: { mode: 'compose' } }));
+          });
+        }
+        if (popDockSideBtn) {
+          popDockSideBtn.addEventListener('click', function () {
+            setProfileOpen(false);
+            window.dispatchEvent(new CustomEvent('impots:dock-open', { detail: { mode: 'sidepanel' } }));
+          });
+        }
+        if (popDockUnlockBtn) {
+          popDockUnlockBtn.addEventListener('click', function () {
+            setProfileOpen(false);
+            window.dispatchEvent(new CustomEvent('impots:dock-open', { detail: { mode: 'compose' } }));
+          });
+        }
+        if (popLockBtn) {
+          popLockBtn.addEventListener('click', function () {
+            setProfileOpen(false);
+            window.dispatchEvent(new CustomEvent('impots:dock-lock'));
+          });
+        }
+        window.addEventListener('impots:session-changed', syncHeaderSessionUI);
+
         if (popExportBtn) {
           popExportBtn.addEventListener('click', function () {
             if (!cachedHeaderVault) return;
@@ -815,12 +944,14 @@ const jsonLd = {
                       vMeta.hidden = false;
                     }
                   }
+                  syncHeaderSessionUI();
                   db.close();
                 };
               } catch (e) {}
             };
           }
         } catch (e) {}
+        syncHeaderSessionUI();
 
         // 5. Mobile drawer with backdrop, Escape, resize reset & icon toggle
         var navBtn = document.getElementById('nav-toggle');
@@ -979,5 +1110,6 @@ const jsonLd = {
         });
       })();
     </script>
+    <UnkernelDock client:idle lang={lang} />
   </body>
 </html>

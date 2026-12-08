@@ -13,7 +13,11 @@
   } from '../lib/tax2026';
   import {
     createDefaultProfile,
-    setUnlockedProfile,
+    getUnlockedSession,
+    setUnlockedSession,
+    updateSessionProfile,
+    lockAndZeroizeSession,
+    subscribeUnlockedSession,
     type FiscalProfile2026,
   } from '../lib/profileStore';
   import {
@@ -28,7 +32,6 @@
     loadVaultFromIDB,
     deleteVaultFromIDB,
     zeroize,
-    zeroizeKeyBundle,
     CIPHER_SUITE,
     type AuthenticatorKind,
     type PasskeyCapabilities,
@@ -235,33 +238,55 @@
     return { sal, ir, niches, ifi, pfu, per, cdhr, irApresNiches };
   });
 
+  let unsubSession: (() => void) | null = null;
+
   onMount(async () => {
     passkeyCaps = await detectPasskeySupport();
-    try {
-      const existing = await Promise.race([
-        loadVaultFromIDB(),
-        new Promise<null>((res) => setTimeout(() => res(null), 1500)),
-      ]);
-      if (existing) {
-        vault = existing;
-        sigValid = verifyPQVaultSignature(existing).valid;
+    const active = getUnlockedSession();
+    if (active) {
+      vault = active.vault;
+      sigValid = verifyPQVaultSignature(active.vault).valid;
+      unlockedKeys = active.keys;
+      profile = { ...active.profile };
+    } else {
+      try {
+        const existing = await Promise.race([
+          loadVaultFromIDB(),
+          new Promise<null>((res) => setTimeout(() => res(null), 1500)),
+        ]);
+        if (existing) {
+          vault = existing;
+          sigValid = verifyPQVaultSignature(existing).valid;
+        }
+      } catch {
+        // Private browsing / restricted IDB — keep create/import UI ready
       }
-    } catch {
-      // Private browsing / restricted IDB — keep create/import UI ready
     }
+
+    unsubSession = subscribeUnlockedSession((s) => {
+      if (s) {
+        vault = s.vault;
+        sigValid = true;
+        unlockedKeys = s.keys;
+        profile = { ...s.profile };
+      } else if (profile) {
+        unlockedKeys = null;
+        profile = null;
+        showUnkernel = false;
+      }
+    });
   });
 
   onDestroy(() => {
-    lockVault();
+    unsubSession?.();
   });
 
   function lockVault() {
-    zeroizeKeyBundle(unlockedKeys);
+    lockAndZeroizeSession();
     unlockedKeys = null;
     profile = null;
     passphrase = '';
     showUnkernel = false;
-    setUnlockedProfile(null);
   }
 
   async function handleCreateWithSecurityKey() {
@@ -301,7 +326,7 @@
       profile = initial;
       pendingWebAuthnMeta = null;
       passphrase = '';
-      setUnlockedProfile(initial);
+      setUnlockedSession({ profile: initial, keys: res.keys, vault: res.vault });
       statusMsg = hasPrf
         ? `${meta.authenticatorKind === 'passkey' ? 'Browser Passkey' : 'FIDO2 Key'} PRF + ML-KEM-1024 + X25519 + ML-DSA-87 ✓`
         : `${meta.authenticatorKind === 'passkey' ? 'Browser Passkey' : 'FIDO2 Key'} + Scrypt + ML-KEM-1024 + ML-DSA-87 ✓`;
@@ -332,7 +357,7 @@
       unlockedKeys = res.keys;
       profile = initial;
       passphrase = '';
-      setUnlockedProfile(initial);
+      setUnlockedSession({ profile: initial, keys: res.keys, vault: res.vault });
       statusMsg = 'Scrypt + ML-KEM-1024 + X25519 + ML-DSA-87 ✓';
     } catch (e: any) {
       errorMsg = e?.message || String(e);
@@ -368,7 +393,7 @@
       unlockedKeys = res.keys;
       profile = res.profile;
       passphrase = '';
-      setUnlockedProfile(res.profile);
+      setUnlockedSession({ profile: res.profile, keys: res.keys, vault });
     } catch (e: any) {
       errorMsg = e?.message || String(e);
     } finally {
@@ -385,7 +410,7 @@
       await saveVaultToIDB(updated);
       vault = updated;
       sigValid = true;
-      setUnlockedProfile({ ...profile });
+      updateSessionProfile({ ...profile }, updated);
       savedFlash = true;
       setTimeout(() => { savedFlash = false; }, 2400);
     } catch (e: any) {

@@ -1,4 +1,11 @@
 import type { SitIR, DomIR, TypeLoc, RegimeDMTO } from './tax2026';
+import {
+  toB64,
+  fromB64,
+  zeroizeKeyBundle,
+  type PQVaultRecord,
+  type UnlockedKeyBundle,
+} from './pqVault';
 
 export interface FiscalProfile2026 {
   schemaVersion: 1;
@@ -115,22 +122,185 @@ export function createDefaultProfile(): FiscalProfile2026 {
 }
 
 /**
- * Strictly in-memory decrypted profile session (never persisted to localStorage or cookies).
- * Zeroed immediately when the user locks their Post-Quantum Vault.
+ * Strictly in-memory + tab-scoped ephemeral session (never persisted to localStorage or cookies,
+ * never transmitted to any server). Automatically purged when the browser tab closes or immediately
+ * zeroed when the user clicks "Lock & Zeroize".
  */
+export interface UnlockedSession {
+  profile: FiscalProfile2026;
+  keys: UnlockedKeyBundle;
+  vault: PQVaultRecord;
+}
+
+const SESSION_KEY = 'impots-pq-tab-session-v1';
+
+interface SerializedSession {
+  profile: FiscalProfile2026;
+  vault: PQVaultRecord;
+  keys: {
+    mlKemSk: string;
+    mlKemPk: string;
+    x25519Sk: string;
+    x25519Pk: string;
+    mlDsaSk: string;
+    mlDsaPk: string;
+    fingerprintHex: string;
+    kek: string;
+  };
+}
+
 let activeProfileRam: FiscalProfile2026 | null = null;
+let activeSessionRam: UnlockedSession | null = null;
+let hydratedFromTab = false;
+
 const listeners = new Set<(p: FiscalProfile2026 | null) => void>();
+const sessionListeners = new Set<(s: UnlockedSession | null) => void>();
+
+function serializeSession(s: UnlockedSession): string {
+  const payload: SerializedSession = {
+    profile: s.profile,
+    vault: s.vault,
+    keys: {
+      mlKemSk: toB64(s.keys.mlKemSk),
+      mlKemPk: toB64(s.keys.mlKemPk),
+      x25519Sk: toB64(s.keys.x25519Sk),
+      x25519Pk: toB64(s.keys.x25519Pk),
+      mlDsaSk: toB64(s.keys.mlDsaSk),
+      mlDsaPk: toB64(s.keys.mlDsaPk),
+      fingerprintHex: s.keys.fingerprintHex,
+      kek: toB64(s.keys.kek),
+    },
+  };
+  return JSON.stringify(payload);
+}
+
+function deserializeSession(raw: string): UnlockedSession | null {
+  try {
+    const parsed = JSON.parse(raw) as SerializedSession;
+    if (!parsed?.profile || !parsed?.vault || !parsed?.keys?.mlKemSk) return null;
+    return {
+      profile: parsed.profile,
+      vault: parsed.vault,
+      keys: {
+        mlKemSk: fromB64(parsed.keys.mlKemSk),
+        mlKemPk: fromB64(parsed.keys.mlKemPk),
+        x25519Sk: fromB64(parsed.keys.x25519Sk),
+        x25519Pk: fromB64(parsed.keys.x25519Pk),
+        mlDsaSk: fromB64(parsed.keys.mlDsaSk),
+        mlDsaPk: fromB64(parsed.keys.mlDsaPk),
+        fingerprintHex: parsed.keys.fingerprintHex,
+        kek: fromB64(parsed.keys.kek),
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+function ensureHydrated(): void {
+  if (hydratedFromTab || typeof window === 'undefined') return;
+  hydratedFromTab = true;
+  try {
+    const raw = window.sessionStorage.getItem(SESSION_KEY);
+    if (!raw) return;
+    const restored = deserializeSession(raw);
+    if (restored) {
+      activeSessionRam = restored;
+      activeProfileRam = restored.profile;
+    } else {
+      window.sessionStorage.removeItem(SESSION_KEY);
+    }
+  } catch {
+    // sessionStorage unavailable (sandboxed iframe / strict privacy)
+  }
+}
+
+function broadcastSession(): void {
+  for (const fn of listeners) fn(activeProfileRam);
+  for (const fn of sessionListeners) fn(activeSessionRam);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('impots:session-changed', {
+        detail: {
+          unlocked: Boolean(activeSessionRam),
+          label: activeProfileRam?.label ?? null,
+          fingerprintHex: activeSessionRam?.keys.fingerprintHex ?? null,
+        },
+      }),
+    );
+  }
+}
+
+export function getUnlockedSession(): UnlockedSession | null {
+  ensureHydrated();
+  return activeSessionRam;
+}
+
+export function setUnlockedSession(session: UnlockedSession | null): void {
+  hydratedFromTab = true;
+  activeSessionRam = session;
+  activeProfileRam = session ? session.profile : null;
+  if (typeof window !== 'undefined') {
+    try {
+      if (session) {
+        window.sessionStorage.setItem(SESSION_KEY, serializeSession(session));
+      } else {
+        window.sessionStorage.removeItem(SESSION_KEY);
+      }
+    } catch {
+      // Ignore storage quota / privacy mode failures
+    }
+  }
+  broadcastSession();
+}
+
+export function updateSessionProfile(profile: FiscalProfile2026, updatedVault?: PQVaultRecord): void {
+  ensureHydrated();
+  if (activeSessionRam) {
+    setUnlockedSession({
+      profile: { ...profile },
+      keys: activeSessionRam.keys,
+      vault: updatedVault ?? activeSessionRam.vault,
+    });
+  } else {
+    setUnlockedProfile({ ...profile });
+  }
+}
+
+export function lockAndZeroizeSession(): void {
+  if (activeSessionRam) {
+    zeroizeKeyBundle(activeSessionRam.keys);
+  }
+  setUnlockedSession(null);
+}
+
+export function subscribeUnlockedSession(fn: (s: UnlockedSession | null) => void): () => void {
+  ensureHydrated();
+  sessionListeners.add(fn);
+  fn(activeSessionRam);
+  return () => sessionListeners.delete(fn);
+}
 
 export function getUnlockedProfile(): FiscalProfile2026 | null {
+  ensureHydrated();
   return activeProfileRam;
 }
 
 export function setUnlockedProfile(profile: FiscalProfile2026 | null): void {
+  hydratedFromTab = true;
   activeProfileRam = profile;
-  for (const fn of listeners) fn(activeProfileRam);
+  if (!profile && activeSessionRam) {
+    zeroizeKeyBundle(activeSessionRam.keys);
+    activeSessionRam = null;
+    if (typeof window !== 'undefined') {
+      try { window.sessionStorage.removeItem(SESSION_KEY); } catch {}
+    }
+  }
+  broadcastSession();
 }
 
 export function subscribeUnlockedProfile(fn: (p: FiscalProfile2026 | null) => void): () => void {
+  ensureHydrated();
   listeners.add(fn);
   fn(activeProfileRam);
   return () => listeners.delete(fn);

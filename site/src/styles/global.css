@@ -637,6 +637,19 @@ a:hover { text-decoration: underline; }
   padding: 9px 14px;
   font-size: var(--text-xs);
 }
+.profile-pop-cta[hidden] {
+  display: none;
+}
+
+/* Right-sidepanel unkernel.dev push-left site layout */
+@media (min-width: 980px) {
+  body {
+    transition: padding-right 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html.has-unkernel-sidepanel body {
+    padding-right: var(--dock-panel-w, 460px);
+  }
+}
 .profile-pop-list {
   padding: 6px;
   display: flex;
