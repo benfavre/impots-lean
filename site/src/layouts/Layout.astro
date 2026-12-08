@@ -67,21 +67,28 @@ const extraNav = {
   },
 }[lang];
 
-const auditSubNav = [
+interface NavItem {
+  route: string;
+  label: string;
+  desc: string;
+  count?: string;
+}
+
+const auditSubNav: NavItem[] = [
   { route: '/bugs', label: t.nav.bugs, desc: nm.descBugs },
   { route: '/bofip', label: t.nav.bofip, desc: nm.descBofip },
   { route: '/plf', label: t.nav.plf, desc: nm.descPlf },
   { route: '/sandbox', label: extraNav.sandbox, desc: extraNav.sandboxDesc },
 ];
 
-const allPagesNav = [
+const allPagesNav: NavItem[] = [
   { route: '/cliffs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
   { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
   ...auditSubNav,
   { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
 ];
 
-const mobileNav = [
+const mobileNav: NavItem[] = [
   { route: '/', label: t.nav.overview, desc: nm.descOverview },
   ...allPagesNav,
 ];
