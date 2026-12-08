@@ -160,7 +160,7 @@
   };
   let t = $derived(copy[lang]);
 
-  let loading = $state(true);
+  let loading = $state(false);
   let busy = $state(false);
   let statusMsg = $state('');
   let errorMsg = $state('');
@@ -205,15 +205,16 @@
   onMount(async () => {
     webauthnOk = isWebAuthnAvailable();
     try {
-      const existing = await loadVaultFromIDB();
+      const existing = await Promise.race([
+        loadVaultFromIDB(),
+        new Promise<null>((res) => setTimeout(() => res(null), 1500)),
+      ]);
       if (existing) {
         vault = existing;
         sigValid = verifyPQVaultSignature(existing).valid;
       }
-    } catch (e: any) {
-      errorMsg = e?.message || String(e);
-    } finally {
-      loading = false;
+    } catch {
+      // Private browsing / restricted IDB — keep create/import UI ready
     }
   });
 
