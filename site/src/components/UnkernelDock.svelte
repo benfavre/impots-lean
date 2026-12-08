@@ -16,9 +16,11 @@
     setUnlockedSession,
     updateSessionProfile,
     lockAndZeroizeSession,
+    normalizeProfile,
     type FiscalProfile2026,
     type UnlockedSession,
   } from '../lib/profileStore';
+  import { computeEstateAndSuccession, syncDerivedProfileTotals } from '../lib/wealthOptimizer';
   import {
     loadVaultFromIDB,
     saveVaultToIDB,
@@ -64,7 +66,7 @@
       cmdPlaceholder: 'impots-calc salaire 65629, cat /impots/profile.json, uname -a…',
       run: 'Run',
       clear: 'Effacer',
-      subTabs: ['Foyer', 'Capitaux', 'Niches', 'Immo', 'Pro'],
+      subTabs: ['Famille', 'Biens', 'Assur. & Épargne', 'Revenus', 'Pro'],
       kpiNet: 'Net / mois',
       kpiIr: 'IR estimé',
       kpiSuper: 'Superbrut',
@@ -76,16 +78,16 @@
       passPlaceholder: 'Phrase secrète du coffre…',
       fullProfile: 'Ouvrir la page complète /profile/ →',
       calcActions: [
+        { key: 'optimize', title: 'Optimiser mes impôts', sub: 'Leviers IR, PER, AV & Art. 669' },
+        { key: 'succession', title: 'Droits de succession', sub: 'CGI 777/779, AV 990 I & Art. 669' },
         { key: 'profile', title: 'Synthèse complète', sub: 'impots-calc profile' },
         { key: 'salaire', title: 'Salaire & RGDU', sub: 'Brut → Net + falaise 3×SMIC' },
         { key: 'ir', title: 'IR 2026 (Art. 197)', sub: 'Barème, décote & CEHR' },
         { key: 'niches', title: 'Niches (10 k€)', sub: 'Plafonnement global & dons' },
         { key: 'pfu', title: 'PFU 31,4 % vs Barème', sub: 'Arbitrage dividendes' },
         { key: 'per', title: 'Plafond PER 2026', sub: 'PASS 48 060 € & économie IR' },
-        { key: 'ifi', title: 'IFI 2026 (CGI 964)', sub: 'Seuil 1,3 M€ & décote' },
+        { key: 'ifi', title: 'IFI 2026 (CGI 964)', sub: 'Abatt. 30 % RP & seuil 1,3 M€' },
         { key: 'pq', title: 'Vérifier ML-DSA-87', sub: 'impots-pq verify' },
-        { key: 'cat', title: 'Monter /impots/profile.json', sub: 'Inspection 9p RAM-only' },
-        { key: 'sunset', title: 'Radar 2027-01-01', sub: 'impots-audit sunset' },
       ],
     },
     en: {
@@ -114,7 +116,7 @@
       cmdPlaceholder: 'impots-calc salaire 65629, cat /impots/profile.json, uname -a…',
       run: 'Run',
       clear: 'Clear',
-      subTabs: ['Household', 'Capital', 'Credits', 'Wealth', 'Business'],
+      subTabs: ['Family', 'Assets', 'Insurance', 'Income', 'Business'],
       kpiNet: 'Net / mo',
       kpiIr: 'Est. IR',
       kpiSuper: 'Employer cost',
@@ -126,16 +128,16 @@
       passPlaceholder: 'Vault passphrase…',
       fullProfile: 'Open full /profile/ workspace →',
       calcActions: [
+        { key: 'optimize', title: 'Optimize My Taxes', sub: 'IR, PER, Life Ins. & Art. 669' },
+        { key: 'succession', title: 'Inheritance Tax', sub: 'CGI 777/779, 990 I & Art. 669' },
         { key: 'profile', title: 'Full Profile Synthesis', sub: 'impots-calc profile' },
         { key: 'salaire', title: 'Salary & RGDU Cliff', sub: 'Gross → Net + 3×SMIC cliff' },
         { key: 'ir', title: 'Income Tax 2026', sub: 'CGI 197 brackets & décote' },
         { key: 'niches', title: 'Tax Credits (10k cap)', sub: 'CGI 200-0 A cap & gifts' },
         { key: 'pfu', title: 'PFU 31.4% vs Scale', sub: 'Dividend optimization' },
         { key: 'per', title: 'PER 2026 Cap', sub: 'PASS €48,060 & IR saving' },
-        { key: 'ifi', title: 'Wealth Tax IFI 2026', sub: '€1.3M cliff & décote' },
+        { key: 'ifi', title: 'Wealth Tax IFI 2026', sub: '30% RP discount & €1.3M cliff' },
         { key: 'pq', title: 'Verify ML-DSA-87', sub: 'impots-pq verify' },
-        { key: 'cat', title: 'Inspect /impots/profile.json', sub: 'RAM-only 9p mount' },
-        { key: 'sunset', title: '2027-01-01 Sunset Radar', sub: 'impots-audit sunset' },
       ],
     },
     de: {
@@ -164,7 +166,7 @@
       cmdPlaceholder: 'impots-calc salaire 65629, cat /impots/profile.json, uname -a…',
       run: 'Run',
       clear: 'Leeren',
-      subTabs: ['Haushalt', 'Kapital', 'Abzüge', 'Vermögen', 'Firma'],
+      subTabs: ['Familie', 'Immobilien', 'Vers./Sparen', 'Einkommen', 'Firma'],
       kpiNet: 'Netto / Mon.',
       kpiIr: 'IR 2026',
       kpiSuper: 'AG-Kosten',
@@ -176,16 +178,16 @@
       passPlaceholder: 'Passphrase…',
       fullProfile: 'Vollständige /profile/-Seite →',
       calcActions: [
+        { key: 'optimize', title: 'Steuern optimieren', sub: 'IR, PER, AV & Art. 669' },
+        { key: 'succession', title: 'Erbschaftsteuer', sub: 'CGI 777/779, 990 I & Art. 669' },
         { key: 'profile', title: 'Gesamtsynthese', sub: 'impots-calc profile' },
         { key: 'salaire', title: 'Gehalt & RGDU', sub: 'Brutto → Netto + 3×SMIC' },
         { key: 'ir', title: 'Einkommensteuer 2026', sub: 'CGI 197 Tarif & Décote' },
         { key: 'niches', title: 'Steuerabzüge (10k)', sub: 'CGI 200-0 A & Spenden' },
         { key: 'pfu', title: 'PFU 31,4 % vs Tarif', sub: 'Dividendenvergleich' },
         { key: 'per', title: 'PER-Limit 2026', sub: 'PASS 48.060 €' },
-        { key: 'ifi', title: 'IFI 2026', sub: '1,3-Mio.-Schwelle' },
+        { key: 'ifi', title: 'IFI 2026', sub: '30 % RP-Abzug & 1,3-Mio.-Schwelle' },
         { key: 'pq', title: 'ML-DSA-87 prüfen', sub: 'impots-pq verify' },
-        { key: 'cat', title: '/impots/profile.json', sub: 'RAM-only 9p Mount' },
-        { key: 'sunset', title: 'Sunset-Radar 2027', sub: 'impots-audit sunset' },
       ],
     },
     es: {
@@ -214,7 +216,7 @@
       cmdPlaceholder: 'impots-calc salaire 65629, cat /impots/profile.json, uname -a…',
       run: 'Run',
       clear: 'Limpiar',
-      subTabs: ['Hogar', 'Capital', 'Deducciones', 'Patrimonio', 'Empresa'],
+      subTabs: ['Familia', 'Bienes', 'Seguros/Ahorro', 'Ingresos', 'Empresa'],
       kpiNet: 'Neto / mes',
       kpiIr: 'IR 2026',
       kpiSuper: 'Coste emp.',
@@ -226,16 +228,16 @@
       passPlaceholder: 'Frase secreta…',
       fullProfile: 'Abrir página completa /profile/ →',
       calcActions: [
+        { key: 'optimize', title: 'Optimizar impuestos', sub: 'IR, PER, Seguro Vida y Art. 669' },
+        { key: 'succession', title: 'Sucesiones 2026', sub: 'CGI 777/779, 990 I y Art. 669' },
         { key: 'profile', title: 'Síntesis completa', sub: 'impots-calc profile' },
         { key: 'salaire', title: 'Salario y RGDU', sub: 'Bruto → Neto + 3×SMIC' },
         { key: 'ir', title: 'IR 2026 (Art. 197)', sub: 'Tramos, décote y CEHR' },
         { key: 'niches', title: 'Deducciones (10k)', sub: 'Tope global y donaciones' },
         { key: 'pfu', title: 'PFU 31,4 % vs Escala', sub: 'Optimización dividendos' },
         { key: 'per', title: 'Tope PER 2026', sub: 'PASS 48 060 €' },
-        { key: 'ifi', title: 'IFI 2026', sub: 'Umbral 1,3 M€' },
+        { key: 'ifi', title: 'IFI 2026', sub: 'Dto. 30 % RP y umbral 1,3 M€' },
         { key: 'pq', title: 'Verificar ML-DSA-87', sub: 'impots-pq verify' },
-        { key: 'cat', title: '/impots/profile.json', sub: 'Montaje 9p solo RAM' },
-        { key: 'sunset', title: 'Radar 2027-01-01', sub: 'impots-audit sunset' },
       ],
     },
   };
@@ -291,6 +293,8 @@
   let unsubSession: (() => void) | null = null;
   let autoRunTimer: ReturnType<typeof setTimeout> | null = null;
   let draggingResize = false;
+
+  let estate = $derived.by(() => (draft ? computeEstateAndSuccession(draft) : null));
 
   let synth = $derived.by(() => {
     if (!draft) return null;
@@ -438,7 +442,17 @@
     let kind: RichCalcKind | null = explicitKind ?? null;
     if (!kind) {
       if (bin === 'impots-calc') {
-        if (sub === 'profile' || sub === 'salaire' || sub === 'ir' || sub === 'niches' || sub === 'pfu' || sub === 'per' || sub === 'ifi') {
+        if (
+          sub === 'profile' ||
+          sub === 'succession' ||
+          sub === 'optimize' ||
+          sub === 'salaire' ||
+          sub === 'ir' ||
+          sub === 'niches' ||
+          sub === 'pfu' ||
+          sub === 'per' ||
+          sub === 'ifi'
+        ) {
           kind = sub;
         }
       } else if (bin === 'impots-pq') {
@@ -459,7 +473,7 @@
       overrideNum: Number.isFinite(n1) ? n1 : undefined,
       overrideNum2: Number.isFinite(n2) ? n2 : undefined,
       sitOverride:
-        kind === 'ir' && tokens[3] && ['celib', 'couple', 'couple1', 'couple2', 'couple3', 'parentIsole1'].includes(tokens[3])
+        kind === 'ir' && tokens[3] && ['celib', 'celib1', 'couple', 'couple1', 'couple2', 'couple3', 'isole1'].includes(tokens[3])
           ? (tokens[3] as SitIR)
           : undefined,
     };
@@ -533,6 +547,12 @@
     if (!draft) return;
     const sal = synth?.sal;
     switch (key) {
+      case 'optimize':
+        executeCommand('impots-calc optimize', 'optimize', 'optimize');
+        break;
+      case 'succession':
+        executeCommand('impots-calc succession', 'succession', 'succession');
+        break;
       case 'profile':
         executeCommand('impots-calc profile', 'profile', 'profile');
         break;
@@ -580,6 +600,7 @@
 
   function onDraftEdited(domainCmd?: string) {
     if (!draft) return;
+    syncDerivedProfileTotals(draft);
     dirty = true;
     draft.updatedAt = new Date().toISOString();
     updateSessionProfile(draft);
@@ -592,6 +613,50 @@
         runProfileAction(domainCmd || 'profile');
       }, 380);
     }
+  }
+
+  function addBien() {
+    if (!draft) return;
+    draft.biens = [
+      ...(draft.biens || []),
+      {
+        id: `bien-${Date.now()}`,
+        label: 'Nouveau bien immobilier',
+        category: 'locatif',
+        valeurVenale: 200000,
+        creditRestant: 0,
+        isRP: false,
+      },
+    ];
+    onDraftEdited('succession');
+  }
+
+  function removeBien(id: string) {
+    if (!draft) return;
+    draft.biens = (draft.biens || []).filter((b) => b.id !== id);
+    onDraftEdited('succession');
+  }
+
+  function addAssurance() {
+    if (!draft) return;
+    draft.assurances = [
+      ...(draft.assurances || []),
+      {
+        id: `av-${Date.now()}`,
+        label: 'Assurance-Vie / Épargne',
+        type: 'avAvant70',
+        primesVersees: 30000,
+        valeurActuelle: 35000,
+        nbBeneficiaires: Math.max(1, draft.nbEnfantsTotal || 1),
+      },
+    ];
+    onDraftEdited('succession');
+  }
+
+  function removeAssurance(id: string) {
+    if (!draft) return;
+    draft.assurances = (draft.assurances || []).filter((a) => a.id !== id);
+    onDraftEdited('succession');
   }
 
   async function saveDraftToVault() {
@@ -757,7 +822,7 @@
         lockedVault = s.vault;
         // Avoid clobbering active typing if draft already holds same timestamp
         if (!draft || !dirty) {
-          draft = { ...s.profile };
+          draft = normalizeProfile(s.profile);
         }
         sync9pProfile(draft);
         if (wasLocked) {
@@ -927,24 +992,182 @@
 
           <div class="uk-form-grid">
             {#if profileSubTab === 0}
+              <!-- Famille, Régime matrimonial & Héritiers -->
               <label class="uk-field uk-span-2">
                 <span>Nom du profil</span>
                 <input type="text" bind:value={draft.label} oninput={() => onDraftEdited('profile')} />
               </label>
               <label class="uk-field">
-                <span>Salaire brut (€/an)</span>
-                <input type="number" min="0" step="500" bind:value={draft.salaireBrutAnnuel} oninput={() => onDraftEdited('salaire')} />
+                <span>Situation familiale</span>
+                <select bind:value={draft.situationFamiliale} onchange={() => onDraftEdited('succession')}>
+                  <option value="celibataire">Célibataire</option>
+                  <option value="marie">Marié(e)</option>
+                  <option value="pacse">Pacsé(e)</option>
+                  <option value="concubinage">Concubinage (union libre)</option>
+                  <option value="divorce">Divorcé(e)</option>
+                  <option value="veuf">Veuf / Veuve</option>
+                </select>
               </label>
               <label class="uk-field">
-                <span>Foyer fiscal</span>
+                <span>Régime matrimonial</span>
+                <select bind:value={draft.regimeMatrimonial} onchange={() => onDraftEdited('succession')}>
+                  <option value="communauteReduite">Communauté réduite aux acquêts</option>
+                  <option value="separationBiens">Séparation de biens</option>
+                  <option value="communauteUniverselle">Communauté universelle</option>
+                  <option value="participationAcquets">Participation aux acquêts</option>
+                </select>
+              </label>
+              <label class="uk-field">
+                <span>Foyer fiscal IR</span>
                 <select bind:value={draft.sitIR} onchange={() => onDraftEdited('ir')}>
                   <option value="celib">Célibataire (1 part)</option>
+                  <option value="celib1">Célibataire + 1 enf. (1,5)</option>
+                  <option value="isole1">Parent isolé + 1 enf. (2)</option>
                   <option value="couple">Couple (2 parts)</option>
                   <option value="couple1">Couple + 1 enf. (2,5)</option>
                   <option value="couple2">Couple + 2 enf. (3)</option>
                   <option value="couple3">Couple + 3 enf. (4)</option>
-                  <option value="parentIsole1">Parent isolé + 1 (2)</option>
                 </select>
+              </label>
+              <label class="uk-field">
+                <span>Votre âge (Art. 669 &amp; 990 I)</span>
+                <input type="number" min="18" max="100" bind:value={draft.ageTitulaire} oninput={() => onDraftEdited('succession')} />
+              </label>
+              <label class="uk-field">
+                <span>Enfants héritiers (total)</span>
+                <input type="number" min="0" max="12" bind:value={draft.nbEnfantsTotal} oninput={() => onDraftEdited('succession')} />
+              </label>
+              <label class="uk-field">
+                <span>Petits-enfants (Art. 790 B)</span>
+                <input type="number" min="0" max="20" bind:value={draft.nbPetitsEnfants} oninput={() => onDraftEdited('optimize')} />
+              </label>
+              <label class="uk-field">
+                <span>Bénéficiaire succession</span>
+                <select bind:value={draft.lienHeritiers} onchange={() => onDraftEdited('succession')}>
+                  <option value="ligneDirecte">Enfants (ligne directe · 100 k€)</option>
+                  <option value="conjoint">Conjoint / Partenaire</option>
+                  <option value="frereSoeur">Frère / Sœur (35–45 %)</option>
+                  <option value="nonParent">Tiers / Non-parent (60 %)</option>
+                </select>
+              </label>
+              <label class="uk-field">
+                <span>Donations &lt;15 ans / héritier (€)</span>
+                <input type="number" min="0" step="5000" bind:value={draft.donationAnterieure15Ans} oninput={() => onDraftEdited('succession')} />
+              </label>
+            {:else if profileSubTab === 1}
+              <!-- Biens immobiliers & actifs (itemized) -->
+              <div class="uk-list-head uk-span-2">
+                <span>
+                  Net immo : <strong>{fmtEur(estate?.immoNet ?? 0, lang, 0)}</strong> · Assiette IFI : <strong>{fmtEur(estate?.assietteIFI ?? 0, lang, 0)}</strong>
+                </span>
+                <button type="button" class="uk-add-btn" onclick={addBien}>+ Bien</button>
+              </div>
+              <div class="uk-item-list uk-span-2">
+                {#each draft.biens as bien (bien.id)}
+                  <div class="uk-item-row">
+                    <div class="uk-item-top">
+                      <input type="text" class="uk-item-name" bind:value={bien.label} oninput={() => onDraftEdited('succession')} />
+                      <select
+                        bind:value={bien.category}
+                        onchange={() => { bien.isRP = bien.category === 'rp'; onDraftEdited('succession'); }}
+                      >
+                        <option value="rp">Rés. Principale (-30 % IFI)</option>
+                        <option value="locatif">Locatif</option>
+                        <option value="secondaire">Rés. Secondaire</option>
+                        <option value="scpi">SCPI / Pierre-Papier</option>
+                        <option value="entreprise">Parts Entreprise</option>
+                        <option value="autre">Autre actif</option>
+                      </select>
+                      <button type="button" class="uk-del-btn" onclick={() => removeBien(bien.id)} aria-label="Supprimer">✕</button>
+                    </div>
+                    <div class="uk-item-nums">
+                      <label>
+                        <span>Valeur (€)</span>
+                        <input type="number" min="0" step="10000" bind:value={bien.valeurVenale} oninput={() => onDraftEdited('succession')} />
+                      </label>
+                      <label>
+                        <span>Crédit restant (€)</span>
+                        <input type="number" min="0" step="5000" bind:value={bien.creditRestant} oninput={() => onDraftEdited('succession')} />
+                      </label>
+                    </div>
+                  </div>
+                {/each}
+              </div>
+            {:else if profileSubTab === 2}
+              <!-- Assurances-Vie & Épargne Financière (itemized) -->
+              <div class="uk-list-head uk-span-2">
+                <span>
+                  AV : <strong>{fmtEur(estate?.avTotale ?? 0, lang, 0)}</strong> · Épargne : <strong>{fmtEur(estate?.epargneTotaleHorsAV ?? 0, lang, 0)}</strong>
+                </span>
+                <button type="button" class="uk-add-btn" onclick={addAssurance}>+ Contrat</button>
+              </div>
+              <div class="uk-item-list uk-span-2">
+                {#each draft.assurances as contr (contr.id)}
+                  <div class="uk-item-row">
+                    <div class="uk-item-top">
+                      <input type="text" class="uk-item-name" bind:value={contr.label} oninput={() => onDraftEdited('succession')} />
+                      <select bind:value={contr.type} onchange={() => onDraftEdited('succession')}>
+                        <option value="avAvant70">AV avant 70 ans (990 I)</option>
+                        <option value="avApres70">AV après 70 ans (757 B)</option>
+                        <option value="livrets">Livret A / LDDS / LEP</option>
+                        <option value="pea">PEA (0 % IR &gt;5 ans)</option>
+                        <option value="cto">Compte-Titres (CTO)</option>
+                        <option value="per">PER (épargne retraite)</option>
+                      </select>
+                      <button type="button" class="uk-del-btn" onclick={() => removeAssurance(contr.id)} aria-label="Supprimer">✕</button>
+                    </div>
+                    <div class="uk-item-nums uk-item-nums-3">
+                      <label>
+                        <span>Versé (€)</span>
+                        <input type="number" min="0" step="2000" bind:value={contr.primesVersees} oninput={() => onDraftEdited('succession')} />
+                      </label>
+                      <label>
+                        <span>Valeur (€)</span>
+                        <input type="number" min="0" step="2000" bind:value={contr.valeurActuelle} oninput={() => onDraftEdited('succession')} />
+                      </label>
+                      <label>
+                        <span>Bénéf.</span>
+                        <input type="number" min="1" max="10" bind:value={contr.nbBeneficiaires} oninput={() => onDraftEdited('succession')} />
+                      </label>
+                    </div>
+                  </div>
+                {/each}
+              </div>
+            {:else if profileSubTab === 3}
+              <!-- Revenus, Capitaux, PER & Niches -->
+              <label class="uk-field">
+                <span>Salaire brut (€/an)</span>
+                <input type="number" min="0" step="500" bind:value={draft.salaireBrutAnnuel} oninput={() => onDraftEdited('salaire')} />
+              </label>
+              <label class="uk-field">
+                <span>TMI estimé (%)</span>
+                <select bind:value={draft.tmiEstime} onchange={() => onDraftEdited('optimize')}>
+                  <option value={0}>0 %</option>
+                  <option value={11}>11 %</option>
+                  <option value={30}>30 %</option>
+                  <option value={41}>41 %</option>
+                  <option value={45}>45 %</option>
+                </select>
+              </label>
+              <label class="uk-field">
+                <span>Dividendes bruts (€)</span>
+                <input type="number" min="0" step="500" bind:value={draft.dividendesBruts} oninput={() => onDraftEdited('pfu')} />
+              </label>
+              <label class="uk-field">
+                <span>Versement PER (€)</span>
+                <input type="number" min="0" step="500" bind:value={draft.perVersement} oninput={() => onDraftEdited('per')} />
+              </label>
+              <label class="uk-field">
+                <span>Emploi domicile (€)</span>
+                <input type="number" min="0" step="250" bind:value={draft.depensesEmploiDomicile} oninput={() => onDraftEdited('niches')} />
+              </label>
+              <label class="uk-field">
+                <span>Dons Coluche 75 % (€)</span>
+                <input type="number" min="0" step="50" bind:value={draft.donColuche} oninput={() => onDraftEdited('niches')} />
+              </label>
+              <label class="uk-field">
+                <span>Enfants à charge IR</span>
+                <input type="number" min="0" max="10" bind:value={draft.nbEnfantsCharge} oninput={() => onDraftEdited('niches')} />
               </label>
               <label class="uk-field">
                 <span>Zone IR</span>
@@ -954,84 +1177,11 @@
                   <option value="dom40">DOM 40 %</option>
                 </select>
               </label>
-              <label class="uk-field">
-                <span>Enfants à charge</span>
-                <input type="number" min="0" max="10" bind:value={draft.nbEnfantsCharge} oninput={() => onDraftEdited('niches')} />
-              </label>
               <div class="uk-checks uk-span-2">
                 <label><input type="checkbox" bind:checked={draft.estCadre} onchange={() => onDraftEdited('salaire')} /> Cadre</label>
                 <label><input type="checkbox" bind:checked={draft.effectif50Plus} onchange={() => onDraftEdited('salaire')} /> 50+ sal.</label>
                 <label><input type="checkbox" bind:checked={draft.fraisPro10} onchange={() => onDraftEdited('ir')} /> Frais pro 10 %</label>
               </div>
-            {:else if profileSubTab === 1}
-              <label class="uk-field">
-                <span>Dividendes bruts (€)</span>
-                <input type="number" min="0" step="500" bind:value={draft.dividendesBruts} oninput={() => onDraftEdited('pfu')} />
-              </label>
-              <label class="uk-field">
-                <span>TMI estimé (%)</span>
-                <select bind:value={draft.tmiEstime} onchange={() => onDraftEdited('pfu')}>
-                  <option value={0}>0 %</option>
-                  <option value={11}>11 %</option>
-                  <option value={30}>30 %</option>
-                  <option value={41}>41 %</option>
-                  <option value={45}>45 %</option>
-                </select>
-              </label>
-              <label class="uk-field">
-                <span>Revenu pro N-1 PER (€)</span>
-                <input type="number" min="0" step="1000" bind:value={draft.perRevenuProN1} oninput={() => onDraftEdited('per')} />
-              </label>
-              <label class="uk-field">
-                <span>Versement PER (€)</span>
-                <input type="number" min="0" step="500" bind:value={draft.perVersement} oninput={() => onDraftEdited('per')} />
-              </label>
-              <label class="uk-field">
-                <span>Cessions crypto (€)</span>
-                <input type="number" min="0" step="100" bind:value={draft.cryptoCession} oninput={() => onDraftEdited('profile')} />
-              </label>
-              <label class="uk-field">
-                <span>Gain BSPCE / AGA (€)</span>
-                <input type="number" min="0" step="1000" bind:value={draft.bspceGain} oninput={() => onDraftEdited('profile')} />
-              </label>
-            {:else if profileSubTab === 2}
-              <label class="uk-field">
-                <span>Emploi domicile (€)</span>
-                <input type="number" min="0" step="250" bind:value={draft.depensesEmploiDomicile} oninput={() => onDraftEdited('niches')} />
-              </label>
-              <label class="uk-field">
-                <span>Garde enfant &lt;6 ans (€)</span>
-                <input type="number" min="0" step="250" bind:value={draft.depensesGardeEnfant} oninput={() => onDraftEdited('niches')} />
-              </label>
-              <label class="uk-field">
-                <span>Dons Coluche 75 % (€)</span>
-                <input type="number" min="0" step="50" bind:value={draft.donColuche} oninput={() => onDraftEdited('niches')} />
-              </label>
-              <label class="uk-field">
-                <span>Dons 66 % (€)</span>
-                <input type="number" min="0" step="50" bind:value={draft.donInteretGeneral} oninput={() => onDraftEdited('niches')} />
-              </label>
-              <label class="uk-field uk-span-2">
-                <span>Autres niches plafonnées (€)</span>
-                <input type="number" min="0" step="250" bind:value={draft.autresNichesPlafonnees} oninput={() => onDraftEdited('niches')} />
-              </label>
-            {:else if profileSubTab === 3}
-              <label class="uk-field">
-                <span>Patrimoine immo net IFI (€)</span>
-                <input type="number" min="0" step="25000" bind:value={draft.patrimoineImmoNetIFI} oninput={() => onDraftEdited('ifi')} />
-              </label>
-              <label class="uk-field">
-                <span>Projet achat DMTO (€)</span>
-                <input type="number" min="0" step="10000" bind:value={draft.dmtoPrixProjet} oninput={() => onDraftEdited('profile')} />
-              </label>
-              <label class="uk-field">
-                <span>Loyers LMNP (€/an)</span>
-                <input type="number" min="0" step="500" bind:value={draft.lmnpLoyers} oninput={() => onDraftEdited('profile')} />
-              </label>
-              <label class="uk-field">
-                <span>Assurance-Vie primes (€)</span>
-                <input type="number" min="0" step="5000" bind:value={draft.avPrimes} oninput={() => onDraftEdited('profile')} />
-              </label>
             {:else}
               <label class="uk-field">
                 <span>Budget dirigeant (€)</span>
@@ -1061,7 +1211,7 @@
               {savedFlash ? t.savedOk : dirty ? t.dirtyTag : t.syncedTag}
             </span>
             <div class="uk-save-actions">
-              <button type="button" class="uk-btn-ghost" onclick={() => runProfileAction('profile')}>▶ Calc</button>
+              <button type="button" class="uk-btn-ghost" onclick={() => runProfileAction('optimize')}>▶ Optimiser</button>
               <button type="button" class="uk-btn-primary" onclick={saveDraftToVault} disabled={saving}>
                 {saving ? '…' : t.saveBtn}
               </button>
@@ -1096,6 +1246,7 @@
               vault={session.vault}
               {lang}
               onDismiss={() => { activeResult = null; }}
+              onRunCmd={(c) => executeCommand(c)}
             />
           </div>
         {/if}
@@ -1643,6 +1794,113 @@
   }
   .uk-checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
   .uk-checks input { accent-color: var(--blue); }
+
+  /* Itemized Biens & Assurances-Vie / Épargne editor */
+  .uk-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .uk-list-head strong {
+    font-family: var(--mono);
+    color: var(--text);
+  }
+  .uk-add-btn {
+    padding: 4px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--blue);
+    background: rgba(0, 0, 145, 0.06);
+    color: var(--blue);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .uk-add-btn:hover { background: var(--blue); color: #ffffff; }
+  .uk-item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .uk-item-row {
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .uk-item-top {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .uk-item-name {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .uk-item-top select {
+    max-width: 155px;
+    padding: 5px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 11px;
+  }
+  .uk-del-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .uk-del-btn:hover { border-color: var(--red); color: var(--red); }
+  .uk-item-nums {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .uk-item-nums.uk-item-nums-3 {
+    grid-template-columns: 1fr 1fr 56px;
+  }
+  .uk-item-nums label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .uk-item-nums span {
+    font-size: 9.5px;
+    color: var(--muted);
+  }
+  .uk-item-nums input {
+    width: 100%;
+    padding: 4px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
 
   .uk-save-bar {
     display: flex;

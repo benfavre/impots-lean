@@ -15,6 +15,7 @@ import {
   type SitIR,
 } from './tax2026';
 import type { FiscalProfile2026 } from './profileStore';
+import { computeEstateAndSuccession, computeTaxOptimizations } from './wealthOptimizer';
 import { verifyPQVaultSignature, type PQVaultRecord, CIPHER_SUITE, VAULT_VERSION } from './pqVault';
 import ov from '../data/overview.json';
 import defects from '../data/defects.json';
@@ -102,6 +103,54 @@ export function runImpotsCalc(args: string[], state: HostCommandState): string {
       return JSON.stringify({ domain: 'CIBS Malus 2026', ...calcMalusCIBS2026(n(0, 155), n(1, 1750), 0, false) }, null, 2) + '\n';
     case 'ts':
       return JSON.stringify({ domain: 'Taxe sur les Salaires 2026', ...calcTaxeSalaires2026(n(0, 18627), 1, 'metropole', false) }, null, 2) + '\n';
+    case 'succession': {
+      const p = state.getProfile();
+      if (!p) {
+        return 'PQ Vault locked. Unlock your Post-Quantum Profile to compute succession & estate taxes from /impots/profile.json.\n';
+      }
+      const est = computeEstateAndSuccession(p);
+      return JSON.stringify({
+        domain: 'SUCCESSION & PATRIMOINE 2026 (CGI 777, 779, 796-0 bis, 990 I, 669)',
+        situationFamiliale: p.situationFamiliale,
+        nbHeritiers: est.nbHeritiers,
+        lienEffectif: est.lienEffectif,
+        patrimoineBrutTotal: est.patrimoineBrutTotal,
+        dettesImmobilieres: est.immoDettes,
+        patrimoineNetTotal: est.patrimoineNetTotal,
+        assietteIFI: est.assietteIFI,
+        abattementRP30: est.abattementRP30,
+        ifiEstime: est.ifiEstime,
+        droitsCivilsTotal: est.droitsCivilsTotal,
+        droitsAV990ITotal: est.droitsAV990ITotal,
+        droitsAV757BTotal: est.droitsAV757BTotal,
+        droitsSuccessionTotal: est.droitsSuccessionTotal,
+        netTransmisTotal: est.netTransmisTotal,
+        tauxMoyenTransmissionPct: Number(est.tauxMoyenTransmissionPct.toFixed(2)),
+        demembrementArt669NpPct: est.demembrementNpPct,
+        economieDemembrement: est.economieDemembrement,
+      }, null, 2) + '\n';
+    }
+    case 'optimize': {
+      const p = state.getProfile();
+      if (!p) {
+        return 'PQ Vault locked. Unlock your Post-Quantum Profile to generate tax & succession optimizations.\n';
+      }
+      const rep = computeTaxOptimizations(p);
+      return JSON.stringify({
+        domain: 'OPTIMISATION FISCALE & PATRIMONIALE 2026 (noyau Lean 4)',
+        economiesAnnuellesIR: rep.totalAnnualSavings,
+        economiesTransmission: rep.totalTransmissionSavings,
+        totalPotentiel: rep.totalCombinedSavings,
+        leviersDetectes: rep.suggestions.map((s) => ({
+          id: s.id,
+          priorite: s.priority,
+          article: s.article,
+          titre: s.title,
+          economieEstimeeEuros: s.estimatedSavingsEuros,
+          horizon: s.horizon,
+        })),
+      }, null, 2) + '\n';
+    }
     case 'profile': {
       const p = state.getProfile();
       if (!p) {
@@ -144,7 +193,9 @@ export function runImpotsCalc(args: string[], state: HostCommandState): string {
         '  impots-calc is [benef=50000] [ca=10000001] | cfe [ca=35000]',
         '  impots-calc per [rev=100000] [verse=10000] | bspce [gain=100000] [ans=2]',
         '  impots-calc malus [co2=155] [kg=1750] | ts [rem=18627]',
-        '  impots-calc profile   (evaluates unlocked Post-Quantum Profile)',
+        '  impots-calc profile     (evaluates unlocked Post-Quantum Profile)',
+        '  impots-calc succession  (estate, AV 990 I/757 B & Art. 669 démembrement)',
+        '  impots-calc optimize    (ranked 2026 IR & succession tax optimizations)',
         '',
       ].join('\n');
   }

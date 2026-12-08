@@ -7,16 +7,62 @@ import {
   type UnlockedKeyBundle,
 } from './pqVault';
 
+export type SituationFamiliale =
+  | 'celibataire'
+  | 'marie'
+  | 'pacse'
+  | 'concubinage'
+  | 'veuf'
+  | 'divorce';
+
+export type RegimeMatrimonial =
+  | 'communauteReduite'
+  | 'separationBiens'
+  | 'communauteUniverselle'
+  | 'participationAcquets';
+
+export type LienHeritiers = 'ligneDirecte' | 'frereSoeur' | 'nonParent' | 'conjoint';
+
+export type BienCategory = 'rp' | 'locatif' | 'secondaire' | 'scpi' | 'entreprise' | 'autre';
+
+export interface PatrimoineBien {
+  id: string;
+  label: string;
+  category: BienCategory;
+  valeurVenale: number;
+  creditRestant: number;
+  isRP: boolean;
+}
+
+export type AssuranceType = 'avAvant70' | 'avApres70' | 'per' | 'pea' | 'livrets' | 'cto';
+
+export interface AssuranceContrat {
+  id: string;
+  label: string;
+  type: AssuranceType;
+  primesVersees: number;
+  valeurActuelle: number;
+  nbBeneficiaires: number;
+}
+
 export interface FiscalProfile2026 {
   schemaVersion: 1;
   label: string;
   updatedAt: string;
 
-  // 1. Foyer & Revenus du travail
+  // 1. Foyer, Famille & Revenus du travail
   sitIR: SitIR;
   domIR: DomIR;
   fraisPro10: boolean;
   nbEnfantsCharge: number;
+  situationFamiliale: SituationFamiliale;
+  regimeMatrimonial: RegimeMatrimonial;
+  ageTitulaire: number;
+  ageConjoint: number;
+  nbEnfantsTotal: number;
+  nbPetitsEnfants: number;
+  lienHeritiers: LienHeritiers;
+  donationAnterieure15Ans: number;
   salaireBrutAnnuel: number;
   estCadre: boolean;
   effectif50Plus: boolean;
@@ -42,7 +88,9 @@ export interface FiscalProfile2026 {
   donInteretGeneral: number;
   plafondOutreMerSofica: boolean;
 
-  // 4. Patrimoine & Immobilier
+  // 4. Patrimoine, Biens, Assurances-Vie & Épargne
+  biens: PatrimoineBien[];
+  assurances: AssuranceContrat[];
   patrimoineImmoNetIFI: number;
   dmtoPrixProjet: number;
   dmtoRegime: RegimeDMTO;
@@ -76,6 +124,14 @@ export function createDefaultProfile(): FiscalProfile2026 {
     domIR: 'metro',
     fraisPro10: true,
     nbEnfantsCharge: 0,
+    situationFamiliale: 'celibataire',
+    regimeMatrimonial: 'communauteReduite',
+    ageTitulaire: 42,
+    ageConjoint: 40,
+    nbEnfantsTotal: 1,
+    nbPetitsEnfants: 0,
+    lienHeritiers: 'ligneDirecte',
+    donationAnterieure15Ans: 0,
     salaireBrutAnnuel: 58000,
     estCadre: true,
     effectif50Plus: false,
@@ -99,7 +155,51 @@ export function createDefaultProfile(): FiscalProfile2026 {
     donInteretGeneral: 200,
     plafondOutreMerSofica: false,
 
-    patrimoineImmoNetIFI: 450000,
+    biens: [
+      {
+        id: 'bien-rp',
+        label: 'Résidence principale',
+        category: 'rp',
+        valeurVenale: 420000,
+        creditRestant: 140000,
+        isRP: true,
+      },
+      {
+        id: 'bien-loc',
+        label: 'Appartement locatif',
+        category: 'locatif',
+        valeurVenale: 220000,
+        creditRestant: 90000,
+        isRP: false,
+      },
+    ],
+    assurances: [
+      {
+        id: 'av-1',
+        label: 'Assurance-Vie Fonds € / UC',
+        type: 'avAvant70',
+        primesVersees: 50000,
+        valeurActuelle: 65000,
+        nbBeneficiaires: 1,
+      },
+      {
+        id: 'livret-1',
+        label: 'Livret A + LDDS',
+        type: 'livrets',
+        primesVersees: 32000,
+        valeurActuelle: 35000,
+        nbBeneficiaires: 1,
+      },
+      {
+        id: 'pea-1',
+        label: 'PEA Actions Europe',
+        type: 'pea',
+        primesVersees: 25000,
+        valeurActuelle: 34000,
+        nbBeneficiaires: 1,
+      },
+    ],
+    patrimoineImmoNetIFI: 284000,
     dmtoPrixProjet: 350000,
     dmtoRegime: 'ancienDept500',
     lmnpType: 'meubleLongueDuree',
@@ -119,6 +219,67 @@ export function createDefaultProfile(): FiscalProfile2026 {
 
     notes: '',
   };
+}
+
+/**
+ * Backward-compatible profile normalizer: guarantees older encrypted .impots-pq.json vaults
+ * seamlessly receive family, biens, and assurances-vie/épargne defaults without data loss.
+ */
+export function normalizeProfile(raw: Partial<FiscalProfile2026> | null | undefined): FiscalProfile2026 {
+  const def = createDefaultProfile();
+  if (!raw) return def;
+  const merged: FiscalProfile2026 = {
+    ...def,
+    ...raw,
+    biens: Array.isArray(raw.biens)
+      ? raw.biens.map((b, i) => ({
+          id: b.id || `bien-${i + 1}`,
+          label: b.label || 'Bien immobilier',
+          category: b.category || (b.isRP ? 'rp' : 'locatif'),
+          valeurVenale: Math.max(0, Number(b.valeurVenale) || 0),
+          creditRestant: Math.max(0, Number(b.creditRestant) || 0),
+          isRP: Boolean(b.isRP || b.category === 'rp'),
+        }))
+      : raw.patrimoineImmoNetIFI && raw.patrimoineImmoNetIFI > 0
+        ? [
+            {
+              id: 'bien-legacy',
+              label: 'Patrimoine immobilier',
+              category: 'rp',
+              valeurVenale: Math.round(raw.patrimoineImmoNetIFI),
+              creditRestant: 0,
+              isRP: false,
+            },
+          ]
+        : def.biens,
+    assurances: Array.isArray(raw.assurances)
+      ? raw.assurances.map((a, i) => ({
+          id: a.id || `av-${i + 1}`,
+          label: a.label || 'Contrat épargne',
+          type: a.type || 'avAvant70',
+          primesVersees: Math.max(0, Number(a.primesVersees) || 0),
+          valeurActuelle: Math.max(0, Number(a.valeurActuelle) || 0),
+          nbBeneficiaires: Math.max(1, Math.min(10, Math.floor(Number(a.nbBeneficiaires) || 1))),
+        }))
+      : [
+          {
+            id: 'av-legacy',
+            label: 'Assurance-Vie',
+            type: 'avAvant70',
+            primesVersees: Math.max(0, Number(raw.avPrimes) || def.avPrimes),
+            valeurActuelle: Math.max(0, (Number(raw.avPrimes) || def.avPrimes) + (Number(raw.avGains) || def.avGains)),
+            nbBeneficiaires: Math.max(1, Number(raw.nbEnfantsTotal ?? raw.nbEnfantsCharge) || 1),
+          },
+          ...def.assurances.slice(1),
+        ],
+  };
+  if (typeof raw.nbEnfantsTotal !== 'number') {
+    merged.nbEnfantsTotal = Math.max(merged.nbEnfantsCharge || 0, merged.sitIR.includes('3') ? 3 : merged.sitIR.includes('2') ? 2 : merged.sitIR.includes('1') ? 1 : 0);
+  }
+  if (!raw.situationFamiliale) {
+    merged.situationFamiliale = merged.sitIR.startsWith('couple') ? 'marie' : 'celibataire';
+  }
+  return merged;
 }
 
 /**
@@ -179,7 +340,7 @@ function deserializeSession(raw: string): UnlockedSession | null {
     const parsed = JSON.parse(raw) as SerializedSession;
     if (!parsed?.profile || !parsed?.vault || !parsed?.keys?.mlKemSk) return null;
     return {
-      profile: parsed.profile,
+      profile: normalizeProfile(parsed.profile),
       vault: parsed.vault,
       keys: {
         mlKemSk: fromB64(parsed.keys.mlKemSk),

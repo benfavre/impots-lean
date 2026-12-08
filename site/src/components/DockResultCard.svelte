@@ -11,10 +11,13 @@
   } from '../lib/tax2026';
   import type { FiscalProfile2026 } from '../lib/profileStore';
   import type { PQVaultRecord } from '../lib/pqVault';
+  import { computeEstateAndSuccession, computeTaxOptimizations } from '../lib/wealthOptimizer';
   import defects from '../data/defects.json';
 
   export type RichCalcKind =
     | 'profile'
+    | 'succession'
+    | 'optimize'
     | 'salaire'
     | 'ir'
     | 'niches'
@@ -43,9 +46,10 @@
     vault: PQVaultRecord | null;
     lang?: Locale;
     onDismiss?: () => void;
+    onRunCmd?: (cmd: string) => void;
   }
 
-  let { run, profile, vault, lang = 'fr', onDismiss }: Props = $props();
+  let { run, profile, vault, lang = 'fr', onDismiss, onRunCmd }: Props = $props();
 
   // Compute exact Lean-4-parity domain figures & SVG chart geometry client-side
   let view = $derived.by(() => {
@@ -55,6 +59,64 @@
     const isEs = lang === 'es';
     const L = (fr: string, en: string, de?: string, es?: string) =>
       isFr ? fr : isDe ? (de ?? en) : isEs ? (es ?? en) : en;
+
+    if (run.kind === 'succession') {
+      const est = computeEstateAndSuccession(p);
+      const total = Math.max(1, est.patrimoineNetTotal);
+      const maxTax = Math.max(1, est.droitsSuccessionTotal, est.droitsAvecDemembrement);
+      return {
+        kind: 'succession' as const,
+        eyebrow: 'CGI 777 · 779 · 990 I · 757 B · 669',
+        title: L(
+          `Succession & Patrimoine (${est.nbHeritiers} héritier${est.nbHeritiers > 1 ? 's' : ''})`,
+          `Inheritance & Estate (${est.nbHeritiers} heir${est.nbHeritiers > 1 ? 's' : ''})`,
+        ),
+        cards: [
+          { lbl: L('Patrimoine net', 'Net estate'), val: fmtEur(est.patrimoineNetTotal, lang, 0), tone: 'base' as const },
+          { lbl: L('Droits totaux', 'Total tax'), val: fmtEur(est.droitsSuccessionTotal, lang, 0), tone: est.droitsSuccessionTotal > 0 ? ('alert' as const) : ('good' as const) },
+          { lbl: L('Net transmis', 'Net to heirs'), val: fmtEur(est.netTransmisTotal, lang, 0), tone: 'good' as const },
+          { lbl: L('Gain Art. 669', 'Art. 669 save'), val: est.economieDemembrement > 0 ? `-${fmtEur(est.economieDemembrement, lang, 0)}` : '0\u202f€', tone: est.economieDemembrement > 0 ? ('good' as const) : ('base' as const) },
+        ],
+        chartTitle: L('Répartition du patrimoine net transmis', 'Net estate breakdown'),
+        segments: [
+          { label: L('Immobilier net', 'Net real estate'), val: est.immoNet, pct: (est.immoNet / total) * 100, color: '#000091' },
+          { label: L('Assurance-Vie', 'Life insurance'), val: est.avTotale, pct: (est.avTotale / total) * 100, color: '#059669' },
+          { label: L('Épargne & Liquid.', 'Savings & cash'), val: est.epargneTotaleHorsAV, pct: (est.epargneTotaleHorsAV / total) * 100, color: '#64748b' },
+        ].filter((s) => s.val > 0),
+        compareRows: [
+          { label: L('Succession sans préparation', 'Unplanned succession'), val: est.droitsSuccessionTotal, pct: (est.droitsSuccessionTotal / maxTax) * 100, color: est.droitsSuccessionTotal > 0 ? '#e1000f' : '#059669' },
+          { label: L(`Avec nue-propriété Art. 669 (${est.demembrementNpPct} %)`, `With Art. 669 bare ownership (${est.demembrementNpPct}%)`), val: est.droitsAvecDemembrement, pct: (est.droitsAvecDemembrement / maxTax) * 100, color: '#059669' },
+        ],
+        note: est.conjointExonere
+          ? L('Conjoint marié / PACS : exonération totale (CGI Art. 796-0 bis — 0 € de droits).', 'Married / PACS spouse: full statutory exemption (CGI Art. 796-0 bis — €0 tax).')
+          : est.concubinageRisque60
+            ? L('Alerte concubinage : 60 % de droits entre partenaires non mariés/pacsés ! Envisagez PACS + testament.', 'Unmarried partner alert: 60% inheritance tax! Consider PACS + will.')
+            : L(`Droits civils : ${fmtEur(est.droitsCivilsTotal, lang, 0)} · AV 990 I : ${fmtEur(est.droitsAV990ITotal, lang, 0)} · Taux moyen : ${est.tauxMoyenTransmissionPct.toFixed(1)}\u202f%.`, `Civil tax: ${fmtEur(est.droitsCivilsTotal, lang, 0)} · Life ins. 990 I: ${fmtEur(est.droitsAV990ITotal, lang, 0)} · Eff. rate: ${est.tauxMoyenTransmissionPct.toFixed(1)}%.`),
+      };
+    }
+
+    if (run.kind === 'optimize') {
+      const rep = computeTaxOptimizations(p);
+      const maxSave = Math.max(1, ...rep.suggestions.map((s) => s.estimatedSavingsEuros));
+      return {
+        kind: 'optimize' as const,
+        eyebrow: L('OPTIMISEUR FISCAL 2026 · NOYAU LEAN 4', '2026 TAX OPTIMIZER · LEAN 4 KERNEL'),
+        title: L('Leviers détectés pour réduire vos impôts', 'Detected Tax & Succession Optimizations'),
+        cards: [
+          { lbl: L('Économies / an', 'Annual IR'), val: fmtEur(rep.totalAnnualSavings, lang, 0), tone: rep.totalAnnualSavings > 0 ? ('good' as const) : ('base' as const) },
+          { lbl: L('Transmission', 'Succession'), val: fmtEur(rep.totalTransmissionSavings, lang, 0), tone: rep.totalTransmissionSavings > 0 ? ('good' as const) : ('base' as const) },
+          { lbl: L('Total potentiel', 'Total upside'), val: fmtEur(rep.totalCombinedSavings, lang, 0), tone: rep.totalCombinedSavings > 0 ? ('good' as const) : ('base' as const) },
+          { lbl: L('Leviers actifs', 'Levers found'), val: String(rep.suggestions.length), tone: 'base' as const },
+        ],
+        items: rep.suggestions.slice(0, 6).map((s) => ({
+          ...s,
+          pct: (s.estimatedSavingsEuros / maxSave) * 100,
+        })),
+        note: rep.suggestions.length
+          ? L('Estimations déterministes calculées localement sur votre profil chiffré (0 octet serveur).', 'Deterministic local calculations run on your decrypted profile (0 bytes to server).')
+          : L('Votre profil est déjà bien optimisé — ajoutez vos biens, épargnes ou revenus pour détecter de nouveaux leviers.', 'Your profile is already well optimized — add assets, savings, or income to uncover more levers.'),
+      };
+    }
 
     if (run.kind === 'profile') {
       const sal = calcSalaireBrutNet2026(p.salaireBrutAnnuel, p.estCadre, p.effectif50Plus, p.sitIR);
@@ -387,7 +449,65 @@
   </div>
 
   <!-- Client-Side Generated Visual Graph -->
-  {#if view.kind === 'stacked'}
+  {#if view.kind === 'succession'}
+    <div class="rc-chart-box">
+      <div class="rc-chart-lbl">{view.chartTitle}</div>
+      {#if view.segments.length}
+        <svg class="rc-svg-bar" viewBox="0 0 380 22" preserveAspectRatio="none" role="img" aria-label={view.chartTitle}>
+          {#each view.segments as seg, i}
+            {@const offset = view.segments.slice(0, i).reduce((acc, s) => acc + s.pct, 0)}
+            <rect x={(offset * 3.8).toFixed(2)} y="2" width={Math.max(1, seg.pct * 3.8).toFixed(2)} height="18" rx={i === 0 || i === view.segments.length - 1 ? 3 : 0} fill={seg.color} />
+          {/each}
+        </svg>
+        <div class="rc-legend">
+          {#each view.segments as seg}
+            <span class="rc-legend-item">
+              <i style="background:{seg.color};"></i>
+              <span>{seg.label}</span>
+              <strong>{fmtEur(seg.val, lang, 0)}</strong>
+            </span>
+          {/each}
+        </div>
+      {/if}
+      <div class="rc-cmp-list" style="margin-top:4px;">
+        {#each view.compareRows as row}
+          <div class="rc-cmp-row">
+            <div class="rc-cmp-top">
+              <span>{row.label}</span>
+              <strong>{fmtEur(row.val, lang, 0)}</strong>
+            </div>
+            <div class="rc-cmp-track">
+              <div class="rc-cmp-fill" style={`width:${Math.max(row.val > 0 ? 5 : 2, row.pct).toFixed(1)}%; background:${row.color};`}></div>
+            </div>
+          </div>
+        {/each}
+      </div>
+    </div>
+  {:else if view.kind === 'optimize'}
+    <div class="rc-opt-list">
+      {#each view.items as item}
+        <div class="rc-opt-item">
+          <div class="rc-opt-top">
+            <span class="rc-opt-title">
+              <i class="rc-opt-dot {item.priority === 'high' ? 'is-high' : item.priority === 'medium' ? 'is-med' : ''}"></i>
+              <strong>{item.title}</strong>
+            </span>
+            <span class="rc-opt-save">-{fmtEur(item.estimatedSavingsEuros, lang, 0)}</span>
+          </div>
+          <div class="rc-cmp-track">
+            <div class="rc-cmp-fill" style={`width:${Math.max(8, item.pct).toFixed(1)}%; background:${item.priority === 'high' ? '#059669' : '#000091'};`}></div>
+          </div>
+          <p class="rc-opt-desc">{item.summary}</p>
+          <div class="rc-opt-meta">
+            <span>{item.article} · {item.horizon}</span>
+            {#if onRunCmd}
+              <button type="button" class="rc-opt-btn" onclick={() => onRunCmd?.(item.actionCmd)}>▶ Simuler</button>
+            {/if}
+          </div>
+        </div>
+      {/each}
+    </div>
+  {:else if view.kind === 'stacked'}
     <div class="rc-chart-box">
       <div class="rc-chart-lbl">{view.chartTitle}</div>
       <svg class="rc-svg-bar" viewBox="0 0 380 22" preserveAspectRatio="none" role="img" aria-label={view.chartTitle}>
@@ -776,4 +896,81 @@
     line-height: 1.4;
     color: var(--muted);
   }
+
+  /* Optimization levers list */
+  .rc-opt-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 230px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .rc-opt-item {
+    padding: 8px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rc-opt-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rc-opt-title {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 11.5px;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .rc-opt-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--blue);
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .rc-opt-dot.is-high { background: var(--green); }
+  .rc-opt-dot.is-med { background: var(--amber); }
+  .rc-opt-save {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .rc-opt-desc {
+    margin: 0;
+    font-size: 10.5px;
+    line-height: 1.38;
+    color: var(--muted);
+  }
+  .rc-opt-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--muted);
+  }
+  .rc-opt-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--blue);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rc-opt-btn:hover { border-color: var(--blue); }
 </style>

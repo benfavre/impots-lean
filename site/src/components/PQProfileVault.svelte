@@ -18,8 +18,10 @@
     updateSessionProfile,
     lockAndZeroizeSession,
     subscribeUnlockedSession,
+    normalizeProfile,
     type FiscalProfile2026,
   } from '../lib/profileStore';
+  import { computeEstateAndSuccession, computeTaxOptimizations, syncDerivedProfileTotals } from '../lib/wealthOptimizer';
   import {
     createPQVault,
     unlockPQVault,
@@ -214,7 +216,10 @@
   let showUnkernel = $state(false);
   let dragOver = $state(false);
 
-  // Reactive 2026 fiscal synthesis when profile is unlocked
+  // Reactive 2026 fiscal, succession & optimization synthesis when profile is unlocked
+  let estate = $derived.by(() => (profile ? computeEstateAndSuccession(profile) : null));
+  let optReport = $derived.by(() => (profile ? computeTaxOptimizations(profile) : null));
+
   let synth = $derived.by(() => {
     if (!profile) return null;
     const sal = calcSalaireBrutNet2026(profile.salaireBrutAnnuel, profile.estCadre, profile.effectif50Plus, profile.sitIR);
@@ -247,7 +252,7 @@
       vault = active.vault;
       sigValid = verifyPQVaultSignature(active.vault).valid;
       unlockedKeys = active.keys;
-      profile = { ...active.profile };
+      profile = normalizeProfile(active.profile);
     } else {
       try {
         const existing = await Promise.race([
@@ -268,7 +273,7 @@
         vault = s.vault;
         sigValid = true;
         unlockedKeys = s.keys;
-        profile = { ...s.profile };
+        profile = normalizeProfile(s.profile);
       } else if (profile) {
         unlockedKeys = null;
         profile = null;
@@ -391,9 +396,9 @@
       });
       zeroize(prfSecret);
       unlockedKeys = res.keys;
-      profile = res.profile;
+      profile = normalizeProfile(res.profile);
       passphrase = '';
-      setUnlockedSession({ profile: res.profile, keys: res.keys, vault });
+      setUnlockedSession({ profile, keys: res.keys, vault });
     } catch (e: any) {
       errorMsg = e?.message || String(e);
     } finally {
@@ -406,6 +411,7 @@
     errorMsg = '';
     busy = true;
     try {
+      syncDerivedProfileTotals(profile);
       const updated = await updatePQVaultPayload(vault, profile, unlockedKeys);
       await saveVaultToIDB(updated);
       vault = updated;
@@ -418,6 +424,40 @@
     } finally {
       busy = false;
     }
+  }
+
+  function addBienFull() {
+    if (!profile) return;
+    profile.biens = [
+      ...(profile.biens || []),
+      { id: `bien-${Date.now()}`, label: 'Nouveau bien', category: 'locatif', valeurVenale: 200000, creditRestant: 0, isRP: false },
+    ];
+    syncDerivedProfileTotals(profile);
+    updateSessionProfile(profile);
+  }
+
+  function removeBienFull(id: string) {
+    if (!profile) return;
+    profile.biens = (profile.biens || []).filter((b) => b.id !== id);
+    syncDerivedProfileTotals(profile);
+    updateSessionProfile(profile);
+  }
+
+  function addAssuranceFull() {
+    if (!profile) return;
+    profile.assurances = [
+      ...(profile.assurances || []),
+      { id: `av-${Date.now()}`, label: 'Assurance-Vie / Épargne', type: 'avAvant70', primesVersees: 30000, valeurActuelle: 35000, nbBeneficiaires: Math.max(1, profile.nbEnfantsTotal || 1) },
+    ];
+    syncDerivedProfileTotals(profile);
+    updateSessionProfile(profile);
+  }
+
+  function removeAssuranceFull(id: string) {
+    if (!profile) return;
+    profile.assurances = (profile.assurances || []).filter((a) => a.id !== id);
+    syncDerivedProfileTotals(profile);
+    updateSessionProfile(profile);
   }
 
   function handleExport() {
@@ -712,9 +752,43 @@
             <div class="sim-metric-lbl">Superbrut employeur (RGDU −{fmtEur(synth.sal.rgduReductionEuros, lang, 0)})</div>
           </div>
           <div class="sim-metric">
-            <div class="sim-metric-val {synth.ifi.ifiEuros > 0 ? 'is-alert' : 'is-good'}">{fmtEur(synth.ifi.ifiEuros, lang, 0)}</div>
-            <div class="sim-metric-lbl">IFI 2026 · PER cap {fmtEur(synth.per.plafondAnnuel, lang, 0)}</div>
+            <div class="sim-metric-val {synth.ifi.ifiEuros > 0 ? 'is-alert' : 'is-good'}">{fmtEur(estate?.ifiEstime ?? synth.ifi.ifiEuros, lang, 0)}</div>
+            <div class="sim-metric-lbl">IFI 2026 (assiette {fmtEur(estate?.assietteIFI ?? 0, lang, 0)})</div>
           </div>
+          {#if estate}
+            <div class="sim-metric">
+              <div class="sim-metric-val">{fmtEur(estate.patrimoineNetTotal, lang, 0)}</div>
+              <div class="sim-metric-lbl">Patrimoine net ({fmtEur(estate.immoNet, lang, 0)} immo · {fmtEur(estate.avTotale + estate.epargneTotaleHorsAV, lang, 0)} fin.)</div>
+            </div>
+            <div class="sim-metric">
+              <div class="sim-metric-val {estate.droitsSuccessionTotal > 0 ? 'is-alert' : 'is-good'}">{fmtEur(estate.droitsSuccessionTotal, lang, 0)}</div>
+              <div class="sim-metric-lbl">Droits de succession estimés (Art. 669 : −{fmtEur(estate.economieDemembrement, lang, 0)})</div>
+            </div>
+          {/if}
+          {#if optReport}
+            <div class="sim-metric">
+              <div class="sim-metric-val is-good">−{fmtEur(optReport.totalCombinedSavings, lang, 0)}</div>
+              <div class="sim-metric-lbl">{optReport.suggestions.length} leviers d’optimisation détectés</div>
+            </div>
+          {/if}
+        </div>
+      </div>
+    {/if}
+
+    {#if optReport && optReport.suggestions.length > 0}
+      <div class="pq-opt-box">
+        <span class="eyebrow" style="color:var(--green);">Suggestions d’optimisation fiscale &amp; patrimoniale (noyau Lean 4)</span>
+        <div class="pq-opt-grid">
+          {#each optReport.suggestions.slice(0, 4) as sug}
+            <div class="pq-opt-card">
+              <div class="pq-opt-head">
+                <strong>{sug.title}</strong>
+                <span class="pq-opt-save">−{fmtEur(sug.estimatedSavingsEuros, lang, 0)}</span>
+              </div>
+              <p class="muted" style="margin:4px 0 6px; font-size:var(--text-xs);">{sug.summary}</p>
+              <span class="eyebrow">{sug.article} · {sug.horizon}</span>
+            </div>
+          {/each}
         </div>
       </div>
     {/if}
@@ -735,15 +809,55 @@
           <input id="pf-lbl" type="text" bind:value={profile.label} />
         </div>
         <div class="sim-field">
-          <label class="sim-field-lbl" for="pf-sit">Situation familiale (CGI 194)</label>
+          <label class="sim-field-lbl" for="pf-sit">Foyer fiscal IR (CGI 194)</label>
           <select id="pf-sit" bind:value={profile.sitIR}>
             <option value="celib">Célibataire (1 part)</option>
             <option value="celib1">Célibataire + 1 enfant (1,5 part)</option>
+            <option value="isole1">Parent isolé + 1 enfant (2 parts)</option>
             <option value="couple">Marié / PACS (2 parts)</option>
             <option value="couple1">Couple + 1 enfant (2,5 parts)</option>
             <option value="couple2">Couple + 2 enfants (3 parts)</option>
             <option value="couple3">Couple + 3 enfants (4 parts)</option>
-            <option value="parentIsole1">Parent isolé (2 parts)</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label class="sim-field-lbl" for="pf-fam">Situation familiale (succession)</label>
+          <select id="pf-fam" bind:value={profile.situationFamiliale}>
+            <option value="celibataire">Célibataire</option>
+            <option value="marie">Marié(e) — exonération conjoint 0 €</option>
+            <option value="pacse">Pacsé(e) — exonération 0 € avec testament</option>
+            <option value="concubinage">Concubinage (alerte 60 % entre partenaires)</option>
+            <option value="divorce">Divorcé(e)</option>
+            <option value="veuf">Veuf / Veuve</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label class="sim-field-lbl" for="pf-reg">Régime matrimonial</label>
+          <select id="pf-reg" bind:value={profile.regimeMatrimonial}>
+            <option value="communauteReduite">Communauté réduite aux acquêts</option>
+            <option value="separationBiens">Séparation de biens</option>
+            <option value="communauteUniverselle">Communauté universelle</option>
+            <option value="participationAcquets">Participation aux acquêts</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label class="sim-field-lbl" for="pf-age">Âge du titulaire (Art. 669 &amp; 990 I)</label>
+          <input id="pf-age" type="number" min="18" max="100" bind:value={profile.ageTitulaire} />
+        </div>
+        <div class="sim-field">
+          <label class="sim-field-lbl" for="pf-enftot">Enfants héritiers (total) / Petits-enfants</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input id="pf-enftot" type="number" min="0" max="12" bind:value={profile.nbEnfantsTotal} title="Enfants" />
+            <input type="number" min="0" max="20" bind:value={profile.nbPetitsEnfants} title="Petits-enfants" />
+          </div>
+        </div>
+        <div class="sim-field">
+          <label class="sim-field-lbl" for="pf-lien">Bénéficiaire principal succession</label>
+          <select id="pf-lien" bind:value={profile.lienHeritiers}>
+            <option value="ligneDirecte">Enfants (ligne directe · abatt. 100 k€)</option>
+            <option value="conjoint">Conjoint / Partenaire</option>
+            <option value="frereSoeur">Frère / Sœur (35 % / 45 %)</option>
+            <option value="nonParent">Tiers / Non-parent (60 %)</option>
           </select>
         </div>
         <div class="sim-field">
@@ -858,6 +972,55 @@
           <input id="pf-don" type="number" step="10000" bind:value={profile.donationValeur} />
         </div>
       </div>
+
+      <!-- Itemized Biens & Assurances-Vie / Épargne Manager -->
+      <div class="pq-assets-split">
+        <div class="pq-asset-col">
+          <div class="pq-asset-head">
+            <strong>Biens immobiliers &amp; actifs ({profile.biens.length})</strong>
+            <button type="button" class="btn btn-ghost" style="padding:5px 10px; font-size:var(--text-xs);" onclick={addBienFull}>+ Ajouter un bien</button>
+          </div>
+          {#each profile.biens as b (b.id)}
+            <div class="pq-asset-row">
+              <input type="text" bind:value={b.label} oninput={() => syncDerivedProfileTotals(profile!)} />
+              <select bind:value={b.category} onchange={() => { b.isRP = b.category === 'rp'; syncDerivedProfileTotals(profile!); }}>
+                <option value="rp">Rés. Principale (-30 % IFI)</option>
+                <option value="locatif">Locatif</option>
+                <option value="secondaire">Secondaire</option>
+                <option value="scpi">SCPI</option>
+                <option value="entreprise">Entreprise</option>
+                <option value="autre">Autre</option>
+              </select>
+              <input type="number" step="10000" bind:value={b.valeurVenale} oninput={() => syncDerivedProfileTotals(profile!)} title="Valeur vénale €" />
+              <input type="number" step="5000" bind:value={b.creditRestant} oninput={() => syncDerivedProfileTotals(profile!)} title="Crédit restant €" />
+              <button type="button" class="pq-danger-btn" style="padding:4px 8px;" onclick={() => removeBienFull(b.id)}>✕</button>
+            </div>
+          {/each}
+        </div>
+
+        <div class="pq-asset-col">
+          <div class="pq-asset-head">
+            <strong>Assurances-Vie &amp; Épargne ({profile.assurances.length})</strong>
+            <button type="button" class="btn btn-ghost" style="padding:5px 10px; font-size:var(--text-xs);" onclick={addAssuranceFull}>+ Ajouter un contrat</button>
+          </div>
+          {#each profile.assurances as a (a.id)}
+            <div class="pq-asset-row">
+              <input type="text" bind:value={a.label} oninput={() => syncDerivedProfileTotals(profile!)} />
+              <select bind:value={a.type} onchange={() => syncDerivedProfileTotals(profile!)}>
+                <option value="avAvant70">AV &lt;70 ans (990 I)</option>
+                <option value="avApres70">AV &gt;70 ans (757 B)</option>
+                <option value="livrets">Livrets (A/LDDS)</option>
+                <option value="pea">PEA</option>
+                <option value="cto">CTO</option>
+                <option value="per">PER</option>
+              </select>
+              <input type="number" step="2000" bind:value={a.primesVersees} oninput={() => syncDerivedProfileTotals(profile!)} title="Primes versées €" />
+              <input type="number" step="2000" bind:value={a.valeurActuelle} oninput={() => syncDerivedProfileTotals(profile!)} title="Valeur actuelle €" />
+              <button type="button" class="pq-danger-btn" style="padding:4px 8px;" onclick={() => removeAssuranceFull(a.id)}>✕</button>
+            </div>
+          {/each}
+        </div>
+      </div>
     {:else}
       <div class="sim-form-grid">
         <div class="sim-field">
@@ -926,6 +1089,82 @@
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface-2);
+  }
+  .pq-opt-box {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-left: 2.5px solid var(--green);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+  .pq-opt-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (max-width: 760px) {
+    .pq-opt-grid { grid-template-columns: 1fr; }
+  }
+  .pq-opt-card {
+    padding: 10px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .pq-opt-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+  .pq-opt-save {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .pq-assets-split {
+    margin-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pq-asset-col {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pq-asset-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: var(--text-sm);
+  }
+  .pq-asset-row {
+    display: grid;
+    grid-template-columns: minmax(110px, 1.4fr) minmax(120px, 1.1fr) minmax(90px, 0.8fr) minmax(90px, 0.8fr) auto;
+    gap: 6px;
+    align-items: center;
+  }
+  .pq-asset-row input,
+  .pq-asset-row select {
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-xs);
+  }
+  @media (max-width: 720px) {
+    .pq-asset-row { grid-template-columns: 1fr 1fr; }
   }
   .pq-mode-seg {
     display: grid;
