@@ -781,6 +781,28 @@
     background: var(--surface-2);
     border: 1px solid var(--border);
   }
+  @media (max-width: 520px) {
+    .rc-card {
+      padding: 12px;
+      gap: 10px;
+    }
+    .rc-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+      padding: 10px 12px;
+    }
+    .rc-metric-val {
+      font-size: clamp(0.95rem, 13cqi, 1.15rem);
+    }
+    .rc-metric-lbl {
+      font-size: 11px;
+    }
+    .rc-opt-top,
+    .rc-opt-meta {
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+  }
   .rc-metric {
     display: flex;
     flex-direction: column;

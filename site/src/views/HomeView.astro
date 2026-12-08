@@ -513,7 +513,22 @@ const pqHome = {
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
-    flex-shrink: 0;
+    max-width: 100%;
+  }
+  @media (max-width: 640px) {
+    .home-pq-actions {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .home-pq-actions .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 44px;
+    }
+    .home-pq-plate {
+      padding: 10px;
+    }
   }
   .home-pq-plate {
     margin: 0;

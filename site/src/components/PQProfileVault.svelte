@@ -725,7 +725,7 @@
         </span>
         <h2 style="margin-top:4px;">{profile.label}</h2>
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <div class="pq-toolbar-actions">
         <button type="button" class="btn btn-primary" disabled={busy} onclick={handleSave}>
           {savedFlash ? t.savedOk : busy ? '…' : t.btnSave}
         </button>
@@ -1205,8 +1205,79 @@
     color: var(--text);
     font-size: var(--text-xs);
   }
+  .pq-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
   @media (max-width: 720px) {
-    .pq-asset-row { grid-template-columns: 1fr 1fr; }
+    .pq-setup-primary,
+    .pq-setup-secondary {
+      padding: 16px 14px;
+    }
+    .pq-mode-seg {
+      grid-template-columns: 1fr;
+    }
+    .pq-mode-btn {
+      min-height: 44px;
+      justify-content: flex-start;
+      padding: 10px 12px;
+    }
+    .pq-toolbar-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .pq-toolbar-actions .btn-primary {
+      grid-column: 1 / -1;
+      justify-content: center;
+      min-height: 44px;
+    }
+    .pq-toolbar-actions .btn-ghost,
+    .pq-toolbar-actions .pq-danger-btn {
+      justify-content: center;
+      min-height: 42px;
+      width: 100%;
+    }
+    .pq-asset-head {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pq-asset-row {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+    }
+    .pq-asset-row input[type="text"],
+    .pq-asset-row select {
+      grid-column: 1 / -1;
+    }
+    .pq-asset-row input,
+    .pq-asset-row select {
+      font-size: 16px;
+      min-height: 40px;
+    }
+    .pq-asset-row .pq-danger-btn {
+      grid-column: 1 / -1;
+      border-color: rgba(201, 25, 31, 0.25);
+      min-height: 36px;
+    }
+    .pq-opt-box {
+      padding: 12px;
+    }
+    .pq-opt-head {
+      flex-wrap: wrap;
+    }
+    .pq-jump-link {
+      padding: 7px 10px;
+      border-color: var(--border);
+      background: var(--surface-2);
+    }
   }
   .pq-mode-seg {
     display: grid;

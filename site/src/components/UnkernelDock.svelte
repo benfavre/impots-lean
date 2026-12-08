@@ -1124,10 +1124,11 @@
 
     try {
       const savedMode = window.sessionStorage.getItem(MODE_STORAGE_KEY) as DockMode | null;
+      const isDesktop = window.innerWidth >= 980;
       if (savedMode === 'minimized' || savedMode === 'compose' || savedMode === 'sidepanel' || savedMode === 'fullscreen') {
-        dockMode = savedMode;
+        dockMode = !isDesktop && savedMode === 'sidepanel' ? 'minimized' : savedMode;
       } else {
-        dockMode = window.innerWidth >= 980 ? 'sidepanel' : 'compose';
+        dockMode = isDesktop ? 'sidepanel' : 'minimized';
       }
       const savedW = Number(window.sessionStorage.getItem(WIDTH_STORAGE_KEY));
       if (Number.isFinite(savedW) && savedW >= 360 && savedW <= 680) {
@@ -1247,12 +1248,14 @@
         <button type="button" class="uk-icon-btn" onclick={() => setMode('compose')} title={t.expandTitle} aria-label={t.expandTitle}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
         </button>
-        <button type="button" class="uk-icon-btn" onclick={() => setMode('sidepanel')} title={t.sideTitle} aria-label={t.sideTitle}>
+        <button type="button" class="uk-icon-btn uk-desktop-only" onclick={() => setMode('sidepanel')} title={t.sideTitle} aria-label={t.sideTitle}>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
         </button>
-        <button type="button" class="uk-icon-btn is-danger" onclick={handleLock} title={t.lockTitle} aria-label={t.lockTitle}>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        </button>
+        {#if session || lockedVault}
+          <button type="button" class="uk-icon-btn is-danger" onclick={handleLock} title={t.lockTitle} aria-label={t.lockTitle}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </button>
+        {/if}
       </div>
     </div>
   {:else}
@@ -1311,7 +1314,7 @@
             </button>
             <button
               type="button"
-              class="uk-icon-btn {dockMode === 'sidepanel' ? 'is-active' : ''}"
+              class="uk-icon-btn uk-desktop-only {dockMode === 'sidepanel' ? 'is-active' : ''}"
               onclick={() => setMode(dockMode === 'sidepanel' ? 'compose' : 'sidepanel')}
               title={dockMode === 'sidepanel' ? t.composeTitle : t.sideTitle}
               aria-label={dockMode === 'sidepanel' ? t.composeTitle : t.sideTitle}
@@ -3083,14 +3086,144 @@
   }
   .uk-cmd-row button:disabled { opacity: 0.45; cursor: default; }
 
-  @media (max-width: 640px) {
-    .uk-dock-compose,
-    .uk-dock-min,
-    .uk-dock-unlock {
-      right: 12px;
-      left: 12px;
+  @media (max-width: 979px) {
+    .uk-desktop-only { display: none; }
+  }
+  @media (max-width: 720px) {
+    .uk-dock-min {
+      left: 10px;
+      right: 10px;
+      bottom: max(10px, env(safe-area-inset-bottom));
       width: auto;
+      height: 48px;
+      border-radius: 10px;
+      border-bottom: 1px solid rgba(148, 175, 235, 0.26);
+      box-shadow: 0 12px 32px -6px rgba(6, 11, 28, 0.45);
+      padding: 0 10px 0 14px;
     }
+    .uk-dock-compose {
+      top: 52px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      max-width: 100vw;
+      height: auto;
+      border-radius: 14px 14px 0 0;
+      border-left: none;
+      border-right: none;
+    }
+    .uk-dock-unlock {
+      left: 10px;
+      right: 10px;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      width: auto;
+      border-radius: 12px;
+    }
+    .uk-dock-standalone {
+      height: auto;
+      min-height: calc(100vh - 56px);
+      overflow-x: clip;
+    }
+    .uk-head {
+      padding: 9px 10px 9px 12px;
+      gap: 6px;
+    }
+    .uk-head.is-standalone {
+      padding: 9px 12px;
+    }
+    .uk-tabs-bar {
+      padding: 0 10px;
+      gap: 6px;
+    }
+    .uk-tab {
+      padding: 10px 7px;
+      font-size: 0.78rem;
+    }
+    .uk-quick-edit-btn {
+      padding: 5px 8px;
+      font-size: 0.73rem;
+    }
+    .uk-gamify {
+      padding: 9px 12px;
+      gap: 7px;
+    }
+    .uk-context-line {
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .uk-context-facts {
+      font-size: 0.76rem;
+    }
+    .uk-euros-chip {
+      font-size: 10.5px;
+      padding: 3px 7px;
+    }
+    .uk-gamify-row {
+      flex-wrap: wrap;
+      gap: 6px 8px;
+    }
+    .uk-missions-box {
+      grid-template-columns: 1fr;
+    }
+    .uk-body {
+      padding: 10px 12px;
+      gap: 10px;
+    }
+    .uk-hero-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .uk-hero-card {
+      padding: 9px 10px;
+    }
+    .uk-hero-sub {
+      font-size: 10.5px;
+    }
+    .uk-result-stage.is-fullscreen {
+      padding: 12px;
+    }
+    .uk-form-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+      padding: 10px;
+    }
+    .uk-span-2 {
+      grid-column: span 1;
+    }
+    .uk-field input,
+    .uk-field select,
+    .uk-field textarea,
+    .uk-item-name,
+    .uk-item-top select,
+    .uk-item-nums input {
+      font-size: 16px;
+      min-height: 40px;
+    }
+    .uk-item-top {
+      flex-wrap: wrap;
+    }
+    .uk-item-top select {
+      max-width: none;
+      flex: 1 1 140px;
+    }
+    .uk-save-bar {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .uk-save-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .uk-save-actions .uk-btn-primary,
+    .uk-save-actions .uk-btn-ghost {
+      justify-content: center;
+      min-height: 42px;
+    }
+  }
+  @media (max-width: 340px) {
     .uk-hero-grid { grid-template-columns: 1fr; }
   }
 </style>

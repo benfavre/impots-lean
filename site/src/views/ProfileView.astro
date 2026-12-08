@@ -60,6 +60,7 @@ const t = {
       { layer: 'Exécution isolée', algo: 'unkernel.dev (Linux 7.x)', detail: 'Noyau Linux en WebAssembly sans réseau (COOP/COEP) montant /impots/profile.json en RAM uniquement.' },
     ],
     sandboxCta: 'Ouvrir la sandbox Linux 7.x (unkernel.dev) →',
+    cockpitCta: 'Ouvrir le Cockpit 2026 plein écran →',
     methCta: 'Auditer le code source & les tests PQ →',
   },
   en: {
@@ -115,6 +116,7 @@ const t = {
       { layer: 'Air-Gapped Runtime', algo: 'unkernel.dev (Linux 7.x)', detail: 'Zero-network WebAssembly Linux kernel (COOP/COEP) mounting /impots/profile.json strictly in RAM.' },
     ],
     sandboxCta: 'Open Linux 7.x Sandbox (unkernel.dev) →',
+    cockpitCta: 'Open Full-Page 2026 Cockpit →',
     methCta: 'Inspect source & PQ unit tests →',
   },
   de: {
@@ -150,6 +152,7 @@ const t = {
       { layer: 'Isolierte Laufzeit', algo: 'unkernel.dev (Linux 7.x)', detail: 'WebAssembly-Linux-Kernel ohne Netzwerk (COOP/COEP) mit RAM-Mount.' },
     ],
     sandboxCta: 'Linux 7.x Sandbox (unkernel.dev) öffnen →',
+    cockpitCta: 'Vollbild-Cockpit 2026 öffnen →',
     methCta: 'Quellcode & PQ-Tests prüfen →',
   },
   es: {
@@ -185,6 +188,7 @@ const t = {
       { layer: 'Entorno aislado', algo: 'unkernel.dev (Linux 7.x)', detail: 'Núcleo Linux en WebAssembly sin red (COOP/COEP) montado solo en RAM.' },
     ],
     sandboxCta: 'Abrir sandbox Linux 7.x (unkernel.dev) →',
+    cockpitCta: 'Abrir Cockpit 2026 completo →',
     methCta: 'Auditar código fuente y pruebas PQ →',
   },
 }[lang];
@@ -195,7 +199,11 @@ const t = {
     <div class="page-mast-copy">
       <span class="eyebrow">{t.eyebrow}</span>
       <h1 style="margin-top:6px;">{t.h1}</h1>
-      <p class="lead" style="max-width:60ch; margin-bottom:0;">{t.lead}</p>
+      <p class="lead" style="max-width:60ch; margin-bottom:14px;">{t.lead}</p>
+      <div class="hero-cta-row" style="margin-top:0;">
+        <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{t.cockpitCta}</a>
+        <a href={localePath(lang, '/sandbox')} class="btn btn-ghost">{t.sandboxCta}</a>
+      </div>
     </div>
     <figure class="page-mast-art" aria-hidden="true">
       <img src="/art/plate-profile.webp" alt="" width="760" height="600" decoding="async" style="max-width:295px;" />
