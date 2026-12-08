@@ -32,11 +32,40 @@ const canonicalUrl = `https://impots.dev${localePath(lang, baseRoute)}`;
 const metaDesc = description || t.tagline;
 const ogImage = 'https://impots.dev/og-image.png';
 
+const extraNav = {
+  fr: {
+    profile: 'Profil PQ',
+    profileDesc: 'Coffre fiscal chiffré ML-KEM-1024 + Clé de sécurité FIDO2',
+    sandbox: 'unkernel',
+    sandboxDesc: 'Sandbox Linux 7.x en WebAssembly (unkernel.dev)',
+  },
+  en: {
+    profile: 'PQ Profile',
+    profileDesc: 'ML-KEM-1024 + FIDO2 Security Key encrypted fiscal vault',
+    sandbox: 'unkernel',
+    sandboxDesc: 'Air-gapped Linux 7.x WebAssembly sandbox (unkernel.dev)',
+  },
+  de: {
+    profile: 'PQ-Profil',
+    profileDesc: 'ML-KEM-1024 + FIDO2 verschlüsseltes Steuerprofil',
+    sandbox: 'unkernel',
+    sandboxDesc: 'Linux 7.x WebAssembly Sandbox (unkernel.dev)',
+  },
+  es: {
+    profile: 'Perfil PQ',
+    profileDesc: 'Bóveda fiscal cifrada ML-KEM-1024 + Llave FIDO2',
+    sandbox: 'unkernel',
+    sandboxDesc: 'Sandbox Linux 7.x WebAssembly (unkernel.dev)',
+  },
+}[lang];
+
 const primaryNav = [
   { route: '/cliffs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
   { route: '/bugs', label: t.nav.bugs, desc: nm.descBugs },
   { route: '/bofip', label: t.nav.bofip, desc: nm.descBofip },
   { route: '/plf', label: t.nav.plf, desc: nm.descPlf },
+  { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
+  { route: '/sandbox', label: extraNav.sandbox, desc: extraNav.sandboxDesc },
   { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
 ];
 
@@ -394,6 +423,7 @@ const jsonLd = {
               <li><a href={`${localePath(lang, '/methodology')}#proofs`}>{t.footerProofs}</a></li>
               <li><a href={`${localePath(lang, '/methodology')}#legal`}>{t.footerLegal}</a></li>
               <li><a href="https://github.com/benfavre/impots-lean" target="_blank" rel="noopener noreferrer">GitHub Open Source ↗</a></li>
+              <li><a href="https://unkernel.dev/" target="_blank" rel="noopener noreferrer">unkernel.dev (Linux Wasm) ↗</a></li>
               <li><a href="https://www.legifrance.gouv.fr/" target="_blank" rel="noopener noreferrer">Légifrance / DILA ↗</a></li>
               <li><a href="https://bofip.impots.gouv.fr/" target="_blank" rel="noopener noreferrer">DGFiP BOFiP ↗</a></li>
               <li><a href="https://www.senat.fr/dossier-legislatif/pjlf2027.html" target="_blank" rel="noopener noreferrer">Sénat PLF 2027 ↗</a></li>

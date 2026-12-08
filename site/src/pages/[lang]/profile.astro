@@ -1,0 +1,16 @@
+---
+import ProfileView from '../../views/ProfileView.astro';
+import { LOCALES, type Locale } from '../../i18n/translations';
+
+export function getStaticPaths() {
+  return LOCALES.filter((l): l is Locale => l !== 'fr').map((lang) => ({
+    params: { lang },
+    props: { lang },
+  }));
+}
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+---
+
+<ProfileView lang={lang} />

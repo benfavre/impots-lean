@@ -9,6 +9,8 @@ const BASE_ROUTES = [
   '/cliffs',
   '/bofip',
   '/plf',
+  '/profile',
+  '/sandbox',
   '/methodology',
   ...SIM_CATALOG.map((m) => `/simulateur/${m.slug}`),
 ];

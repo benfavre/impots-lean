@@ -4,8 +4,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "astro dev --host 127.0.0.1 --port 4321",
-    "build": "astro build",
+    "sync-unkernel": "mkdir -p public/unkernel && cp node_modules/unkernel/dist/unkernel.wasm public/unkernel/unkernel.wasm",
+    "postinstall": "bun run sync-unkernel",
+    "dev": "bun run sync-unkernel && astro dev --host 127.0.0.1 --port 4321",
+    "build": "bun run sync-unkernel && astro build",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
     "check": "astro check && bunx svelte-check --tsconfig ./tsconfig.json && bun test"
   },
@@ -14,8 +16,12 @@
     "@fontsource-variable/source-serif-4": "^5.3.2",
     "@fontsource/geist-mono": "^5.3.1",
     "@fontsource/geist-sans": "^5.3.1",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@noble/post-quantum": "^0.7.1",
     "astro": "^5.7.0",
-    "svelte": "^5.25.0"
+    "svelte": "^5.25.0",
+    "unkernel": "^0.3.0-261208-e33fa0c"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",

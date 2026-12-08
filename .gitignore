@@ -8,6 +8,7 @@ lean/.lake/
 site/node_modules/
 site/dist/
 site/.astro/
+site/public/unkernel/*.wasm
 # Secrets & local env files
 .env
 .env.*

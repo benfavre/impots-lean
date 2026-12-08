@@ -1,0 +1,112 @@
+---
+import Layout from '../layouts/Layout.astro';
+import UnkernelWorkspace from '../components/UnkernelWorkspace.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const t = {
+  fr: {
+    title: 'Sandbox Linux 7.x (unkernel.dev) — Exécution fiscale air-gapped',
+    metaDesc: 'Exécutez un véritable noyau Linux 7.x en WebAssembly (unkernel.dev) directement dans votre navigateur avec vos calculs fiscaux vérifiés Lean 4 et votre profil post-quantique monté en RAM.',
+    eyebrow: 'unkernel.dev · Linux 7.x WebAssembly · COOP/COEP',
+    h1: 'Sandbox Linux 7.x en WebAssembly (unkernel.dev)',
+    lead: 'Démarrez un véritable noyau Linux 7.x compilé en WebAssembly directement dans votre navigateur — sans serveur et sans réseau — avec nos preuves Lean 4, nos calculateurs 2026 et votre profil chiffré post-quantique montés dans /impots/.',
+    archTitle: 'Pourquoi associer unkernel.dev et impots.dev ?',
+    cols: [
+      {
+        title: 'Exécution 100 % air-gapped',
+        body: 'Le noyau Linux tourne localement dans votre onglet sans interface réseau (net: off). Aucune donnée fiscale ni aucun calcul ne quitte jamais votre appareil.',
+      },
+      {
+        title: 'Montage 9p RAM-only (/impots/)',
+        body: 'Les preuves .lean et l’audit DILA sont montés en lecture. Si vous déverrouillez votre coffre post-quantique, /impots/profile.json apparaît uniquement en mémoire vive et est effacé dès le verrouillage.',
+      },
+      {
+        title: 'Commandes Linux composables',
+        body: 'Enchaînez impots-calc, impots-audit et impots-pq avec les outils POSIX standards (grep, awk, sha256sum, gzip) pour auditer des scénarios fiscaux reproductibles.',
+      },
+    ],
+    ctaProfile: 'Configurer mon profil chiffré Post-Quantique →',
+  },
+  en: {
+    title: 'Linux 7.x Sandbox (unkernel.dev) — Air-Gapped Fiscal Runtime',
+    metaDesc: 'Boot a real Linux 7.x kernel compiled to WebAssembly via unkernel.dev directly in your browser with Lean 4 proofs, 2026 tax CLI commands, and your Post-Quantum profile mounted in RAM.',
+    eyebrow: 'unkernel.dev · Linux 7.x WebAssembly · COOP/COEP',
+    h1: 'Air-Gapped Linux 7.x Sandbox (unkernel.dev)',
+    lead: 'Boot a real Linux 7.x kernel compiled to WebAssembly directly inside your browser — zero server, zero network — with our Lean 4 proofs, 2026 tax CLI, and your Post-Quantum encrypted profile mounted under /impots/.',
+    archTitle: 'Why pair unkernel.dev with impots.dev?',
+    cols: [
+      {
+        title: '100% Air-Gapped Execution',
+        body: 'The Linux kernel runs locally in your tab with networking disabled. Neither your tax profile nor any audit script ever leaves your machine.',
+      },
+      {
+        title: 'RAM-Only 9p Mount (/impots/)',
+        body: 'Lean 4 source proofs and DILA telemetry mount automatically. When you unlock your Post-Quantum Vault, /impots/profile.json mounts strictly in RAM and is wiped immediately on lock.',
+      },
+      {
+        title: 'Composable POSIX Tax CLI',
+        body: 'Pipe impots-calc, impots-audit, and impots-pq into standard BusyBox/Linux tools (grep, awk, sha256sum, gzip) for reproducible fiscal verification.',
+      },
+    ],
+    ctaProfile: 'Configure Post-Quantum Encrypted Profile →',
+  },
+  de: {
+    title: 'Linux 7.x Sandbox (unkernel.dev) — Lokale Steuer-Laufzeitumgebung',
+    metaDesc: 'Starten Sie einen echten Linux-7.x-Kernel in WebAssembly (unkernel.dev) direkt im Browser mit Lean-4-Beweisen und Post-Quanten-Profil im RAM.',
+    eyebrow: 'unkernel.dev · Linux 7.x WebAssembly · COOP/COEP',
+    h1: 'Linux 7.x WebAssembly Sandbox (unkernel.dev)',
+    lead: 'Starten Sie einen echten Linux-7.x-Kernel direkt im Browser — ohne Server und ohne Netzwerk — mit unseren Lean-4-Beweisen und Ihrem Post-Quanten-Profil unter /impots/.',
+    archTitle: 'Warum unkernel.dev mit impots.dev kombinieren?',
+    cols: [
+      { title: '100 % Air-Gapped', body: 'Der Linux-Kernel läuft lokal ohne Netzwerk. Keine Steuerdaten verlassen jemals Ihr Gerät.' },
+      { title: 'RAM-Only 9p-Mount (/impots/)', body: 'Nach Entsperren Ihres Post-Quanten-Tresors wird /impots/profile.json ausschließlich im Arbeitsspeicher gemountet.' },
+      { title: 'POSIX-Steuer-CLI', body: 'Kombinieren Sie impots-calc, impots-audit und impots-pq mit grep, awk und sha256sum.' },
+    ],
+    ctaProfile: 'Post-Quanten-Profil konfigurieren →',
+  },
+  es: {
+    title: 'Sandbox Linux 7.x (unkernel.dev) — Entorno fiscal local air-gapped',
+    metaDesc: 'Inicia un núcleo Linux 7.x real en WebAssembly (unkernel.dev) en tu navegador con pruebas Lean 4 y tu perfil post-cuántico montado en RAM.',
+    eyebrow: 'unkernel.dev · Linux 7.x WebAssembly · COOP/COEP',
+    h1: 'Sandbox Linux 7.x en WebAssembly (unkernel.dev)',
+    lead: 'Arranca un núcleo Linux 7.x real compilado a WebAssembly directamente en tu navegador — sin servidor ni red — con pruebas Lean 4 y tu perfil post-cuántico montado en /impots/.',
+    archTitle: '¿Por qué integrar unkernel.dev en impots.dev?',
+    cols: [
+      { title: 'Ejecución 100 % air-gapped', body: 'El núcleo Linux se ejecuta localmente sin red. Tus datos fiscales nunca salen de tu dispositivo.' },
+      { title: 'Montaje 9p solo en RAM (/impots/)', body: 'Al desbloquear tu bóveda post-cuántica, /impots/profile.json se monta solo en RAM y se borra al bloquear.' },
+      { title: 'CLI fiscal POSIX', body: 'Combina impots-calc, impots-audit e impots-pq con grep, awk y sha256sum.' },
+    ],
+    ctaProfile: 'Configurar perfil cifrado Post-Cuántico →',
+  },
+}[lang];
+---
+
+<Layout title={t.title} lang={lang} description={t.metaDesc}>
+  <header class="page-mast" style="padding-bottom:16px;">
+    <div class="page-mast-copy">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1 style="margin-top:6px;">{t.h1}</h1>
+      <p class="lead" style="max-width:68ch; margin-bottom:0;">{t.lead}</p>
+    </div>
+  </header>
+
+  <UnkernelWorkspace lang={lang} client:load />
+
+  <section class="meth-section" style="margin-top:40px;">
+    <h2>{t.archTitle}</h2>
+    <div class="editorial-split-3">
+      {t.cols.map((c) => (
+        <div class="editorial-col">
+          <h3 style="margin-top:0;">{c.title}</h3>
+          <p style="margin-bottom:0;">{c.body}</p>
+        </div>
+      ))}
+    </div>
+    <div style="margin-top:18px;">
+      <a href={localePath(lang, '/profile')} class="btn btn-ghost">{t.ctaProfile}</a>
+    </div>
+  </section>
+</Layout>

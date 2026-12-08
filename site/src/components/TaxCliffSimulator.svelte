@@ -33,7 +33,7 @@
     type CircLPF,
     type ModeLPF,
   } from '../lib/tax2026';
-  import { TRANSLATIONS, fmtNum, fmtEur, type Locale } from '../i18n/translations';
+  import { TRANSLATIONS, fmtNum, fmtEur, localePath, type Locale } from '../i18n/translations';
   import { SIM_UI, PROOF_FILE, type SimDomain } from '../i18n/simulators';
   import { SIM_EXTRA } from '../i18n/simExtra';
   import { SIM_NEW4 } from '../i18n/simNew4';
@@ -642,6 +642,14 @@
         </div>
       {/each}
     {/if}
+    <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:grid; gap:6px; font-size:var(--text-xs); font-family:var(--mono);">
+      <a href={localePath(lang, '/profile')} style="color:var(--ink-2); text-decoration:none;">
+        {lang === 'fr' ? 'Coffre PQ + Clé FIDO2 →' : 'PQ Vault + FIDO2 Key →'}
+      </a>
+      <a href={localePath(lang, '/sandbox')} style="color:var(--muted); text-decoration:none;">
+        unkernel.dev Linux 7.x →
+      </a>
+    </div>
   </aside>
 
   <!-- Active Simulator Stage -->

@@ -13,6 +13,8 @@ End-to-end formal verification, statutory defect auditing with per-law Git prove
 - **IR Décote Collision (CGI Art. 197):** Kernel proof of the **43.5% marginal rate spike** at 29,579 €.
 - **IFI Entry Cliff (CGI Art. 964/977):** Kernel proof of the **+1,250.02 € cliff** at 1,300,001 € and **1.95% > 1.50%** décote slope.
 - **Statutory Corpus Audit:** 100% of 7,439 articles verified, including 4 Turkish dotted `İ` (U+0130) typos in live CGI law, 240 Git-traced dangling references to repealed articles, 60 mutual `A ↔ B` circular references, and a 2027-01-01 Sunset Radar tracking 1,210 scheduled expirations.
+- **Post-Quantum Encrypted Fiscal Profile (`/profile/`):** 100% client-side zero-knowledge fiscal vault combining **ML-KEM-1024** (NIST FIPS 203 Level 5) + **X25519** hybrid KEM via HKDF-SHA-512, **AES-256-GCM**, **ML-DSA-87** (NIST FIPS 204) detached signatures, and **WebAuthn FIDO2 Security Key PRF** (YubiKey, Titan, SoloKey, Passkeys) + Scrypt (`N = 32,768`).
+- **Air-Gapped Linux 7.x Wasm Sandbox (`/sandbox/` via [unkernel.dev](https://unkernel.dev/)):** Boots a real Linux 7.x kernel compiled to WebAssembly (`unkernel.wasm`) with `COOP`/`COEP` isolation, mounting `/impots/` (Lean proofs, audit data, and RAM-only unlocked PQ profile) over 9p plus native guest commands `impots-calc`, `impots-audit`, and `impots-pq`.
 
 ## Quick Start
 

@@ -1,0 +1,102 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PQProfileVault from '../components/PQProfileVault.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const t = {
+  fr: {
+    title: 'Profil Fiscal Chiffré Post-Quantique & Clé de Sécurité (ML-KEM-1024 + FIDO2)',
+    metaDesc: 'Saisissez votre profil fiscal 2026 dans un coffre local 100 % hors-ligne protégé par chiffrement hybride post-quantique ML-KEM-1024 (NIST FIPS 203), X25519, AES-256-GCM, ML-DSA-87 et clé de sécurité FIDO2 (WebAuthn PRF).',
+    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · WebAuthn FIDO2 PRF',
+    h1: 'Profil fiscal chiffré Post-Quantique & Clé de sécurité',
+    lead: 'Enregistrez votre situation fiscale 2026 localement dans un coffre zéro-connaissance protégé par chiffrement hybride post-quantique (ML-KEM-1024 + X25519 + AES-256-GCM), signé par ML-DSA-87 et déverrouillé par votre clé matérielle FIDO2 / Passkey.',
+    specTitle: 'Architecture cryptographique vérifiable',
+    specs: [
+      { k: 'Encapsulation hybride', v: 'ML-KEM-1024 (NIST FIPS 203, Niveau 5 / 256 bits PQ) + X25519 ECDH combinés via HKDF-SHA-512 — nouvelle capsule à chaque sauvegarde.' },
+      { k: 'Authenticité post-quantique', v: 'Signature ML-DSA-87 (NIST FIPS 204) vérifiée avant tout déchiffrement sur l’en-tête, l’horodatage, la capsule KEM et le chiffré AES-256-GCM.' },
+      { k: 'Clé de sécurité matérielle', v: 'WebAuthn FIDO2 (YubiKey, Titan, SoloKey, Touch ID, Windows Hello) avec extension PRF matérielle + Scrypt mémoire-dur (N = 32 768).' },
+      { k: 'Zéro serveur & unkernel.dev', v: 'Aucun octets en clair sur le réseau ou localStorage. Stockage IndexedDB chiffré, export .impots-pq.json et montage RAM-only dans la sandbox Linux 7.x unkernel.dev.' },
+    ],
+    sandboxCta: 'Ouvrir la sandbox Linux 7.x (unkernel.dev) →',
+  },
+  en: {
+    title: 'Post-Quantum Encrypted Fiscal Profile & Security Key (ML-KEM-1024 + FIDO2)',
+    metaDesc: 'Store your 2026 French tax profile locally inside a zero-knowledge vault protected by hybrid Post-Quantum ML-KEM-1024 (NIST FIPS 203) + X25519 + AES-256-GCM + ML-DSA-87 and FIDO2 WebAuthn PRF Security Key.',
+    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · WebAuthn FIDO2 PRF',
+    h1: 'Post-Quantum Encrypted Fiscal Profile & Security Key',
+    lead: 'Store your 2026 tax data locally inside a zero-knowledge vault secured by hybrid Post-Quantum ML-KEM-1024 + X25519 + AES-256-GCM encryption, signed with ML-DSA-87, and unlocked via your FIDO2 hardware security key or passkey.',
+    specTitle: 'Verifiable Cryptographic Architecture',
+    specs: [
+      { k: 'Hybrid Post-Quantum KEM', v: 'ML-KEM-1024 (NIST FIPS 203 Level 5) + X25519 combined via HKDF-SHA-512 with fresh ephemeral encapsulation on every save.' },
+      { k: 'Post-Quantum Integrity', v: 'ML-DSA-87 (NIST FIPS 204) detached signature verified before decryption over vault metadata, KEM ciphertext, and AES-256-GCM payload.' },
+      { k: 'Hardware Security Key', v: 'WebAuthn FIDO2 (YubiKey, Titan, SoloKey, Touch ID, Windows Hello) using hardware PRF secret mixed through memory-hard Scrypt (N = 32,768).' },
+      { k: 'Zero Server & unkernel.dev', v: 'Zero plaintext on disk or network. Encrypted-only IndexedDB persistence, portable .impots-pq.json backup, and RAM-only 9p mount inside unkernel.dev.' },
+    ],
+    sandboxCta: 'Open Linux 7.x Sandbox (unkernel.dev) →',
+  },
+  de: {
+    title: 'Post-Quanten-Steuerprofil & Sicherheitsschlüssel (ML-KEM-1024 + FIDO2)',
+    metaDesc: 'Speichern Sie Ihr französisches Steuerprofil 2026 lokal mit ML-KEM-1024 (FIPS 203) + X25519 + AES-256-GCM + ML-DSA-87 und FIDO2-Sicherheitsschlüssel.',
+    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · WebAuthn FIDO2 PRF',
+    h1: 'Post-Quanten-Steuerprofil & FIDO2-Sicherheitsschlüssel',
+    lead: 'Speichern Sie Ihre Steuerdaten 2026 lokal in einem Zero-Knowledge-Tresor mit hybrider Post-Quanten-Verschlüsselung (ML-KEM-1024 + X25519 + AES-256-GCM), ML-DSA-87-Signatur und FIDO2-Hardware-Schlüssel.',
+    specTitle: 'Verifizierbare Kryptographie-Architektur',
+    specs: [
+      { k: 'Hybrides PQ-KEM', v: 'ML-KEM-1024 (FIPS 203 Level 5) + X25519 über HKDF-SHA-512 mit neuer Kapsel bei jeder Speicherung.' },
+      { k: 'Post-Quanten-Signatur', v: 'ML-DSA-87 (FIPS 204) wird vor jeder Entschlüsselung geprüft.' },
+      { k: 'Hardware-Schlüssel', v: 'WebAuthn FIDO2 (YubiKey, Nitrokey, Passkey) mit PRF-Erweiterung + Scrypt (N = 32.768).' },
+      { k: 'Zero Server & unkernel.dev', v: 'Nur verschlüsselt in IndexedDB, portables .impots-pq.json und RAM-only-Mount in unkernel.dev.' },
+    ],
+    sandboxCta: 'Linux 7.x Sandbox (unkernel.dev) öffnen →',
+  },
+  es: {
+    title: 'Perfil Fiscal Cifrado Post-Cuántico y Llave de Seguridad (ML-KEM-1024 + FIDO2)',
+    metaDesc: 'Guarda tu perfil fiscal 2026 localmente en una bóveda cero-conocimiento protegida por ML-KEM-1024 (FIPS 203) + X25519 + AES-256-GCM + ML-DSA-87 y llave FIDO2.',
+    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · WebAuthn FIDO2 PRF',
+    h1: 'Perfil fiscal cifrado Post-Cuántico y Llave de seguridad',
+    lead: 'Guarda tu situación fiscal 2026 localmente en una bóveda cero-conocimiento protegida con cifrado híbrido post-cuántico (ML-KEM-1024 + X25519 + AES-256-GCM), firma ML-DSA-87 y llave física FIDO2 / Passkey.',
+    specTitle: 'Arquitectura criptográfica verificable',
+    specs: [
+      { k: 'KEM Híbrido Post-Cuántico', v: 'ML-KEM-1024 (NIST FIPS 203 Nivel 5) + X25519 combinados vía HKDF-SHA-512 con cápsula nueva en cada guardado.' },
+      { k: 'Integridad Post-Cuántica', v: 'Firma ML-DSA-87 (FIPS 204) verificada antes de descifrar cualquier byte.' },
+      { k: 'Llave de seguridad FIDO2', v: 'WebAuthn FIDO2 (YubiKey, Titan, SoloKey, Passkey) con extensión PRF + Scrypt (N = 32 768).' },
+      { k: 'Cero servidor y unkernel.dev', v: 'Sin texto claro en disco ni red. Persistencia IndexedDB cifrada, copia .impots-pq.json y montaje solo en RAM en unkernel.dev.' },
+    ],
+    sandboxCta: 'Abrir sandbox Linux 7.x (unkernel.dev) →',
+  },
+}[lang];
+---
+
+<Layout title={t.title} lang={lang} description={t.metaDesc}>
+  <header class="page-mast" style="padding-bottom:16px;">
+    <div class="page-mast-copy">
+      <span class="eyebrow">{t.eyebrow}</span>
+      <h1 style="margin-top:6px;">{t.h1}</h1>
+      <p class="lead" style="max-width:68ch; margin-bottom:0;">{t.lead}</p>
+    </div>
+  </header>
+
+  <PQProfileVault lang={lang} client:load />
+
+  <section class="meth-section" style="margin-top:40px;">
+    <h2>{t.specTitle}</h2>
+    <div class="spec-list">
+      {t.specs.map((s) => (
+        <div class="spec-row">
+          <div class="spec-row-head">
+            <h3 style="margin:0;">{s.k}</h3>
+          </div>
+          <div class="spec-row-body">
+            <p style="margin:0;">{s.v}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div style="margin-top:18px;">
+      <a href={localePath(lang, '/sandbox')} class="btn btn-ghost">{t.sandboxCta}</a>
+    </div>
+  </section>
+</Layout>
