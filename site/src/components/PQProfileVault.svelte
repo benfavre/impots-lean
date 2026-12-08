@@ -209,6 +209,7 @@
   let activeTab = $state(0);
   let savedFlash = $state(false);
   let showUnkernel = $state(false);
+  let dragOver = $state(false);
 
   // Reactive 2026 fiscal synthesis when profile is unlocked
   let synth = $derived.by(() => {
@@ -405,9 +406,7 @@
     URL.revokeObjectURL(url);
   }
 
-  async function handleImportFile(ev: Event) {
-    const input = ev.currentTarget as HTMLInputElement;
-    const file = input.files?.[0];
+  async function importVaultFile(file: File | null | undefined) {
     if (!file) return;
     errorMsg = '';
     try {
@@ -420,9 +419,19 @@
       sigValid = true;
     } catch (e: any) {
       errorMsg = e?.message || String(e);
-    } finally {
-      input.value = '';
     }
+  }
+
+  async function handleImportFile(ev: Event) {
+    const input = ev.currentTarget as HTMLInputElement;
+    await importVaultFile(input.files?.[0]);
+    input.value = '';
+  }
+
+  async function handleDrop(ev: DragEvent) {
+    ev.preventDefault();
+    dragOver = false;
+    await importVaultFile(ev.dataTransfer?.files?.[0]);
   }
 
   async function handleDelete() {
@@ -447,8 +456,8 @@
       <p class="notice-banner" style="border-color:var(--red); color:var(--red);">{errorMsg}</p>
     {/if}
 
-    <div class="editorial-split-2">
-      <div class="editorial-col">
+    <div class="pq-setup-grid">
+      <div class="pq-setup-primary">
         <span class="eyebrow" style="color:var(--green);">
           Option 1 · Browser Passkey / FIDO2 + ML-KEM-1024
         </span>
@@ -457,28 +466,48 @@
             {t.passkeyDetected}
           </div>
         {/if}
-        <div class="controls" style="margin-top:12px; gap:8px;">
+        <div class="pq-mode-seg" role="tablist" style="margin-top:14px;">
           <button
             type="button"
-            class="pill"
+            role="tab"
+            aria-selected={authKind === 'passkey'}
+            class="pq-mode-btn"
             class:active={authKind === 'passkey'}
             onclick={() => { authKind = 'passkey'; pendingWebAuthnMeta = null; keyLabel = 'Passkey impots.dev'; }}
           >
-            {lang === 'fr' ? 'Passkey navigateur' : lang === 'de' ? 'Browser-Passkey' : lang === 'es' ? 'Passkey navegador' : 'Browser Passkey'}
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" />
+              <path d="M14 13.12c0 2.38 0 6.38-1 8.88" />
+              <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" />
+              <path d="M2 12a10 10 0 0 1 18-6" />
+              <path d="M2 16h.01" />
+              <path d="M21.8 16c.2-2 .131-5.354 0-6" />
+              <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" />
+              <path d="M8.65 22c.21-.66.45-1.32.57-2" />
+              <path d="M9 6.8a6 6 0 0 1 9 5.2v2" />
+            </svg>
+            <span>{lang === 'fr' ? 'Passkey navigateur' : lang === 'de' ? 'Browser-Passkey' : lang === 'es' ? 'Passkey navegador' : 'Browser Passkey'}</span>
           </button>
           <button
             type="button"
-            class="pill"
+            role="tab"
+            aria-selected={authKind === 'security-key'}
+            class="pq-mode-btn"
             class:active={authKind === 'security-key'}
             onclick={() => { authKind = 'security-key'; pendingWebAuthnMeta = null; keyLabel = 'YubiKey / FIDO2 impots.dev'; }}
           >
-            {lang === 'fr' ? 'Clé USB / NFC' : lang === 'de' ? 'USB- / NFC-Schlüssel' : lang === 'es' ? 'Llave USB / NFC' : 'USB / NFC Key'}
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="7.5" cy="15.5" r="5.5" />
+              <path d="m21 2-9.6 9.6" />
+              <path d="m15.5 7.5 3 3L22 7l-3-3" />
+            </svg>
+            <span>{lang === 'fr' ? 'Clé USB / NFC' : lang === 'de' ? 'USB- / NFC-Schlüssel' : lang === 'es' ? 'Llave USB / NFC' : 'USB / NFC Key'}</span>
           </button>
         </div>
-        <p class="muted" style="font-size:var(--text-xs); margin:4px 0 0;">
+        <p class="muted" style="font-size:var(--text-xs); margin:8px 0 0; line-height:1.45;">
           {authKind === 'passkey' ? t.modePasskey : t.modeSecKey}
         </p>
-        <div class="sim-form-grid" style="grid-template-columns:1fr; margin-top:12px;">
+        <div class="sim-form-grid" style="grid-template-columns:1fr; margin-top:14px;">
           <div class="sim-field">
             <label class="sim-field-lbl" for="pq-key-lbl">{t.keyLabel}</label>
             <input id="pq-key-lbl" type="text" bind:value={keyLabel} />
@@ -491,7 +520,7 @@
         <button
           type="button"
           class="btn btn-primary"
-          style="margin-top:14px;"
+          style="margin-top:16px; width:100%; justify-content:center;"
           disabled={busy || !passkeyCaps.webauthn}
           onclick={handleCreateWithSecurityKey}
         >
@@ -505,23 +534,38 @@
         </button>
       </div>
 
-      <div class="editorial-col">
-        <span class="eyebrow">Option 2 · Scrypt + ML-KEM-1024 / Import</span>
+      <div class="pq-setup-secondary">
+        <span class="eyebrow">Option 2 · Scrypt + ML-KEM-1024</span>
         <div class="sim-form-grid" style="grid-template-columns:1fr; margin-top:12px;">
           <div class="sim-field">
             <label class="sim-field-lbl" for="pq-pass-only">{t.passOnly}</label>
             <input id="pq-pass-only" type="password" bind:value={passphrase} autocomplete="new-password" />
           </div>
         </div>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
-          <button type="button" class="btn btn-ghost" disabled={busy} onclick={handleCreatePassphraseOnly}>
-            {busy ? '…' : t.btnCreatePass}
-          </button>
-          <label class="btn btn-ghost" style="cursor:pointer;">
-            {t.btnImport}
-            <input type="file" accept=".json,.impots-pq.json" onchange={handleImportFile} hidden />
-          </label>
+        <button type="button" class="btn btn-ghost" style="margin-top:14px; width:100%; justify-content:center;" disabled={busy} onclick={handleCreatePassphraseOnly}>
+          {busy ? '…' : t.btnCreatePass}
+        </button>
+
+        <div class="pq-restore-divider">
+          <span>{lang === 'fr' ? 'ou restaurer une sauvegarde chiffrée' : lang === 'de' ? 'oder verschlüsseltes Backup laden' : lang === 'es' ? 'o restaurar copia cifrada' : 'or restore an encrypted backup'}</span>
         </div>
+
+        <label
+          class="pq-dropzone"
+          class:is-over={dragOver}
+          ondragover={(e) => { e.preventDefault(); dragOver = true; }}
+          ondragleave={() => (dragOver = false)}
+          ondrop={handleDrop}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <span>{t.btnImport}</span>
+          <span class="pq-drop-sub">.impots-pq.json · ML-DSA-87 vérifié</span>
+          <input type="file" accept=".json,.impots-pq.json" onchange={handleImportFile} hidden />
+        </label>
       </div>
     </div>
   </section>
@@ -836,6 +880,110 @@
 {/if}
 
 <style>
+  .pq-setup-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+  @media (max-width: 820px) {
+    .pq-setup-grid { grid-template-columns: 1fr; }
+  }
+  .pq-setup-primary {
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+    border-left: 2.5px solid var(--blue);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .pq-setup-secondary {
+    padding: 20px 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-2);
+  }
+  .pq-mode-seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .pq-mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-soft);
+    font-family: var(--sans);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .pq-mode-btn:hover {
+    color: var(--text);
+    background: var(--surface);
+  }
+  .pq-mode-btn.active {
+    background: var(--surface);
+    color: var(--blue);
+    border-color: var(--border);
+    box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.12);
+  }
+  .pq-restore-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 14px;
+    color: var(--muted);
+    font-size: var(--text-2xs);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .pq-restore-divider::before,
+  .pq-restore-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .pq-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 18px 14px;
+    border-radius: var(--radius);
+    border: 1px dashed var(--border-hi);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .pq-dropzone:hover,
+  .pq-dropzone.is-over {
+    border-color: var(--blue);
+    background: rgba(0, 0, 145, 0.04);
+    color: var(--blue);
+  }
+  .pq-drop-sub {
+    font-family: var(--mono);
+    font-size: var(--text-2xs);
+    font-weight: 400;
+    color: var(--muted);
+  }
   .pq-danger-btn {
     padding: 8px 12px;
     border-radius: 8px;

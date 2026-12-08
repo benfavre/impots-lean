@@ -8,95 +8,289 @@ const { lang } = Astro.props;
 
 const t = {
   fr: {
-    title: 'Profil Fiscal Chiffré Post-Quantique & Clé de Sécurité (ML-KEM-1024 + FIDO2)',
-    metaDesc: 'Saisissez votre profil fiscal 2026 dans un coffre local 100 % hors-ligne protégé par chiffrement hybride post-quantique ML-KEM-1024 (NIST FIPS 203), X25519, AES-256-GCM, ML-DSA-87 et clé de sécurité FIDO2 (WebAuthn PRF).',
-    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · WebAuthn FIDO2 PRF',
-    h1: 'Profil fiscal chiffré Post-Quantique & Clé de sécurité',
-    lead: 'Enregistrez votre situation fiscale 2026 localement dans un coffre zéro-connaissance protégé par chiffrement hybride post-quantique (ML-KEM-1024 + X25519 + AES-256-GCM), signé par ML-DSA-87 et déverrouillé par votre clé matérielle FIDO2 / Passkey.',
-    specTitle: 'Architecture cryptographique vérifiable',
+    title: 'Profil Fiscal Chiffré Post-Quantique & Passkey / Clé de Sécurité',
+    metaDesc: 'Saisissez votre profil fiscal 2026 dans un coffre local 100 % hors-ligne protégé par ML-KEM-1024 (NIST FIPS 203), X25519, AES-256-GCM, ML-DSA-87 et Passkey navigateur ou clé de sécurité FIDO2.',
+    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · PASSKEYS & FIDO2',
+    h1: 'Profil fiscal chiffré Post-Quantique',
+    lead: 'Centralisez votre situation fiscale 2026 dans un coffre zéro-connaissance 100 % local : chiffrement hybride post-quantique, signature ML-DSA-87 et déverrouillage par Passkey navigateur ou clé matérielle FIDO2.',
+    stats: [
+      { num: 'ML-KEM-1024', title: 'NIST FIPS 203 · Niveau 5', sub: 'Encapsulation hybride + X25519 (1 568 octets)' },
+      { num: 'ML-DSA-87', title: 'NIST FIPS 204 · Intégrité', sub: 'Signature post-quantique vérifiée avant déchiffrement' },
+      { num: 'Passkey', title: 'WebAuthn FIDO2 + PRF', sub: 'Touch ID, Windows Hello, iCloud, 1Password, YubiKey' },
+      { num: '0 octet', title: 'Envoyé au serveur', sub: 'IndexedDB chiffré · montage RAM-only unkernel.dev' },
+    ],
+    flowEyebrow: 'Explication visuelle · Zéro-connaissance',
+    flowTitle: 'Comment vos données sont protégées, étape par étape',
+    flowSub: 'Chaque sauvegarde exécute une chaîne cryptographique complète dans votre navigateur — aucun secret ni profil en clair ne touche le réseau ou un serveur.',
+    steps: [
+      {
+        num: '01',
+        meta: 'WebAuthn PRF · Scrypt N=32 768',
+        title: 'Passkey ou Clé FIDO2',
+        body: 'Votre Passkey navigateur ou clé USB/NFC dérive un secret matériel PRF qui ne quitte jamais l’authentificateur, étiré par Scrypt mémoire-dur pour former la clé maîtresse (KEK).',
+      },
+      {
+        num: '02',
+        meta: 'ML-KEM-1024 + X25519 → HKDF',
+        title: 'Encapsulation Hybride PQ',
+        body: 'À chaque sauvegarde, une capsule post-quantique FIPS 203 (1 568 o) et une clé X25519 éphémère sont combinées via HKDF-SHA-512 pour créer une clé de session unique (DEK).',
+      },
+      {
+        num: '03',
+        meta: 'AES-256-GCM + ML-DSA-87',
+        title: 'Scellement & Signature',
+        body: 'Votre profil JSON est chiffré en AES-256-GCM (IV 96 bits + AAD authentifié) puis scellé par une signature ML-DSA-87 (4 627 o) qui bloque toute falsification avant déchiffrement.',
+      },
+      {
+        num: '04',
+        meta: 'IndexedDB · RAM unkernel.dev',
+        title: 'Coffre Local & Air-Gap',
+        body: 'Seule l’enveloppe chiffrée réside dans IndexedDB (ou en fichier .impots-pq.json). Dans unkernel.dev, /impots/profile.json vit uniquement en RAM et est remis à zéro au verrouillage.',
+      },
+    ],
+    specTitle: 'Spécification cryptographique vérifiable (impots-pq-v1)',
+    colLayer: 'Couche',
+    colAlgo: 'Standard / Primitives',
+    colDetail: 'Paramètres exacts & garanties',
     specs: [
-      { k: 'Encapsulation hybride', v: 'ML-KEM-1024 (NIST FIPS 203, Niveau 5 / 256 bits PQ) + X25519 ECDH combinés via HKDF-SHA-512 — nouvelle capsule à chaque sauvegarde.' },
-      { k: 'Authenticité post-quantique', v: 'Signature ML-DSA-87 (NIST FIPS 204) vérifiée avant tout déchiffrement sur l’en-tête, l’horodatage, la capsule KEM et le chiffré AES-256-GCM.' },
-      { k: 'Clé de sécurité matérielle', v: 'WebAuthn FIDO2 (YubiKey, Titan, SoloKey, Touch ID, Windows Hello) avec extension PRF matérielle + Scrypt mémoire-dur (N = 32 768).' },
-      { k: 'Zéro serveur & unkernel.dev', v: 'Aucun octets en clair sur le réseau ou localStorage. Stockage IndexedDB chiffré, export .impots-pq.json et montage RAM-only dans la sandbox Linux 7.x unkernel.dev.' },
+      { layer: 'Échange de clés hybride', algo: 'ML-KEM-1024 + X25519', detail: 'NIST FIPS 203 (PK 1 568 o · CT 1 568 o) combiné à X25519 (32 o) via HKDF-SHA-512 — résiste si l’une des deux familles casse.' },
+      { layer: 'Signature & Authenticité', algo: 'ML-DSA-87 (FIPS 204)', detail: 'Clé publique 2 592 o · signature 4 627 o sur le condensat SHA-512 (en-tête + date + capsule KEM + IV + chiffré).' },
+      { layer: 'Chiffrement des données', algo: 'AES-256-GCM (WebCrypto)', detail: 'IV aléatoire 96 bits neuf à chaque écriture + AAD liant version, empreinte SHA-256 et horodatage.' },
+      { layer: 'Protection des clés privées', algo: 'WebAuthn PRF + Scrypt', detail: 'Passkey découvrable (residentKey) ou clé FIDO2 + Scrypt (N = 32 768, r = 8, p = 1) → KEK AES-256-GCM.' },
+      { layer: 'Exécution isolée', algo: 'unkernel.dev (Linux 7.x)', detail: 'Noyau Linux en WebAssembly sans réseau (COOP/COEP) montant /impots/profile.json en RAM uniquement.' },
     ],
     sandboxCta: 'Ouvrir la sandbox Linux 7.x (unkernel.dev) →',
+    methCta: 'Auditer le code source & les tests PQ →',
   },
   en: {
-    title: 'Post-Quantum Encrypted Fiscal Profile & Security Key (ML-KEM-1024 + FIDO2)',
-    metaDesc: 'Store your 2026 French tax profile locally inside a zero-knowledge vault protected by hybrid Post-Quantum ML-KEM-1024 (NIST FIPS 203) + X25519 + AES-256-GCM + ML-DSA-87 and FIDO2 WebAuthn PRF Security Key.',
-    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · WebAuthn FIDO2 PRF',
-    h1: 'Post-Quantum Encrypted Fiscal Profile & Security Key',
-    lead: 'Store your 2026 tax data locally inside a zero-knowledge vault secured by hybrid Post-Quantum ML-KEM-1024 + X25519 + AES-256-GCM encryption, signed with ML-DSA-87, and unlocked via your FIDO2 hardware security key or passkey.',
-    specTitle: 'Verifiable Cryptographic Architecture',
+    title: 'Post-Quantum Encrypted Fiscal Profile & Passkey / Security Key',
+    metaDesc: 'Store your 2026 French tax profile locally in a zero-knowledge vault secured by ML-KEM-1024 (NIST FIPS 203), X25519, AES-256-GCM, ML-DSA-87, and Browser Passkeys or FIDO2 Security Keys.',
+    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · PASSKEYS & FIDO2',
+    h1: 'Post-Quantum Encrypted Fiscal Profile',
+    lead: 'Keep your 2026 tax data strictly on-device inside a zero-knowledge vault protected by hybrid Post-Quantum encryption, ML-DSA-87 signatures, and your Browser Passkey or FIDO2 hardware key.',
+    stats: [
+      { num: 'ML-KEM-1024', title: 'NIST FIPS 203 · Level 5', sub: 'Hybrid KEM + X25519 (1,568-byte capsule)' },
+      { num: 'ML-DSA-87', title: 'NIST FIPS 204 · Integrity', sub: 'Post-quantum signature verified before decrypt' },
+      { num: 'Passkey', title: 'WebAuthn FIDO2 + PRF', sub: 'Touch ID, Windows Hello, iCloud, 1Password, YubiKey' },
+      { num: '0 bytes', title: 'Sent to any server', sub: 'Encrypted IndexedDB · RAM-only unkernel.dev mount' },
+    ],
+    flowEyebrow: 'Visual Walkthrough · Zero-Knowledge Pipeline',
+    flowTitle: 'How your fiscal data is protected, step by step',
+    flowSub: 'Every save executes a full hybrid post-quantum cryptographic pipeline locally in your browser — zero plaintext ever touches the network or any server.',
+    steps: [
+      {
+        num: '01',
+        meta: 'WebAuthn PRF · Scrypt N=32,768',
+        title: 'Passkey or FIDO2 Key',
+        body: 'Your Browser Passkey or USB/NFC key derives a hardware-bound PRF secret that never leaves the authenticator, stretched via memory-hard Scrypt into the master KEK.',
+      },
+      {
+        num: '02',
+        meta: 'ML-KEM-1024 + X25519 → HKDF',
+        title: 'Hybrid PQ Encapsulation',
+        body: 'Each save generates a fresh FIPS 203 ML-KEM-1024 capsule (1,568 B) and ephemeral X25519 key combined via HKDF-SHA-512 into a unique per-save AES-256 DEK.',
+      },
+      {
+        num: '03',
+        meta: 'AES-256-GCM + ML-DSA-87',
+        title: 'Authenticated Seal',
+        body: 'Your profile JSON is encrypted with AES-256-GCM (fresh 96-bit IV + bound AAD) and sealed with a 4,627-byte ML-DSA-87 signature checked before decryption.',
+      },
+      {
+        num: '04',
+        meta: 'IndexedDB · unkernel.dev RAM',
+        title: 'Local Vault & Air-Gap',
+        body: 'Only ciphertext is written to IndexedDB (or exported as .impots-pq.json). Inside unkernel.dev, /impots/profile.json lives purely in RAM and is zeroed on lock.',
+      },
+    ],
+    specTitle: 'Verifiable Cryptographic Specification (impots-pq-v1)',
+    colLayer: 'Layer',
+    colAlgo: 'Standard / Primitives',
+    colDetail: 'Exact parameters & security guarantees',
     specs: [
-      { k: 'Hybrid Post-Quantum KEM', v: 'ML-KEM-1024 (NIST FIPS 203 Level 5) + X25519 combined via HKDF-SHA-512 with fresh ephemeral encapsulation on every save.' },
-      { k: 'Post-Quantum Integrity', v: 'ML-DSA-87 (NIST FIPS 204) detached signature verified before decryption over vault metadata, KEM ciphertext, and AES-256-GCM payload.' },
-      { k: 'Hardware Security Key', v: 'WebAuthn FIDO2 (YubiKey, Titan, SoloKey, Touch ID, Windows Hello) using hardware PRF secret mixed through memory-hard Scrypt (N = 32,768).' },
-      { k: 'Zero Server & unkernel.dev', v: 'Zero plaintext on disk or network. Encrypted-only IndexedDB persistence, portable .impots-pq.json backup, and RAM-only 9p mount inside unkernel.dev.' },
+      { layer: 'Hybrid Key Exchange', algo: 'ML-KEM-1024 + X25519', detail: 'NIST FIPS 203 (1,568 B PK / CT) combined with X25519 (32 B) via HKDF-SHA-512 — holds even if one family breaks.' },
+      { layer: 'Post-Quantum Signature', algo: 'ML-DSA-87 (FIPS 204)', detail: '2,592 B public key · 4,627 B detached signature over SHA-512(header + timestamp + KEM CT + IV + ciphertext).' },
+      { layer: 'Data Encryption', algo: 'AES-256-GCM (WebCrypto)', detail: 'Fresh 96-bit CSPRNG IV per write + authenticated AAD binding version, fingerprint, and timestamp.' },
+      { layer: 'Private Key Wrapping', algo: 'WebAuthn PRF + Scrypt', detail: 'Discoverable Browser Passkey or FIDO2 key + Scrypt (N = 32,768, r = 8, p = 1) → AES-256-GCM KEK.' },
+      { layer: 'Air-Gapped Runtime', algo: 'unkernel.dev (Linux 7.x)', detail: 'Zero-network WebAssembly Linux kernel (COOP/COEP) mounting /impots/profile.json strictly in RAM.' },
     ],
     sandboxCta: 'Open Linux 7.x Sandbox (unkernel.dev) →',
+    methCta: 'Inspect source & PQ unit tests →',
   },
   de: {
-    title: 'Post-Quanten-Steuerprofil & Sicherheitsschlüssel (ML-KEM-1024 + FIDO2)',
-    metaDesc: 'Speichern Sie Ihr französisches Steuerprofil 2026 lokal mit ML-KEM-1024 (FIPS 203) + X25519 + AES-256-GCM + ML-DSA-87 und FIDO2-Sicherheitsschlüssel.',
-    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · WebAuthn FIDO2 PRF',
-    h1: 'Post-Quanten-Steuerprofil & FIDO2-Sicherheitsschlüssel',
-    lead: 'Speichern Sie Ihre Steuerdaten 2026 lokal in einem Zero-Knowledge-Tresor mit hybrider Post-Quanten-Verschlüsselung (ML-KEM-1024 + X25519 + AES-256-GCM), ML-DSA-87-Signatur und FIDO2-Hardware-Schlüssel.',
-    specTitle: 'Verifizierbare Kryptographie-Architektur',
+    title: 'Post-Quanten-Steuerprofil & Passkey / Sicherheitsschlüssel',
+    metaDesc: 'Speichern Sie Ihr Steuerprofil 2026 lokal mit ML-KEM-1024 (FIPS 203), X25519, AES-256-GCM, ML-DSA-87 und Browser-Passkey oder FIDO2-Schlüssel.',
+    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · PASSKEYS & FIDO2',
+    h1: 'Post-Quanten-Steuerprofil',
+    lead: 'Speichern Sie Ihre Steuerdaten 2026 lokal in einem Zero-Knowledge-Tresor mit hybrider Post-Quanten-Verschlüsselung, ML-DSA-87-Signatur und Browser-Passkey oder FIDO2-Schlüssel.',
+    stats: [
+      { num: 'ML-KEM-1024', title: 'NIST FIPS 203 · Level 5', sub: 'Hybrides KEM + X25519 (1.568 Bytes)' },
+      { num: 'ML-DSA-87', title: 'NIST FIPS 204 · Integrität', sub: 'Signatur vor jeder Entschlüsselung geprüft' },
+      { num: 'Passkey', title: 'WebAuthn FIDO2 + PRF', sub: 'Touch ID, Windows Hello, iCloud, 1Password, YubiKey' },
+      { num: '0 Bytes', title: 'An Server gesendet', sub: 'Verschlüsseltes IndexedDB · RAM-only unkernel.dev' },
+    ],
+    flowEyebrow: 'Visuelle Erklärung · Zero-Knowledge',
+    flowTitle: 'Wie Ihre Daten Schritt für Schritt geschützt werden',
+    flowSub: 'Jedes Speichern durchläuft lokal im Browser eine vollständige Post-Quanten-Kryptographie-Kette — kein Klartext verlässt jemals Ihr Gerät.',
+    steps: [
+      { num: '01', meta: 'WebAuthn PRF · Scrypt N=32.768', title: 'Passkey / FIDO2-Schlüssel', body: 'Ihre Browser-Passkey oder Ihr USB-Schlüssel leitet lokal ein PRF-Geheimnis ab, das mit Scrypt zur Master-KEK verstärkt wird.' },
+      { num: '02', meta: 'ML-KEM-1024 + X25519 → HKDF', title: 'Hybride PQ-Kapselung', body: 'Bei jedem Speichern erzeugen ML-KEM-1024 (1.568 B) und X25519 über HKDF-SHA-512 einen neuen Sitzungsschlüssel (DEK).' },
+      { num: '03', meta: 'AES-256-GCM + ML-DSA-87', title: 'Versiegelung & Signatur', body: 'Ihr Profil wird mit AES-256-GCM verschlüsselt und mit einer 4.627-Byte ML-DSA-87-Signatur gegen Manipulation geschützt.' },
+      { num: '04', meta: 'IndexedDB · unkernel.dev RAM', title: 'Lokaler Tresor & Air-Gap', body: 'Nur Geheimtext landet in IndexedDB (.impots-pq.json). In unkernel.dev existiert /impots/profile.json ausschließlich im RAM.' },
+    ],
+    specTitle: 'Verifizierbare Kryptographie-Spezifikation (impots-pq-v1)',
+    colLayer: 'Schicht',
+    colAlgo: 'Standard / Primitiv',
+    colDetail: 'Exakte Parameter & Sicherheitsgarantien',
     specs: [
-      { k: 'Hybrides PQ-KEM', v: 'ML-KEM-1024 (FIPS 203 Level 5) + X25519 über HKDF-SHA-512 mit neuer Kapsel bei jeder Speicherung.' },
-      { k: 'Post-Quanten-Signatur', v: 'ML-DSA-87 (FIPS 204) wird vor jeder Entschlüsselung geprüft.' },
-      { k: 'Hardware-Schlüssel', v: 'WebAuthn FIDO2 (YubiKey, Nitrokey, Passkey) mit PRF-Erweiterung + Scrypt (N = 32.768).' },
-      { k: 'Zero Server & unkernel.dev', v: 'Nur verschlüsselt in IndexedDB, portables .impots-pq.json und RAM-only-Mount in unkernel.dev.' },
+      { layer: 'Hybrides KEM', algo: 'ML-KEM-1024 + X25519', detail: 'NIST FIPS 203 (1.568 B PK/CT) + X25519 (32 B) über HKDF-SHA-512.' },
+      { layer: 'PQ-Signatur', algo: 'ML-DSA-87 (FIPS 204)', detail: '2.592 B Public Key · 4.627 B Signatur über SHA-512-Transkript.' },
+      { layer: 'Datenverschlüsselung', algo: 'AES-256-GCM (WebCrypto)', detail: 'Frischer 96-Bit-IV + gebundene AAD.' },
+      { layer: 'Schlüsselschutz', algo: 'WebAuthn PRF + Scrypt', detail: 'Browser-Passkey / FIDO2 + Scrypt (N = 32.768, r = 8, p = 1).' },
+      { layer: 'Isolierte Laufzeit', algo: 'unkernel.dev (Linux 7.x)', detail: 'WebAssembly-Linux-Kernel ohne Netzwerk (COOP/COEP) mit RAM-Mount.' },
     ],
     sandboxCta: 'Linux 7.x Sandbox (unkernel.dev) öffnen →',
+    methCta: 'Quellcode & PQ-Tests prüfen →',
   },
   es: {
-    title: 'Perfil Fiscal Cifrado Post-Cuántico y Llave de Seguridad (ML-KEM-1024 + FIDO2)',
-    metaDesc: 'Guarda tu perfil fiscal 2026 localmente en una bóveda cero-conocimiento protegida por ML-KEM-1024 (FIPS 203) + X25519 + AES-256-GCM + ML-DSA-87 y llave FIDO2.',
-    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · WebAuthn FIDO2 PRF',
-    h1: 'Perfil fiscal cifrado Post-Cuántico y Llave de seguridad',
-    lead: 'Guarda tu situación fiscal 2026 localmente en una bóveda cero-conocimiento protegida con cifrado híbrido post-cuántico (ML-KEM-1024 + X25519 + AES-256-GCM), firma ML-DSA-87 y llave física FIDO2 / Passkey.',
-    specTitle: 'Arquitectura criptográfica verificable',
+    title: 'Perfil Fiscal Cifrado Post-Cuántico y Passkey / Llave de Seguridad',
+    metaDesc: 'Guarda tu perfil fiscal 2026 localmente en una bóveda cero-conocimiento protegida por ML-KEM-1024 (FIPS 203), X25519, AES-256-GCM, ML-DSA-87 y Passkey o llave FIDO2.',
+    eyebrow: 'NIST FIPS 203 ML-KEM-1024 · X25519 · FIPS 204 ML-DSA-87 · PASSKEYS & FIDO2',
+    h1: 'Perfil fiscal cifrado Post-Cuántico',
+    lead: 'Guarda tu situación fiscal 2026 localmente en una bóveda cero-conocimiento con cifrado híbrido post-cuántico, firma ML-DSA-87 y desbloqueo por Passkey del navegador o llave FIDO2.',
+    stats: [
+      { num: 'ML-KEM-1024', title: 'NIST FIPS 203 · Nivel 5', sub: 'KEM híbrido + X25519 (1 568 bytes)' },
+      { num: 'ML-DSA-87', title: 'NIST FIPS 204 · Integridad', sub: 'Firma verificada antes de descifrar' },
+      { num: 'Passkey', title: 'WebAuthn FIDO2 + PRF', sub: 'Touch ID, Windows Hello, iCloud, 1Password, YubiKey' },
+      { num: '0 bytes', title: 'Enviados al servidor', sub: 'IndexedDB cifrado · montaje RAM unkernel.dev' },
+    ],
+    flowEyebrow: 'Explicación visual · Cero conocimiento',
+    flowTitle: 'Cómo se protegen tus datos, paso a paso',
+    flowSub: 'Cada guardado ejecuta toda la cadena criptográfica post-cuántica en tu navegador — ningún dato en texto claro sale de tu dispositivo.',
+    steps: [
+      { num: '01', meta: 'WebAuthn PRF · Scrypt N=32 768', title: 'Passkey o Llave FIDO2', body: 'Tu Passkey del navegador o llave USB deriva un secreto PRF hardware que se estira con Scrypt para generar la clave maestra (KEK).' },
+      { num: '02', meta: 'ML-KEM-1024 + X25519 → HKDF', title: 'Encapsulación Híbrida PQ', body: 'Cada guardado genera una cápsula FIPS 203 (1 568 B) y una clave X25519 efímera combinadas vía HKDF-SHA-512 en una DEK única.' },
+      { num: '03', meta: 'AES-256-GCM + ML-DSA-87', title: 'Sellado y Firma', body: 'Tu perfil JSON se cifra en AES-256-GCM (IV 96 bits + AAD) y se sella con una firma ML-DSA-87 de 4 627 bytes verificada antes de descifrar.' },
+      { num: '04', meta: 'IndexedDB · RAM unkernel.dev', title: 'Bóveda Local y Air-Gap', body: 'Solo el texto cifrado se guarda en IndexedDB (.impots-pq.json). En unkernel.dev, /impots/profile.json vive solo en RAM y se borra al bloquear.' },
+    ],
+    specTitle: 'Especificación criptográfica verificable (impots-pq-v1)',
+    colLayer: 'Capa',
+    colAlgo: 'Estándar / Primitivas',
+    colDetail: 'Parámetros exactos y garantías',
     specs: [
-      { k: 'KEM Híbrido Post-Cuántico', v: 'ML-KEM-1024 (NIST FIPS 203 Nivel 5) + X25519 combinados vía HKDF-SHA-512 con cápsula nueva en cada guardado.' },
-      { k: 'Integridad Post-Cuántica', v: 'Firma ML-DSA-87 (FIPS 204) verificada antes de descifrar cualquier byte.' },
-      { k: 'Llave de seguridad FIDO2', v: 'WebAuthn FIDO2 (YubiKey, Titan, SoloKey, Passkey) con extensión PRF + Scrypt (N = 32 768).' },
-      { k: 'Cero servidor y unkernel.dev', v: 'Sin texto claro en disco ni red. Persistencia IndexedDB cifrada, copia .impots-pq.json y montaje solo en RAM en unkernel.dev.' },
+      { layer: 'KEM Híbrido', algo: 'ML-KEM-1024 + X25519', detail: 'NIST FIPS 203 (1 568 B PK/CT) + X25519 (32 B) vía HKDF-SHA-512.' },
+      { layer: 'Firma Post-Cuántica', algo: 'ML-DSA-87 (FIPS 204)', detail: 'Clave pública 2 592 B · firma 4 627 B sobre SHA-512 del sobre completo.' },
+      { layer: 'Cifrado de datos', algo: 'AES-256-GCM (WebCrypto)', detail: 'IV aleatorio de 96 bits por escritura + AAD vinculado.' },
+      { layer: 'Envoltura de claves', algo: 'WebAuthn PRF + Scrypt', detail: 'Passkey descubrible o llave FIDO2 + Scrypt (N = 32 768, r = 8, p = 1).' },
+      { layer: 'Entorno aislado', algo: 'unkernel.dev (Linux 7.x)', detail: 'Núcleo Linux en WebAssembly sin red (COOP/COEP) montado solo en RAM.' },
     ],
     sandboxCta: 'Abrir sandbox Linux 7.x (unkernel.dev) →',
+    methCta: 'Auditar código fuente y pruebas PQ →',
   },
 }[lang];
 ---
 
 <Layout title={t.title} lang={lang} description={t.metaDesc}>
-  <header class="page-mast" style="padding-bottom:16px;">
+  <header class="page-mast">
     <div class="page-mast-copy">
       <span class="eyebrow">{t.eyebrow}</span>
       <h1 style="margin-top:6px;">{t.h1}</h1>
-      <p class="lead" style="max-width:68ch; margin-bottom:0;">{t.lead}</p>
+      <p class="lead" style="max-width:60ch; margin-bottom:0;">{t.lead}</p>
     </div>
+    <figure class="page-mast-art" aria-hidden="true">
+      <img src="/art/plate-profile.webp" alt="" width="760" height="600" decoding="async" style="max-width:295px;" />
+    </figure>
   </header>
 
-  <PQProfileVault lang={lang} client:load />
+  <section class="stat-strip" aria-label="Post-Quantum security metrics" style="margin-top:16px;">
+    {t.stats.map((st) => (
+      <div class="stat-cell">
+        <div class="stat-num" style="font-size:clamp(1.35rem, 2.2vw, 1.85rem);">{st.num}</div>
+        <div class="stat-title">{st.title}</div>
+        <div class="stat-sub">{st.sub}</div>
+      </div>
+    ))}
+  </section>
 
-  <section class="meth-section" style="margin-top:40px;">
-    <h2>{t.specTitle}</h2>
-    <div class="spec-list">
-      {t.specs.map((s) => (
-        <div class="spec-row">
-          <div class="spec-row-head">
-            <h3 style="margin:0;">{s.k}</h3>
+  <div style="margin-top:26px;">
+    <PQProfileVault lang={lang} client:load />
+  </div>
+
+  <!-- Custom Architectural Visual: Step-by-Step Cryptographic Pipeline -->
+  <section id="how-it-works" class="meth-section" style="margin-top:52px;">
+    <span class="eyebrow">{t.flowEyebrow}</span>
+    <h2 style="margin-top:6px;">{t.flowTitle}</h2>
+    <p class="muted" style="max-width:74ch; margin:-4px 0 22px;">{t.flowSub}</p>
+
+    <figure class="pq-flow-plate">
+      <img
+        src="/art/plate-profile-flow.webp"
+        alt={t.flowTitle}
+        width="1400"
+        height="299"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+
+    <div class="pipeline-grid" style="margin-top:22px;">
+      {t.steps.map((s) => (
+        <div class="pipeline-step">
+          <div class="pipeline-top">
+            <span class="pipeline-num">{s.num}</span>
+            <span class="pipeline-meta">{s.meta}</span>
           </div>
-          <div class="spec-row-body">
-            <p style="margin:0;">{s.v}</p>
-          </div>
+          <h3>{s.title}</h3>
+          <p>{s.body}</p>
         </div>
       ))}
     </div>
-    <div style="margin-top:18px;">
+  </section>
+
+  <!-- Verifiable Cryptographic Specification Table -->
+  <section id="spec" class="meth-section" style="margin-top:44px;">
+    <h2>{t.specTitle}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{t.colLayer}</th>
+            <th>{t.colAlgo}</th>
+            <th>{t.colDetail}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {t.specs.map((row) => (
+            <tr>
+              <td><strong>{row.layer}</strong></td>
+              <td><span class="art-ref">{row.algo}</span></td>
+              <td style="font-size:var(--text-sm);">{row.detail}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:20px;">
       <a href={localePath(lang, '/sandbox')} class="btn btn-ghost">{t.sandboxCta}</a>
+      <a href="https://github.com/benfavre/impots-lean/blob/main/site/src/lib/pqVault.ts" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+        {t.methCta}
+      </a>
     </div>
   </section>
 </Layout>
+
+<style>
+  .pq-flow-plate {
+    margin: 0;
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #ffffff;
+    overflow: hidden;
+  }
+  .pq-flow-plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
