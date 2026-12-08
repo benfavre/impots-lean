@@ -35,7 +35,7 @@ export function fmtEur(n: number, locale: Locale, decimals = 2): string {
   return `${n.toLocaleString(intlLocale(locale), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
-  })} €`;
+  })}\u202f€`;
 }
 
 export function fmtSnapshotDate(isoDate: string, locale: Locale): string {

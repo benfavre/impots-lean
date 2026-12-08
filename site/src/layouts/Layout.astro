@@ -37,33 +37,85 @@ const extraNav = {
     audit: 'Audit',
     auditAria: 'Ouvrir le menu Audit & Outils',
     profile: 'Mon Profil',
+    profileAria: 'Ouvrir le menu Profil Post-Quantique',
     profileDesc: 'Coffre fiscal chiffré ML-KEM-1024 + Passkey / Clé FIDO2',
     sandbox: 'Sandbox unkernel.dev',
     sandboxDesc: 'Linux 7.x en WebAssembly (air-gapped)',
+    popEmptyTitle: 'Aucun coffre local',
+    popEmptyDesc: 'Créez un profil fiscal 2026 chiffré sur votre appareil par Passkey ou clé FIDO2.',
+    popFoundTitle: 'Coffre Post-Quantique prêt',
+    popCtaCreate: 'Créer mon coffre PQ →',
+    popCtaUnlock: 'Déverrouiller mon profil →',
+    popOpenProfile: 'Ouvrir Mon Profil',
+    popOpenProfileDesc: 'Saisir mes revenus, niches, IFI & synthèses',
+    popExport: 'Exporter .impots-pq.json',
+    popExportDesc: 'Sauvegarde chiffrée portable (ML-DSA-87)',
+    popHowItWorks: 'Comment ça marche (4 étapes)',
+    popHowItWorksDesc: 'Passkey → ML-KEM-1024 → AES-256-GCM → RAM',
+    popFoot: '0 octet serveur · 100 % local',
   },
   en: {
     audit: 'Audit',
     auditAria: 'Open Audit & Tools menu',
     profile: 'My Profile',
+    profileAria: 'Open Post-Quantum Profile menu',
     profileDesc: 'ML-KEM-1024 + Passkey / FIDO2 encrypted fiscal vault',
     sandbox: 'unkernel.dev Sandbox',
     sandboxDesc: 'Air-gapped Linux 7.x WebAssembly kernel',
+    popEmptyTitle: 'No local vault yet',
+    popEmptyDesc: 'Create a 2026 fiscal profile encrypted on-device with your Browser Passkey or FIDO2 key.',
+    popFoundTitle: 'Post-Quantum Vault Ready',
+    popCtaCreate: 'Create my PQ vault →',
+    popCtaUnlock: 'Unlock my profile →',
+    popOpenProfile: 'Open My Profile',
+    popOpenProfileDesc: 'Edit income, credits, wealth & live synthesis',
+    popExport: 'Export .impots-pq.json',
+    popExportDesc: 'Portable ML-DSA-87 signed encrypted backup',
+    popHowItWorks: 'How it works (4 steps)',
+    popHowItWorksDesc: 'Passkey → ML-KEM-1024 → AES-256-GCM → RAM',
+    popFoot: '0 bytes to server · 100% local',
   },
   de: {
     audit: 'Audit',
     auditAria: 'Audit- & Werkzeugmenü öffnen',
     profile: 'Mein Profil',
+    profileAria: 'Post-Quanten-Profilmenü öffnen',
     profileDesc: 'ML-KEM-1024 + Passkey / FIDO2 Steuertresor',
     sandbox: 'unkernel.dev Sandbox',
     sandboxDesc: 'Linux 7.x WebAssembly Sandbox (air-gapped)',
+    popEmptyTitle: 'Kein lokaler Tresor',
+    popEmptyDesc: 'Erstellen Sie ein lokal per Passkey oder FIDO2 verschlüsseltes Steuerprofil 2026.',
+    popFoundTitle: 'Post-Quanten-Tresor bereit',
+    popCtaCreate: 'PQ-Tresor erstellen →',
+    popCtaUnlock: 'Profil entsperren →',
+    popOpenProfile: 'Mein Profil öffnen',
+    popOpenProfileDesc: 'Einkommen, Gutschriften, IFI & Synthese',
+    popExport: '.impots-pq.json exportieren',
+    popExportDesc: 'Portables verschlüsseltes Backup',
+    popHowItWorks: 'So funktioniert es (4 Schritte)',
+    popHowItWorksDesc: 'Passkey → ML-KEM-1024 → AES-256-GCM → RAM',
+    popFoot: '0 Bytes an Server · 100 % lokal',
   },
   es: {
     audit: 'Auditoría',
     auditAria: 'Abrir menú de Auditoría y Herramientas',
     profile: 'Mi Perfil',
+    profileAria: 'Abrir menú de Perfil Post-Cuántico',
     profileDesc: 'Bóveda fiscal cifrada ML-KEM-1024 + Passkey / FIDO2',
     sandbox: 'Sandbox unkernel.dev',
     sandboxDesc: 'Núcleo Linux 7.x en WebAssembly (air-gapped)',
+    popEmptyTitle: 'Sin bóveda local',
+    popEmptyDesc: 'Crea un perfil fiscal 2026 cifrado en tu dispositivo con Passkey o llave FIDO2.',
+    popFoundTitle: 'Bóveda Post-Cuántica lista',
+    popCtaCreate: 'Crear mi bóveda PQ →',
+    popCtaUnlock: 'Desbloquear mi perfil →',
+    popOpenProfile: 'Abrir Mi Perfil',
+    popOpenProfileDesc: 'Ingresos, deducciones, patrimonio y síntesis',
+    popExport: 'Exportar .impots-pq.json',
+    popExportDesc: 'Copia cifrada portátil firmada ML-DSA-87',
+    popHowItWorks: 'Cómo funciona (4 pasos)',
+    popHowItWorksDesc: 'Passkey → ML-KEM-1024 → AES-256-GCM → RAM',
+    popFoot: '0 bytes al servidor · 100 % local',
   },
 }[lang];
 
@@ -265,19 +317,78 @@ const jsonLd = {
         </nav>
 
         <div class="header-tools">
-          <a
-            href={localePath(lang, '/profile')}
-            class={`tool-btn profile-trigger ${baseRoute === '/profile' ? 'is-active' : ''}`}
-            aria-current={baseRoute === '/profile' ? 'page' : undefined}
-            title={extraNav.profileDesc}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-            </svg>
-            <span>{extraNav.profile}</span>
-            <span class="profile-vault-dot" id="header-vault-dot" aria-hidden="true" hidden></span>
-          </a>
+          <div class="profile-dropdown">
+            <button
+              type="button"
+              class={`tool-btn profile-trigger ${baseRoute === '/profile' ? 'is-active' : ''}`}
+              id="profile-toggle"
+              aria-label={extraNav.profileAria}
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-controls="profile-popover"
+              title={extraNav.profileDesc}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>{extraNav.profile}</span>
+              <span class="profile-vault-dot" id="header-vault-dot" aria-hidden="true" hidden></span>
+              <svg class="lang-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            <div class="profile-popover" id="profile-popover" role="dialog" aria-label={extraNav.profileAria} hidden>
+              <div class="profile-pop-head">
+                <span class="profile-pop-eyebrow">ML-KEM-1024 · ML-DSA-87 · FIDO2</span>
+                <div class="profile-pop-status" id="pop-status-empty">
+                  <span class="status-dot dot-blue" aria-hidden="true"></span>
+                  <strong>{extraNav.popEmptyTitle}</strong>
+                </div>
+                <p class="profile-pop-desc" id="pop-desc-empty">{extraNav.popEmptyDesc}</p>
+
+                <div class="profile-pop-status is-ready" id="pop-status-found" hidden>
+                  <span class="status-dot dot-green" aria-hidden="true"></span>
+                  <strong>{extraNav.popFoundTitle}</strong>
+                </div>
+                <div class="profile-pop-meta" id="pop-vault-meta" hidden></div>
+
+                <a
+                  href={localePath(lang, '/profile')}
+                  class="btn btn-primary profile-pop-cta"
+                  id="pop-primary-cta"
+                  data-label-create={extraNav.popCtaCreate}
+                  data-label-unlock={extraNav.popCtaUnlock}
+                >
+                  {extraNav.popCtaCreate}
+                </a>
+              </div>
+
+              <div class="profile-pop-list">
+                <a href={localePath(lang, '/profile')} class="profile-pop-item">
+                  <span class="nav-menu-title">{extraNav.popOpenProfile}</span>
+                  <span class="nav-menu-desc">{extraNav.popOpenProfileDesc}</span>
+                </a>
+                <button type="button" class="profile-pop-item" id="pop-export-btn" hidden>
+                  <span class="nav-menu-title">{extraNav.popExport}</span>
+                  <span class="nav-menu-desc">{extraNav.popExportDesc}</span>
+                </button>
+                <a href={localePath(lang, '/sandbox')} class="profile-pop-item">
+                  <span class="nav-menu-title">{extraNav.sandbox}</span>
+                  <span class="nav-menu-desc">{extraNav.sandboxDesc}</span>
+                </a>
+                <a href={`${localePath(lang, '/profile')}#how-it-works`} class="profile-pop-item">
+                  <span class="nav-menu-title">{extraNav.popHowItWorks}</span>
+                  <span class="nav-menu-desc">{extraNav.popHowItWorksDesc}</span>
+                </a>
+              </div>
+
+              <div class="profile-pop-foot">
+                <span>{extraNav.popFoot}</span>
+              </div>
+            </div>
+          </div>
 
           <button
             type="button"
@@ -591,11 +702,13 @@ const jsonLd = {
           });
         });
 
-        // 4. Desktop language & Audit dropdowns
+        // 4. Desktop language, Audit & Profile popovers
         var langBtn = document.getElementById('lang-toggle');
         var langMenu = document.getElementById('lang-menu');
         var auditBtn = document.getElementById('audit-toggle');
         var auditMenu = document.getElementById('audit-menu');
+        var profileBtn = document.getElementById('profile-toggle');
+        var profilePop = document.getElementById('profile-popover');
         function setLangOpen(open) {
           if (!langBtn || !langMenu) return;
           langMenu.hidden = !open;
@@ -606,10 +719,16 @@ const jsonLd = {
           auditMenu.hidden = !open;
           auditBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
         }
+        function setProfileOpen(open) {
+          if (!profileBtn || !profilePop) return;
+          profilePop.hidden = !open;
+          profileBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
         if (langBtn && langMenu) {
           langBtn.addEventListener('click', function (ev) {
             ev.stopPropagation();
             setAuditOpen(false);
+            setProfileOpen(false);
             setLangOpen(langMenu.hidden);
           });
         }
@@ -617,7 +736,17 @@ const jsonLd = {
           auditBtn.addEventListener('click', function (ev) {
             ev.stopPropagation();
             setLangOpen(false);
+            setProfileOpen(false);
             setAuditOpen(auditMenu.hidden);
+          });
+        }
+        if (profileBtn && profilePop) {
+          profileBtn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            setLangOpen(false);
+            setAuditOpen(false);
+            setDrawerOpen(false);
+            setProfileOpen(profilePop.hidden);
           });
         }
         document.addEventListener('click', function (ev) {
@@ -627,9 +756,28 @@ const jsonLd = {
           if (auditMenu && !auditMenu.hidden && !auditMenu.contains(ev.target) && !auditBtn.contains(ev.target)) {
             setAuditOpen(false);
           }
+          if (profilePop && !profilePop.hidden && !profilePop.contains(ev.target) && !profileBtn.contains(ev.target)) {
+            setProfileOpen(false);
+          }
         });
 
-        // 4b. Show subtle green indicator dot on My Profile when a local encrypted PQ vault exists
+        // 4b. Populate live public PQ Vault status & 1-click encrypted export inside Profile popover
+        var cachedHeaderVault = null;
+        var popExportBtn = document.getElementById('pop-export-btn');
+        if (popExportBtn) {
+          popExportBtn.addEventListener('click', function () {
+            if (!cachedHeaderVault) return;
+            var blob = new Blob([JSON.stringify(cachedHeaderVault, null, 2)], { type: 'application/json' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            var fp = (cachedHeaderVault.publicKeys && cachedHeaderVault.publicKeys.fingerprintHex) || 'vault';
+            a.href = url;
+            a.download = 'impots-profile-' + fp.slice(0, 8) + '.impots-pq.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            setProfileOpen(false);
+          });
+        }
         try {
           if (window.indexedDB) {
             var vReq = indexedDB.open('impots-dev-pq-vault', 1);
@@ -642,8 +790,31 @@ const jsonLd = {
                 var tx = db.transaction('vaults', 'readonly');
                 var gReq = tx.objectStore('vaults').get('primary');
                 gReq.onsuccess = function () {
-                  var dot = document.getElementById('header-vault-dot');
-                  if (dot && gReq.result) dot.hidden = false;
+                  var v = gReq.result;
+                  if (v && v.publicKeys) {
+                    cachedHeaderVault = v;
+                    var dot = document.getElementById('header-vault-dot');
+                    if (dot) dot.hidden = false;
+                    var sEmpty = document.getElementById('pop-status-empty');
+                    var dEmpty = document.getElementById('pop-desc-empty');
+                    var sFound = document.getElementById('pop-status-found');
+                    var vMeta = document.getElementById('pop-vault-meta');
+                    var cta = document.getElementById('pop-primary-cta');
+                    if (sEmpty) sEmpty.hidden = true;
+                    if (dEmpty) dEmpty.hidden = true;
+                    if (sFound) sFound.hidden = false;
+                    if (popExportBtn) popExportBtn.hidden = false;
+                    if (cta && cta.getAttribute('data-label-unlock')) {
+                      cta.textContent = cta.getAttribute('data-label-unlock');
+                    }
+                    if (vMeta) {
+                      var fpShort = String(v.publicKeys.fingerprintHex || '').slice(0, 16);
+                      var modeTxt = v.webauthn ? (v.webauthn.keyLabel || v.unlockMode) : v.unlockMode;
+                      var dateTxt = String(v.updatedAt || '').slice(0, 10);
+                      vMeta.textContent = 'FP ' + fpShort + ' · ' + modeTxt + (dateTxt ? ' · ' + dateTxt : '');
+                      vMeta.hidden = false;
+                    }
+                  }
                   db.close();
                 };
               } catch (e) {}
@@ -667,6 +838,8 @@ const jsonLd = {
         if (navBtn && drawer) {
           navBtn.addEventListener('click', function () {
             setLangOpen(false);
+            setAuditOpen(false);
+            setProfileOpen(false);
             setDrawerOpen(drawer.hidden);
           });
           if (backdrop) {
@@ -757,6 +930,8 @@ const jsonLd = {
           if (open) {
             setDrawerOpen(false);
             setLangOpen(false);
+            setAuditOpen(false);
+            setProfileOpen(false);
             if (cmdInput) {
               cmdInput.value = '';
               renderCmd('');
@@ -796,6 +971,7 @@ const jsonLd = {
           }
           if (ev.key === 'Escape') {
             if (cmdModal && !cmdModal.hidden) { setCmdOpen(false); return; }
+            if (profilePop && !profilePop.hidden) { setProfileOpen(false); if (profileBtn) profileBtn.focus(); return; }
             if (auditMenu && !auditMenu.hidden) { setAuditOpen(false); if (auditBtn) auditBtn.focus(); return; }
             if (langMenu && !langMenu.hidden) { setLangOpen(false); if (langBtn) langBtn.focus(); return; }
             if (drawer && !drawer.hidden) { setDrawerOpen(false); if (navBtn) navBtn.focus(); return; }
