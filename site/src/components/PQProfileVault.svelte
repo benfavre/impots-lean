@@ -13,6 +13,8 @@
   } from '../lib/tax2026';
   import {
     createDefaultProfile,
+    getGuestDraft,
+    clearGuestDraft,
     getUnlockedSession,
     setUnlockedSession,
     updateSessionProfile,
@@ -23,6 +25,7 @@
   } from '../lib/profileStore';
   import { computeEstateAndSuccession, computeTaxOptimizations, syncDerivedProfileTotals } from '../lib/wealthOptimizer';
   import { computeClaimableAides2026 } from '../lib/aides2026';
+  import { downloadFiscalDossierPdf, printFiscalDossier } from '../lib/pdfReport';
   import {
     createPQVault,
     unlockPQVault,
@@ -318,7 +321,7 @@
         errorMsg = t.passkeyFallbackNote;
         return;
       }
-      const initial = createDefaultProfile();
+      const initial = getGuestDraft() ?? createDefaultProfile();
       const res = await createPQVault(initial, {
         unlockMode: hasPrf ? 'webauthn-prf' : 'webauthn-passphrase',
         prfSecret,
@@ -327,6 +330,7 @@
       });
       zeroize(prfSecret);
       await saveVaultToIDB(res.vault);
+      clearGuestDraft();
       vault = res.vault;
       sigValid = true;
       unlockedKeys = res.keys;
@@ -353,12 +357,13 @@
     }
     busy = true;
     try {
-      const initial = createDefaultProfile();
+      const initial = getGuestDraft() ?? createDefaultProfile();
       const res = await createPQVault(initial, {
         unlockMode: 'passphrase-only',
         passphrase: passphrase.trim(),
       });
       await saveVaultToIDB(res.vault);
+      clearGuestDraft();
       vault = res.vault;
       sigValid = true;
       unlockedKeys = res.keys;
@@ -723,6 +728,12 @@
       <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
         <button type="button" class="btn btn-primary" disabled={busy} onclick={handleSave}>
           {savedFlash ? t.savedOk : busy ? '…' : t.btnSave}
+        </button>
+        <button type="button" class="btn btn-ghost" onclick={() => profile && downloadFiscalDossierPdf({ profile, vault, lang })}>
+          PDF
+        </button>
+        <button type="button" class="btn btn-ghost" onclick={() => profile && printFiscalDossier({ profile, vault, lang })}>
+          Imprimer
         </button>
         <button type="button" class="btn btn-ghost" onclick={handleExport}>{t.btnExport}</button>
         <button type="button" class="btn btn-ghost" onclick={() => (showUnkernel = !showUnkernel)}>

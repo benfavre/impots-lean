@@ -12,6 +12,10 @@
     type DomIR,
   } from '../lib/tax2026';
   import {
+    createDefaultProfile,
+    getGuestDraft,
+    setGuestDraft,
+    clearGuestDraft,
     subscribeUnlockedSession,
     setUnlockedSession,
     updateSessionProfile,
@@ -31,6 +35,7 @@
     type PQVaultRecord,
   } from '../lib/pqVault';
   import { runImpotsAudit, runImpotsCalc, runImpotsPq } from '../lib/unkernelCommands';
+  import { downloadFiscalDossierPdf, printFiscalDossier } from '../lib/pdfReport';
   import DockResultCard, { type RichCalcKind, type RichCalcRun } from './DockResultCard.svelte';
   import ov from '../data/overview.json';
 
@@ -61,6 +66,11 @@
       expandTitle: 'Ouvrir en dock flottant',
       sideTitle: 'Ancrer en panneau droit (pousse le site)',
       composeTitle: 'Revenir en dock flottant',
+      fullTitle: 'Plein écran',
+      exitFullTitle: 'Quitter le plein écran',
+      pdfBtn: 'PDF',
+      pdfTitle: 'Télécharger le dossier complet en PDF (100 % local)',
+      printTitle: 'Imprimer le dossier / Sauvegarder PDF A4',
       closeUnlock: 'Fermer',
       consoleTitle: 'Sortie machine unkernel.dev',
       cmdPlaceholder: 'impots-calc salaire 65629, cat /impots/profile.json, uname -a…',
@@ -111,6 +121,11 @@
       expandTitle: 'Open floating dock',
       sideTitle: 'Dock right sidepanel (pushes site left)',
       composeTitle: 'Switch to floating compose dock',
+      fullTitle: 'Fullscreen cockpit',
+      exitFullTitle: 'Exit fullscreen',
+      pdfBtn: 'PDF',
+      pdfTitle: 'Download complete PDF dossier (100% client-side)',
+      printTitle: 'Print A4 dossier / Save as PDF',
       closeUnlock: 'Close',
       consoleTitle: 'unkernel.dev machine stream',
       cmdPlaceholder: 'impots-calc salaire 65629, cat /impots/profile.json, uname -a…',
@@ -161,6 +176,11 @@
       expandTitle: 'Dock öffnen',
       sideTitle: 'Rechtes Seitenpanel (schiebt Seite links)',
       composeTitle: 'Schwebendes Dock',
+      fullTitle: 'Vollbildmodus',
+      exitFullTitle: 'Vollbild beenden',
+      pdfBtn: 'PDF',
+      pdfTitle: 'Komplettes PDF-Dossier lokal herunterladen',
+      printTitle: 'A4-Dossier drucken / als PDF speichern',
       closeUnlock: 'Schließen',
       consoleTitle: 'unkernel.dev Maschinen-Stream',
       cmdPlaceholder: 'impots-calc salaire 65629, cat /impots/profile.json, uname -a…',
@@ -211,6 +231,11 @@
       expandTitle: 'Abrir dock flotante',
       sideTitle: 'Panel lateral derecho (empuja el sitio)',
       composeTitle: 'Volver a dock flotante',
+      fullTitle: 'Pantalla completa',
+      exitFullTitle: 'Salir de pantalla completa',
+      pdfBtn: 'PDF',
+      pdfTitle: 'Descargar dossier PDF completo (100 % local)',
+      printTitle: 'Imprimir dossier A4 / Guardar PDF',
       closeUnlock: 'Cerrar',
       consoleTitle: 'Consola en vivo unkernel.dev',
       cmdPlaceholder: 'impots-calc salaire 65629, cat /impots/profile.json, uname -a…',
@@ -243,14 +268,14 @@
   };
   let t = $derived(copy[lang]);
 
-  type DockMode = 'minimized' | 'compose' | 'sidepanel';
+  type DockMode = 'minimized' | 'compose' | 'sidepanel' | 'fullscreen';
   type DockTab = 'profile' | 'calc' | 'machine';
 
   const MODE_STORAGE_KEY = 'impots-unkernel-dock-mode-v1';
   const WIDTH_STORAGE_KEY = 'impots-unkernel-dock-width-v1';
 
   let session = $state<UnlockedSession | null>(null);
-  let draft = $state<FiscalProfile2026 | null>(null);
+  let draft = $state<FiscalProfile2026>(createDefaultProfile());
   let lockedVault = $state<PQVaultRecord | null>(null);
   let showQuickUnlock = $state(false);
   let unlockPass = $state('');
@@ -320,8 +345,10 @@
 
   function syncLayoutClass() {
     if (typeof document === 'undefined') return;
-    const isSide = Boolean(session) && dockMode === 'sidepanel';
+    const isSide = dockMode === 'sidepanel';
+    const isFull = dockMode === 'fullscreen';
     document.documentElement.classList.toggle('has-unkernel-sidepanel', isSide);
+    document.documentElement.classList.toggle('has-unkernel-fullscreen', isFull);
     document.documentElement.style.setProperty('--dock-panel-w', `${panelWidth}px`);
   }
 
@@ -607,7 +634,11 @@
     syncDerivedProfileTotals(draft);
     dirty = true;
     draft.updatedAt = new Date().toISOString();
-    updateSessionProfile(draft);
+    if (session) {
+      updateSessionProfile(draft);
+    } else {
+      setGuestDraft(draft);
+    }
     sync9pProfile(draft);
     if (autoRun) {
       if (autoRunTimer) clearTimeout(autoRunTimer);
@@ -721,6 +752,7 @@
       unlockPass = '';
       showQuickUnlock = false;
       setUnlockedSession({ profile: res.profile, keys: res.keys, vault: lockedVault });
+      clearGuestDraft();
       setMode(dockMode === 'minimized' ? (window.innerWidth >= 980 ? 'sidepanel' : 'compose') : dockMode);
       appendLog(`[pq-vault] ML-DSA-87 verified & unlocked (${res.keys.fingerprintHex.slice(0, 12)}…)`);
       setTimeout(() => runProfileAction('profile'), 120);
@@ -731,11 +763,40 @@
     }
   }
 
+  function handleDownloadPdf() {
+    if (!draft) return;
+    downloadFiscalDossierPdf({ profile: draft, vault: session?.vault ?? lockedVault, lang });
+    appendLog(`[pdf] generated binary PDF-1.4 dossier (${draft.label}) — 0 bytes sent to server ✓`);
+  }
+
+  function handlePrintDossier() {
+    if (!draft) return;
+    appendLog(`[print] formatting A4 editorial dossier + SVG charts for print/PDF…`);
+    printFiscalDossier({
+      profile: draft,
+      vault: session?.vault ?? lockedVault,
+      lang,
+      machineLog: logs.slice(-26).join('\n'),
+    });
+  }
+
+  function onGlobalKeydown(ev: KeyboardEvent) {
+    if (ev.key === 'Escape' && dockMode === 'fullscreen') {
+      setMode(window.innerWidth >= 980 ? 'sidepanel' : 'compose');
+    }
+  }
+
   function handleLock() {
-    haltWasmKernel();
-    lockAndZeroizeSession();
-    dirty = false;
-    showQuickUnlock = false;
+    if (session) {
+      haltWasmKernel();
+      lockAndZeroizeSession();
+      dirty = false;
+      showQuickUnlock = false;
+      draft = getGuestDraft() ?? createDefaultProfile();
+      setMode('minimized');
+    } else {
+      setMode('minimized');
+    }
     syncLayoutClass();
   }
 
@@ -776,24 +837,13 @@
 
   function onExternalDockOpen(ev: Event) {
     const detail = (ev as CustomEvent)?.detail || {};
-    if (session) {
-      const targetMode: DockMode = detail.mode || (dockMode === 'minimized' ? 'compose' : dockMode);
-      setMode(targetMode);
-      if (detail.tab) activeTab = detail.tab;
-    } else {
-      loadVaultFromIDB()
-        .then((v) => {
-          lockedVault = v;
-          if (v) {
-            showQuickUnlock = true;
-          } else {
-            window.location.href = localePath(lang, '/profile');
-          }
-        })
-        .catch(() => {
-          window.location.href = localePath(lang, '/profile');
-        });
+    if (detail.unlock && !session && lockedVault) {
+      showQuickUnlock = true;
+      return;
     }
+    const targetMode: DockMode = detail.mode || (dockMode === 'minimized' ? (window.innerWidth >= 980 ? 'sidepanel' : 'compose') : dockMode);
+    setMode(targetMode);
+    if (detail.tab) activeTab = detail.tab;
   }
 
   function onExternalDockLock() {
@@ -806,7 +856,7 @@
 
     try {
       const savedMode = window.sessionStorage.getItem(MODE_STORAGE_KEY) as DockMode | null;
-      if (savedMode === 'minimized' || savedMode === 'compose' || savedMode === 'sidepanel') {
+      if (savedMode === 'minimized' || savedMode === 'compose' || savedMode === 'sidepanel' || savedMode === 'fullscreen') {
         dockMode = savedMode;
       } else {
         dockMode = window.innerWidth >= 980 ? 'sidepanel' : 'compose';
@@ -824,7 +874,6 @@
       session = s;
       if (s) {
         lockedVault = s.vault;
-        // Avoid clobbering active typing if draft already holds same timestamp
         if (!draft || !dirty) {
           draft = normalizeProfile(s.profile);
         }
@@ -837,16 +886,18 @@
           }, 80);
         }
       } else {
-        draft = null;
-        dirty = false;
-        activeResult = null;
-        sync9pProfile(null);
+        const guest = getGuestDraft();
+        draft = guest ?? createDefaultProfile();
+        dirty = Boolean(guest);
+        sync9pProfile(draft);
+        if (!activeResult) runProfileAction('profile');
       }
       syncLayoutClass();
     });
 
     window.addEventListener('impots:dock-open', onExternalDockOpen);
     window.addEventListener('impots:dock-lock', onExternalDockLock);
+    window.addEventListener('keydown', onGlobalKeydown);
   });
 
   onDestroy(() => {
@@ -855,9 +906,10 @@
     if (typeof window !== 'undefined') {
       window.removeEventListener('impots:dock-open', onExternalDockOpen);
       window.removeEventListener('impots:dock-lock', onExternalDockLock);
+      window.removeEventListener('keydown', onGlobalKeydown);
     }
     if (typeof document !== 'undefined') {
-      document.documentElement.classList.remove('has-unkernel-sidepanel');
+      document.documentElement.classList.remove('has-unkernel-sidepanel', 'has-unkernel-fullscreen');
     }
     if (vmRef) {
       try { vmRef.stop?.(); } catch {}
@@ -865,8 +917,40 @@
   });
 </script>
 
-{#if session && draft}
-  {#if dockMode === 'minimized'}
+{#if showQuickUnlock && lockedVault && !session}
+  <!-- Compact Gmail-style Quick Unlock Pop-up when user chooses to unlock their locked vault -->
+  <div class="uk-dock uk-dock-unlock" role="dialog" aria-label={t.unlockTitle}>
+    <div class="uk-head">
+      <div class="uk-head-left">
+        <span class="uk-led is-cli" aria-hidden="true"></span>
+        <div class="uk-head-titles">
+          <span class="uk-head-name">{t.unlockTitle}</span>
+          <span class="uk-head-sub">FP {lockedVault.publicKeys.fingerprintHex.slice(0, 12)} · {lockedVault.unlockMode}</span>
+        </div>
+      </div>
+      <button type="button" class="uk-icon-btn" onclick={() => { showQuickUnlock = false; }} title={t.closeUnlock} aria-label={t.closeUnlock}>✕</button>
+    </div>
+    <div class="uk-unlock-body">
+      <p class="uk-unlock-desc">{t.unlockDesc}</p>
+      {#if lockedVault.unlockMode !== 'webauthn-prf'}
+        <input
+          type="password"
+          class="uk-unlock-input"
+          bind:value={unlockPass}
+          placeholder={t.passPlaceholder}
+          onkeydown={(e) => { if (e.key === 'Enter') handleQuickUnlock(); }}
+        />
+      {/if}
+      {#if unlockErr}
+        <p class="uk-err">{unlockErr}</p>
+      {/if}
+      <button type="button" class="uk-btn-primary uk-unlock-cta" onclick={handleQuickUnlock} disabled={unlockBusy}>
+        {unlockBusy ? '…' : lockedVault.webauthn ? t.unlockPasskey : t.unlockPass}
+      </button>
+      <a href={localePath(lang, '/profile')} class="uk-unlock-link">{t.fullProfile}</a>
+    </div>
+  </div>
+{:else if dockMode === 'minimized'}
     <!-- Gmail-compose style minimized bar at bottom-right -->
     <div class="uk-dock uk-dock-min" role="region" aria-label={t.title}>
       <button type="button" class="uk-min-main" onclick={() => setMode('compose')} title={t.expandTitle}>
@@ -889,9 +973,9 @@
       </div>
     </div>
   {:else}
-    <!-- Gmail-compose floating window OR full-height right sidepanel pushing site left -->
+    <!-- Gmail-compose floating window OR full-height right sidepanel OR fullscreen 2-column cockpit -->
     <aside
-      class="uk-dock {dockMode === 'sidepanel' ? 'uk-dock-side' : 'uk-dock-compose'}"
+      class="uk-dock {dockMode === 'fullscreen' ? 'uk-dock-full' : dockMode === 'sidepanel' ? 'uk-dock-side' : 'uk-dock-compose'}"
       style={dockMode === 'sidepanel' ? `width:${panelWidth}px;` : undefined}
       role="region"
       aria-label={t.title}
@@ -909,7 +993,7 @@
             <span class="uk-head-name">{draft.label || t.title}</span>
             <span class="uk-head-sub">
               {vmState === 'wasm' ? `${t.wasmLive}${bootMs ? ` · ${bootMs}ms` : ''}` : vmState === 'booting' ? (bootPhase || t.booting) : t.cliMode}
-              · FP {session.keys.fingerprintHex.slice(0, 8)}
+              · {session ? `FP ${session.keys.fingerprintHex.slice(0, 8)}` : lockedVault ? 'Coffre verrouillé' : 'Mode invité (RAM)'}
             </span>
           </div>
         </div>
@@ -921,6 +1005,12 @@
               {vmState === 'booting' ? t.booting : t.bootWasm}
             </button>
           {/if}
+          <button type="button" class="uk-pill-btn" onclick={handleDownloadPdf} title={t.pdfTitle} aria-label={t.pdfTitle}>
+            {t.pdfBtn}
+          </button>
+          <button type="button" class="uk-icon-btn" onclick={handlePrintDossier} title={t.printTitle} aria-label={t.printTitle}>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          </button>
           <button type="button" class="uk-icon-btn" onclick={() => setMode('minimized')} title={t.minTitle} aria-label={t.minTitle}>
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </button>
@@ -935,6 +1025,19 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="11" y="11" width="7" height="7" rx="1"/></svg>
             {:else}
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            {/if}
+          </button>
+          <button
+            type="button"
+            class="uk-icon-btn {dockMode === 'fullscreen' ? 'is-active' : ''}"
+            onclick={() => setMode(dockMode === 'fullscreen' ? 'sidepanel' : 'fullscreen')}
+            title={dockMode === 'fullscreen' ? t.exitFullTitle : t.fullTitle}
+            aria-label={dockMode === 'fullscreen' ? t.exitFullTitle : t.fullTitle}
+          >
+            {#if dockMode === 'fullscreen'}
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            {:else}
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             {/if}
           </button>
           <button type="button" class="uk-icon-btn is-danger" onclick={handleLock} title={t.lockTitle} aria-label={t.lockTitle}>
@@ -963,7 +1066,8 @@
         </label>
       </div>
 
-      <!-- Main Body -->
+      <!-- Main Workspace Shell (1-col vertical in compose/sidepanel; 2-col split in fullscreen) -->
+      <div class="uk-shell {dockMode === 'fullscreen' && activeTab !== 'machine' ? 'is-split' : ''}">
       <div class="uk-body {activeTab === 'machine' ? 'is-machine-full' : ''}">
         {#if activeTab === 'calc'}
           <div class="uk-calc-grid">
@@ -1211,14 +1315,28 @@
           </div>
 
           <div class="uk-save-bar">
-            <span class="uk-save-status {dirty ? 'is-dirty' : ''}">
-              {savedFlash ? t.savedOk : dirty ? t.dirtyTag : t.syncedTag}
+            <span class="uk-save-status {dirty || !session ? 'is-dirty' : ''}">
+              {#if session}
+                {savedFlash ? t.savedOk : dirty ? t.dirtyTag : t.syncedTag}
+              {:else}
+                {lockedVault ? 'Coffre PQ verrouillé' : 'Mode invité (RAM)'}
+              {/if}
             </span>
             <div class="uk-save-actions">
               <button type="button" class="uk-btn-ghost" onclick={() => runProfileAction('optimize')}>▶ Optimiser</button>
-              <button type="button" class="uk-btn-primary" onclick={saveDraftToVault} disabled={saving}>
-                {saving ? '…' : t.saveBtn}
-              </button>
+              {#if session}
+                <button type="button" class="uk-btn-primary" onclick={saveDraftToVault} disabled={saving}>
+                  {saving ? '…' : t.saveBtn}
+                </button>
+              {:else if lockedVault}
+                <button type="button" class="uk-btn-primary" onclick={() => { showQuickUnlock = true; }}>
+                  Déverrouiller PQ
+                </button>
+              {:else}
+                <a href={localePath(lang, '/profile')} class="uk-btn-primary" style="text-decoration:none;">
+                  Sceller en Coffre PQ →
+                </a>
+              {/if}
             </div>
           </div>
           {#if saveErr}
@@ -1241,13 +1359,12 @@
           </div>
         {/if}
 
-        <!-- Rich Client-Side Calculation Result Card + SVG Graph (directly above the unkernel.dev machine) -->
-        {#if activeResult && activeTab !== 'machine'}
+        {#if dockMode !== 'fullscreen' && activeResult && activeTab !== 'machine'}
           <div class="uk-result-stage">
             <DockResultCard
               run={activeResult}
               profile={draft}
-              vault={session.vault}
+              vault={session?.vault ?? lockedVault}
               {lang}
               onDismiss={() => { activeResult = null; }}
               onRunCmd={(c) => executeCommand(c)}
@@ -1256,8 +1373,23 @@
         {/if}
       </div>
 
-      <!-- Persistent Live Machine Terminal Stream -->
-      <div class="uk-console {activeTab === 'machine' ? 'is-full' : consoleExpanded ? 'is-open' : 'is-collapsed'}">
+      <!-- Right / Bottom Machine Stage (in fullscreen: Result Card + Live Console side-by-side with controls!) -->
+      <div class="uk-stage-col {activeTab === 'machine' ? 'is-full' : ''}">
+        {#if dockMode === 'fullscreen' && activeResult && activeTab !== 'machine'}
+          <div class="uk-result-stage is-fullscreen">
+            <DockResultCard
+              run={activeResult}
+              profile={draft}
+              vault={session?.vault ?? lockedVault}
+              {lang}
+              onDismiss={() => { activeResult = null; }}
+              onRunCmd={(c) => executeCommand(c)}
+            />
+          </div>
+        {/if}
+
+        <!-- Persistent Live Machine Terminal Stream -->
+        <div class="uk-console {activeTab === 'machine' || dockMode === 'fullscreen' ? 'is-full' : consoleExpanded ? 'is-open' : 'is-collapsed'}">
         <div class="uk-console-head">
           <button
             type="button"
@@ -1296,41 +1428,9 @@
           </form>
         {/if}
       </div>
-    </aside>
-  {/if}
-{:else if showQuickUnlock && lockedVault}
-  <!-- Compact Gmail-style Quick Unlock Pop-up when user launches dock while locked -->
-  <div class="uk-dock uk-dock-unlock" role="dialog" aria-label={t.unlockTitle}>
-    <div class="uk-head">
-      <div class="uk-head-left">
-        <span class="uk-led is-cli" aria-hidden="true"></span>
-        <div class="uk-head-titles">
-          <span class="uk-head-name">{t.unlockTitle}</span>
-          <span class="uk-head-sub">FP {lockedVault.publicKeys.fingerprintHex.slice(0, 12)} · {lockedVault.unlockMode}</span>
-        </div>
       </div>
-      <button type="button" class="uk-icon-btn" onclick={() => { showQuickUnlock = false; }} title={t.closeUnlock} aria-label={t.closeUnlock}>✕</button>
-    </div>
-    <div class="uk-unlock-body">
-      <p class="uk-unlock-desc">{t.unlockDesc}</p>
-      {#if lockedVault.unlockMode !== 'webauthn-prf'}
-        <input
-          type="password"
-          class="uk-unlock-input"
-          bind:value={unlockPass}
-          placeholder={t.passPlaceholder}
-          onkeydown={(e) => { if (e.key === 'Enter') handleQuickUnlock(); }}
-        />
-      {/if}
-      {#if unlockErr}
-        <p class="uk-err">{unlockErr}</p>
-      {/if}
-      <button type="button" class="uk-btn-primary uk-unlock-cta" onclick={handleQuickUnlock} disabled={unlockBusy}>
-        {unlockBusy ? '…' : lockedVault.webauthn ? t.unlockPasskey : t.unlockPass}
-      </button>
-      <a href={localePath(lang, '/profile')} class="uk-unlock-link">{t.fullProfile}</a>
-    </div>
-  </div>
+      </div>
+    </aside>
 {/if}
 
 <style>
@@ -1421,6 +1521,56 @@
     border-bottom: none;
     border-radius: 0;
     box-shadow: -8px 0 30px -12px rgba(6, 11, 28, 0.22);
+  }
+  /* Fullscreen Executive Cockpit */
+  .uk-dock-full {
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    border: none;
+    border-radius: 0;
+    z-index: 110;
+  }
+  .uk-shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .uk-shell.is-split {
+    display: grid;
+    grid-template-columns: minmax(380px, 0.92fr) minmax(0, 1.15fr);
+  }
+  .uk-shell.is-split .uk-body {
+    border-right: 1px solid var(--border);
+    padding: 18px 22px;
+  }
+  .uk-stage-col {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+  }
+  .uk-stage-col.is-full,
+  .uk-shell.is-split .uk-stage-col {
+    flex: 1;
+    min-height: 0;
+  }
+  .uk-result-stage.is-fullscreen {
+    margin-top: 0;
+    padding: 16px 20px;
+    background: var(--surface-2);
+    overflow-y: auto;
+    max-height: 58%;
+  }
+  @media (max-width: 920px) {
+    .uk-shell.is-split {
+      display: flex;
+      flex-direction: column;
+    }
+    .uk-shell.is-split .uk-body {
+      border-right: none;
+    }
   }
   .uk-resize-handle {
     position: absolute;

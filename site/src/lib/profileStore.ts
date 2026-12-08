@@ -294,6 +294,32 @@ export interface UnlockedSession {
 }
 
 const SESSION_KEY = 'impots-pq-tab-session-v1';
+const GUEST_DRAFT_KEY = 'impots-guest-draft-v1';
+
+export function getGuestDraft(): FiscalProfile2026 | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.sessionStorage.getItem(GUEST_DRAFT_KEY);
+    if (!raw) return null;
+    return normalizeProfile(JSON.parse(raw) as Partial<FiscalProfile2026>);
+  } catch {
+    return null;
+  }
+}
+
+export function setGuestDraft(profile: FiscalProfile2026): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.setItem(GUEST_DRAFT_KEY, JSON.stringify(profile));
+  } catch {}
+}
+
+export function clearGuestDraft(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(GUEST_DRAFT_KEY);
+  } catch {}
+}
 
 interface SerializedSession {
   profile: FiscalProfile2026;
