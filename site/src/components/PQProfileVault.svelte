@@ -22,6 +22,7 @@
     type FiscalProfile2026,
   } from '../lib/profileStore';
   import { computeEstateAndSuccession, computeTaxOptimizations, syncDerivedProfileTotals } from '../lib/wealthOptimizer';
+  import { computeClaimableAides2026 } from '../lib/aides2026';
   import {
     createPQVault,
     unlockPQVault,
@@ -216,9 +217,10 @@
   let showUnkernel = $state(false);
   let dragOver = $state(false);
 
-  // Reactive 2026 fiscal, succession & optimization synthesis when profile is unlocked
+  // Reactive 2026 fiscal, succession, aides & optimization synthesis when profile is unlocked
   let estate = $derived.by(() => (profile ? computeEstateAndSuccession(profile) : null));
   let optReport = $derived.by(() => (profile ? computeTaxOptimizations(profile) : null));
+  let aidesReport = $derived.by(() => (profile ? computeClaimableAides2026(profile) : null));
 
   let synth = $derived.by(() => {
     if (!profile) return null;
@@ -771,6 +773,35 @@
               <div class="sim-metric-lbl">{optReport.suggestions.length} leviers d’optimisation détectés</div>
             </div>
           {/if}
+          {#if aidesReport}
+            <div class="sim-metric">
+              <div class="sim-metric-val is-good">+{fmtEur(aidesReport.totalAnnualEligibleEuros, lang, 0)}/an</div>
+              <div class="sim-metric-lbl">{aidesReport.eligibleCount} aides réclamables · MaPrimeRénov’ {aidesReport.maPrimeRenovProfil}</div>
+            </div>
+          {/if}
+        </div>
+      </div>
+    {/if}
+
+    {#if aidesReport && aidesReport.aides.length > 0}
+      <div class="pq-opt-box" style="border-left-color:var(--blue);">
+        <span class="eyebrow" style="color:var(--blue);">Aides &amp; droits 2026 réclamables (CAF · DGFiP · ANAH · Énergie · LEP)</span>
+        <div class="pq-opt-grid">
+          {#each aidesReport.aides.slice(0, 6) as aide}
+            <div class="pq-opt-card">
+              <div class="pq-opt-head">
+                <strong>{aide.name}</strong>
+                <span class="pq-opt-save" style={aide.status === 'eligible' ? '' : 'color:var(--muted);'}>
+                  {aide.status === 'eligible' && aide.annualEstimateEuros > 0 ? `+${fmtEur(aide.annualEstimateEuros, lang, 0)}/an` : aide.status === 'possible' ? 'À vérifier' : 'Hors seuil'}
+                </span>
+              </div>
+              <p class="muted" style="margin:4px 0 6px; font-size:var(--text-xs);">{aide.reason}</p>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span class="eyebrow">{aide.agency} · {aide.article}</span>
+                <a href={aide.claimUrl} target="_blank" rel="noopener noreferrer" style="font-family:var(--mono); font-size:11px; font-weight:600;">{aide.claimLabel} ↗</a>
+              </div>
+            </div>
+          {/each}
         </div>
       </div>
     {/if}

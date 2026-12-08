@@ -78,6 +78,7 @@
       passPlaceholder: 'Phrase secrète du coffre…',
       fullProfile: 'Ouvrir la page complète /profile/ →',
       calcActions: [
+        { key: 'aides', title: 'Mes aides 2026', sub: 'CAF, DGFiP, ANAH, LEP & Énergie' },
         { key: 'optimize', title: 'Optimiser mes impôts', sub: 'Leviers IR, PER, AV & Art. 669' },
         { key: 'succession', title: 'Droits de succession', sub: 'CGI 777/779, AV 990 I & Art. 669' },
         { key: 'profile', title: 'Synthèse complète', sub: 'impots-calc profile' },
@@ -87,7 +88,6 @@
         { key: 'pfu', title: 'PFU 31,4 % vs Barème', sub: 'Arbitrage dividendes' },
         { key: 'per', title: 'Plafond PER 2026', sub: 'PASS 48 060 € & économie IR' },
         { key: 'ifi', title: 'IFI 2026 (CGI 964)', sub: 'Abatt. 30 % RP & seuil 1,3 M€' },
-        { key: 'pq', title: 'Vérifier ML-DSA-87', sub: 'impots-pq verify' },
       ],
     },
     en: {
@@ -128,6 +128,7 @@
       passPlaceholder: 'Vault passphrase…',
       fullProfile: 'Open full /profile/ workspace →',
       calcActions: [
+        { key: 'aides', title: 'Claimable Aides 2026', sub: 'CAF, DGFiP, ANAH, LEP & Energy' },
         { key: 'optimize', title: 'Optimize My Taxes', sub: 'IR, PER, Life Ins. & Art. 669' },
         { key: 'succession', title: 'Inheritance Tax', sub: 'CGI 777/779, 990 I & Art. 669' },
         { key: 'profile', title: 'Full Profile Synthesis', sub: 'impots-calc profile' },
@@ -137,7 +138,6 @@
         { key: 'pfu', title: 'PFU 31.4% vs Scale', sub: 'Dividend optimization' },
         { key: 'per', title: 'PER 2026 Cap', sub: 'PASS €48,060 & IR saving' },
         { key: 'ifi', title: 'Wealth Tax IFI 2026', sub: '30% RP discount & €1.3M cliff' },
-        { key: 'pq', title: 'Verify ML-DSA-87', sub: 'impots-pq verify' },
       ],
     },
     de: {
@@ -178,6 +178,7 @@
       passPlaceholder: 'Passphrase…',
       fullProfile: 'Vollständige /profile/-Seite →',
       calcActions: [
+        { key: 'aides', title: 'Förderungen 2026', sub: 'CAF, DGFiP, ANAH, LEP & Energie' },
         { key: 'optimize', title: 'Steuern optimieren', sub: 'IR, PER, AV & Art. 669' },
         { key: 'succession', title: 'Erbschaftsteuer', sub: 'CGI 777/779, 990 I & Art. 669' },
         { key: 'profile', title: 'Gesamtsynthese', sub: 'impots-calc profile' },
@@ -187,7 +188,6 @@
         { key: 'pfu', title: 'PFU 31,4 % vs Tarif', sub: 'Dividendenvergleich' },
         { key: 'per', title: 'PER-Limit 2026', sub: 'PASS 48.060 €' },
         { key: 'ifi', title: 'IFI 2026', sub: '30 % RP-Abzug & 1,3-Mio.-Schwelle' },
-        { key: 'pq', title: 'ML-DSA-87 prüfen', sub: 'impots-pq verify' },
       ],
     },
     es: {
@@ -228,6 +228,7 @@
       passPlaceholder: 'Frase secreta…',
       fullProfile: 'Abrir página completa /profile/ →',
       calcActions: [
+        { key: 'aides', title: 'Ayudas 2026', sub: 'CAF, DGFiP, ANAH, LEP y Energía' },
         { key: 'optimize', title: 'Optimizar impuestos', sub: 'IR, PER, Seguro Vida y Art. 669' },
         { key: 'succession', title: 'Sucesiones 2026', sub: 'CGI 777/779, 990 I y Art. 669' },
         { key: 'profile', title: 'Síntesis completa', sub: 'impots-calc profile' },
@@ -237,7 +238,6 @@
         { key: 'pfu', title: 'PFU 31,4 % vs Escala', sub: 'Optimización dividendos' },
         { key: 'per', title: 'Tope PER 2026', sub: 'PASS 48 060 €' },
         { key: 'ifi', title: 'IFI 2026', sub: 'Dto. 30 % RP y umbral 1,3 M€' },
-        { key: 'pq', title: 'Verificar ML-DSA-87', sub: 'impots-pq verify' },
       ],
     },
   };
@@ -446,6 +446,7 @@
           sub === 'profile' ||
           sub === 'succession' ||
           sub === 'optimize' ||
+          sub === 'aides' ||
           sub === 'salaire' ||
           sub === 'ir' ||
           sub === 'niches' ||
@@ -547,6 +548,9 @@
     if (!draft) return;
     const sal = synth?.sal;
     switch (key) {
+      case 'aides':
+        executeCommand('impots-calc aides', 'aides', 'aides');
+        break;
       case 'optimize':
         executeCommand('impots-calc optimize', 'optimize', 'optimize');
         break;

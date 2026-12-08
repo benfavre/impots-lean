@@ -16,6 +16,7 @@ import {
 } from './tax2026';
 import type { FiscalProfile2026 } from './profileStore';
 import { computeEstateAndSuccession, computeTaxOptimizations } from './wealthOptimizer';
+import { computeClaimableAides2026 } from './aides2026';
 import { verifyPQVaultSignature, type PQVaultRecord, CIPHER_SUITE, VAULT_VERSION } from './pqVault';
 import ov from '../data/overview.json';
 import defects from '../data/defects.json';
@@ -130,6 +131,32 @@ export function runImpotsCalc(args: string[], state: HostCommandState): string {
         economieDemembrement: est.economieDemembrement,
       }, null, 2) + '\n';
     }
+    case 'aides': {
+      const p = state.getProfile();
+      if (!p) {
+        return 'PQ Vault locked. Unlock your Post-Quantum Profile to check all 2026 claimable aides.\n';
+      }
+      const rep = computeClaimableAides2026(p);
+      return JSON.stringify({
+        domain: 'AIDES & DROITS RÉCLAMABLES 2026 (CAF · DGFiP · ANAH · Énergie · LEP)',
+        rfrEstime: rep.rfrEstime,
+        partsFiscales: rep.partsFiscales,
+        unitesConsommation: rep.uc,
+        rfrParUc: rep.rfrParUc,
+        maPrimeRenovProfil: rep.maPrimeRenovProfil,
+        aidesEligibles: rep.eligibleCount,
+        totalAnnuelEstimeEuros: rep.totalAnnualEligibleEuros,
+        aides: rep.aides.map((a) => ({
+          id: a.id,
+          statut: a.status,
+          nom: a.name,
+          organisme: a.agency,
+          estimationAnnuelleEuros: a.annualEstimateEuros,
+          article: a.article,
+          portail: a.claimUrl,
+        })),
+      }, null, 2) + '\n';
+    }
     case 'optimize': {
       const p = state.getProfile();
       if (!p) {
@@ -196,6 +223,7 @@ export function runImpotsCalc(args: string[], state: HostCommandState): string {
         '  impots-calc profile     (evaluates unlocked Post-Quantum Profile)',
         '  impots-calc succession  (estate, AV 990 I/757 B & Art. 669 démembrement)',
         '  impots-calc optimize    (ranked 2026 IR & succession tax optimizations)',
+        '  impots-calc aides       (CAF, DGFiP, ANAH, LEP & Chèque énergie 2026)',
         '',
       ].join('\n');
   }

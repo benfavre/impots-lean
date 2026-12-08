@@ -12,12 +12,14 @@
   import type { FiscalProfile2026 } from '../lib/profileStore';
   import type { PQVaultRecord } from '../lib/pqVault';
   import { computeEstateAndSuccession, computeTaxOptimizations } from '../lib/wealthOptimizer';
+  import { computeClaimableAides2026 } from '../lib/aides2026';
   import defects from '../data/defects.json';
 
   export type RichCalcKind =
     | 'profile'
     | 'succession'
     | 'optimize'
+    | 'aides'
     | 'salaire'
     | 'ir'
     | 'niches'
@@ -92,6 +94,42 @@
           : est.concubinageRisque60
             ? L('Alerte concubinage : 60 % de droits entre partenaires non mariés/pacsés ! Envisagez PACS + testament.', 'Unmarried partner alert: 60% inheritance tax! Consider PACS + will.')
             : L(`Droits civils : ${fmtEur(est.droitsCivilsTotal, lang, 0)} · AV 990 I : ${fmtEur(est.droitsAV990ITotal, lang, 0)} · Taux moyen : ${est.tauxMoyenTransmissionPct.toFixed(1)}\u202f%.`, `Civil tax: ${fmtEur(est.droitsCivilsTotal, lang, 0)} · Life ins. 990 I: ${fmtEur(est.droitsAV990ITotal, lang, 0)} · Eff. rate: ${est.tauxMoyenTransmissionPct.toFixed(1)}%.`),
+      };
+    }
+
+    if (run.kind === 'aides') {
+      const rep = computeClaimableAides2026(p);
+      const byCat: Record<string, { label: string; val: number; color: string }> = {
+        famille: { label: L('Famille (CAF)', 'Family'), val: 0, color: '#000091' },
+        fiscal: { label: L('Crédits DGFiP', 'Tax credits'), val: 0, color: '#059669' },
+        logement: { label: L('Logement', 'Housing'), val: 0, color: '#d97706' },
+        revenus: { label: L('Activité/Santé', 'Income/Health'), val: 0, color: '#7c3aed' },
+        energie: { label: L('Énergie/LEP', 'Energy/LEP'), val: 0, color: '#0284c7' },
+      };
+      for (const a of rep.aides) {
+        if (a.status !== 'eligible' || a.id === 'anah-mpr') continue;
+        const bucket = a.category === 'epargne' ? 'energie' : a.category;
+        if (byCat[bucket]) byCat[bucket].val += a.annualEstimateEuros;
+      }
+      const totalChart = Math.max(1, Object.values(byCat).reduce((acc, b) => acc + b.val, 0));
+      const segments = Object.values(byCat)
+        .filter((b) => b.val > 0)
+        .map((b) => ({ ...b, pct: (b.val / totalChart) * 100 }));
+
+      return {
+        kind: 'aides' as const,
+        eyebrow: 'CAF · DGFIP · ANAH · ÉNERGIE · LEP (BARÈMES 2026)',
+        title: L('Aides & droits que vous pouvez réclamer', '2026 Claimable Aides & Benefits'),
+        cards: [
+          { lbl: L('Éligibles', 'Eligible'), val: `${rep.eligibleCount}`, tone: rep.eligibleCount > 0 ? ('good' as const) : ('base' as const) },
+          { lbl: L('Total / an', 'Est. / yr'), val: fmtEur(rep.totalAnnualEligibleEuros, lang, 0), tone: rep.totalAnnualEligibleEuros > 0 ? ('good' as const) : ('base' as const) },
+          { lbl: 'MaPrimeRénov’', val: rep.maPrimeRenovProfil, tone: rep.maPrimeRenovProfil === 'Bleu' || rep.maPrimeRenovProfil === 'Jaune' ? ('good' as const) : ('base' as const) },
+          { lbl: 'RFR / UC', val: fmtEur(rep.rfrParUc, lang, 0), tone: 'base' as const },
+        ],
+        chartTitle: L(`Répartition annuelle estimée (RFR ~${fmtEur(rep.rfrEstime, lang, 0)} · ${rep.uc} UC)`, `Estimated annual breakdown (RFR ~${fmtEur(rep.rfrEstime, lang, 0)} · ${rep.uc} UC)`),
+        segments,
+        items: rep.aides,
+        note: L('Barèmes avril 2026 (revalorisation +0,8 % CAF, plafonds LEP & MaPrimeRénov’ 2026). Vérifiez vos droits officiels sur mesdroitssociaux.gouv.fr.', 'April 2026 statutory French scales (CAF +0.8%, LEP & MaPrimeRénov’ 2026). Confirm official entitlement on mesdroitssociaux.gouv.fr.'),
       };
     }
 
@@ -482,6 +520,53 @@
           </div>
         {/each}
       </div>
+    </div>
+  {:else if view.kind === 'aides'}
+    {#if view.segments.length}
+      <div class="rc-chart-box">
+        <div class="rc-chart-lbl">{view.chartTitle}</div>
+        <svg class="rc-svg-bar" viewBox="0 0 380 22" preserveAspectRatio="none" role="img" aria-label={view.chartTitle}>
+          {#each view.segments as seg, i}
+            {@const offset = view.segments.slice(0, i).reduce((acc, s) => acc + s.pct, 0)}
+            <rect x={(offset * 3.8).toFixed(2)} y="2" width={Math.max(1, seg.pct * 3.8).toFixed(2)} height="18" rx={i === 0 || i === view.segments.length - 1 ? 3 : 0} fill={seg.color} />
+          {/each}
+        </svg>
+        <div class="rc-legend">
+          {#each view.segments as seg}
+            <span class="rc-legend-item">
+              <i style="background:{seg.color};"></i>
+              <span>{seg.label}</span>
+              <strong>{fmtEur(seg.val, lang, 0)}</strong>
+            </span>
+          {/each}
+        </div>
+      </div>
+    {/if}
+    <div class="rc-opt-list">
+      {#each view.items as item}
+        <div class="rc-opt-item">
+          <div class="rc-opt-top">
+            <span class="rc-opt-title">
+              <i class="rc-opt-dot {item.status === 'eligible' ? 'is-high' : item.status === 'possible' ? 'is-med' : ''}"></i>
+              <strong>{item.name}</strong>
+            </span>
+            <span class="rc-opt-save {item.status === 'eligible' ? '' : 'is-muted'}">
+              {#if item.status === 'eligible' && item.annualEstimateEuros > 0}
+                +{fmtEur(item.annualEstimateEuros, lang, 0)}/an
+              {:else if item.status === 'possible'}
+                À vérifier
+              {:else}
+                Hors seuil
+              {/if}
+            </span>
+          </div>
+          <p class="rc-opt-desc">{item.reason}</p>
+          <div class="rc-opt-meta">
+            <span>{item.agency} · {item.article}</span>
+            <a class="rc-opt-btn" href={item.claimUrl} target="_blank" rel="noopener noreferrer">{item.claimLabel} ↗</a>
+          </div>
+        </div>
+      {/each}
     </div>
   {:else if view.kind === 'optimize'}
     <div class="rc-opt-list">
@@ -946,6 +1031,10 @@
     color: var(--green);
     white-space: nowrap;
     flex-shrink: 0;
+  }
+  .rc-opt-save.is-muted {
+    color: var(--muted);
+    font-weight: 600;
   }
   .rc-opt-desc {
     margin: 0;
