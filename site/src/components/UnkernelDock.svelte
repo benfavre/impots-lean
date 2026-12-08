@@ -274,6 +274,8 @@
 
   const MODE_STORAGE_KEY = 'impots-unkernel-dock-mode-v1';
   const WIDTH_STORAGE_KEY = 'impots-unkernel-dock-width-v1';
+  const CONSOLE_OPEN_KEY = 'impots-unkernel-console-open-v1';
+  const CONSOLE_H_KEY = 'impots-unkernel-console-h-v1';
   const MISSIONS_STORAGE_KEY = 'impots-gamify-missions-v1';
 
   type MissionId = 'aides' | 'optimize' | 'succession' | 'edit' | 'pdf' | 'vault';
@@ -381,7 +383,8 @@
   let activeTab = $state<DockTab>('calc');
   let profileSubTab = $state(0);
   let panelWidth = $state(470);
-  let consoleExpanded = $state(true);
+  let consoleExpanded = $state(false);
+  let consoleHeight = $state(200);
   let autoRun = $state(true);
   let dirty = $state(false);
   let saving = $state(false);
@@ -416,6 +419,37 @@
   let unsubSession: (() => void) | null = null;
   let autoRunTimer: ReturnType<typeof setTimeout> | null = null;
   let draggingResize = false;
+  let draggingConsole = false;
+
+  function toggleConsole() {
+    if (activeTab === 'machine') return;
+    consoleExpanded = !consoleExpanded;
+    try {
+      window.sessionStorage.setItem(CONSOLE_OPEN_KEY, consoleExpanded ? '1' : '0');
+    } catch {}
+  }
+
+  function startConsoleResize(ev: MouseEvent) {
+    if (!consoleExpanded || activeTab === 'machine') return;
+    ev.preventDefault();
+    draggingConsole = true;
+    const startY = ev.clientY;
+    const startH = consoleHeight;
+    const maxH = Math.min(540, Math.round(window.innerHeight * 0.65));
+    const onMove = (m: MouseEvent) => {
+      if (!draggingConsole) return;
+      const delta = startY - m.clientY;
+      consoleHeight = Math.max(110, Math.min(maxH, Math.round(startH + delta)));
+    };
+    const onUp = () => {
+      draggingConsole = false;
+      try { window.sessionStorage.setItem(CONSOLE_H_KEY, String(consoleHeight)); } catch {}
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }
 
   let estate = $derived.by(() => (draft ? computeEstateAndSuccession(draft) : null));
   let optSummary = $derived.by(() => (draft ? computeTaxOptimizations(draft) : null));
@@ -997,6 +1031,13 @@
       if (Number.isFinite(savedW) && savedW >= 360 && savedW <= 680) {
         panelWidth = savedW;
       }
+      const savedConsoleOpen = window.sessionStorage.getItem(CONSOLE_OPEN_KEY);
+      if (savedConsoleOpen === '1') consoleExpanded = true;
+      else if (savedConsoleOpen === '0') consoleExpanded = false;
+      const savedConsoleH = Number(window.sessionStorage.getItem(CONSOLE_H_KEY));
+      if (Number.isFinite(savedConsoleH) && savedConsoleH >= 110 && savedConsoleH <= 540) {
+        consoleHeight = savedConsoleH;
+      }
       const savedMissions = window.sessionStorage.getItem(MISSIONS_STORAGE_KEY);
       if (savedMissions) {
         const parsed = JSON.parse(savedMissions);
@@ -1560,15 +1601,20 @@
           </div>
         {/if}
 
-        <!-- Persistent Live Machine Terminal Stream (compact & toggleable even in fullscreen!) -->
+        <!-- Persistent Live Machine Terminal Stream (closed by default, toggleable & top-edge resizable!) -->
         <div
-          class="uk-console {activeTab === 'machine' ? 'is-full' : consoleExpanded ? (dockMode === 'fullscreen' ? 'is-open-full' : 'is-open') : 'is-collapsed'} {execFlash ? 'is-flash' : ''}"
+          class="uk-console {activeTab === 'machine' ? 'is-full' : consoleExpanded ? 'is-open' : 'is-collapsed'} {execFlash ? 'is-flash' : ''}"
+          style={activeTab !== 'machine' && consoleExpanded ? `height:${consoleHeight}px;` : undefined}
         >
+        {#if activeTab !== 'machine' && consoleExpanded}
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div class="uk-console-resize" onmousedown={startConsoleResize} title="Glisser pour redimensionner le terminal"></div>
+        {/if}
         <div class="uk-console-head">
           <button
             type="button"
             class="uk-console-toggle"
-            onclick={() => { if (activeTab !== 'machine') consoleExpanded = !consoleExpanded; }}
+            onclick={toggleConsole}
             aria-expanded={activeTab === 'machine' || consoleExpanded}
           >
             <span class="uk-led {runningCmd || execFlash ? 'is-busy' : vmState === 'wasm' ? 'is-wasm' : 'is-cli'}" aria-hidden="true"></span>
@@ -1595,7 +1641,7 @@
               <button
                 type="button"
                 class="uk-console-expand-btn"
-                onclick={() => { consoleExpanded = !consoleExpanded; }}
+                onclick={toggleConsole}
                 aria-label={consoleExpanded ? 'Réduire le terminal' : 'Afficher le terminal'}
               >
                 {consoleExpanded ? '▾ Masquer' : '▴ Terminal'}
@@ -2471,6 +2517,7 @@
 
   /* Persistent Bottom Live Unkernel Machine Console */
   .uk-console {
+    position: relative;
     display: flex;
     flex-direction: column;
     background: #070c18;
@@ -2479,12 +2526,35 @@
     flex-shrink: 0;
     transition: border-color 0.2s ease;
   }
+  .uk-console-resize {
+    position: absolute;
+    top: -3px;
+    left: 0;
+    right: 0;
+    height: 7px;
+    cursor: row-resize;
+    z-index: 5;
+  }
+  .uk-console-resize::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 2px;
+    border-radius: 99px;
+    background: rgba(148, 175, 235, 0.35);
+    transition: background 0.14s ease, width 0.14s ease;
+  }
+  .uk-console-resize:hover::after {
+    width: 64px;
+    background: #60a5fa;
+  }
   .uk-console.is-flash {
     border-top-color: #34d399;
   }
-  .uk-console.is-open { height: 172px; }
-  .uk-console.is-open-full { height: 210px; }
-  .uk-dock-compose .uk-console.is-open { height: 140px; }
+  .uk-console.is-open { height: 200px; }
   .uk-console.is-full { flex: 1; min-height: 220px; }
   .uk-console.is-collapsed { height: auto; }
 
