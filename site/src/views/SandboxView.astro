@@ -8,105 +8,277 @@ const { lang } = Astro.props;
 
 const t = {
   fr: {
-    title: 'Sandbox Linux 7.x (unkernel.dev) — Exécution fiscale air-gapped',
-    metaDesc: 'Exécutez un véritable noyau Linux 7.x en WebAssembly (unkernel.dev) directement dans votre navigateur avec vos calculs fiscaux vérifiés Lean 4 et votre profil post-quantique monté en RAM.',
-    eyebrow: 'unkernel.dev · Linux 7.x WebAssembly · COOP/COEP',
-    h1: 'Sandbox Linux 7.x en WebAssembly (unkernel.dev)',
-    lead: 'Démarrez un véritable noyau Linux 7.x compilé en WebAssembly directement dans votre navigateur — sans serveur et sans réseau — avec nos preuves Lean 4, nos calculateurs 2026 et votre profil chiffré post-quantique montés dans /impots/.',
-    archTitle: 'Pourquoi associer unkernel.dev et impots.dev ?',
+    title: 'Laboratoire local Linux (unkernel.dev) — Exécution fiscale isolée',
+    metaDesc: 'Démarrez un véritable noyau Linux 7.x en WebAssembly (unkernel.dev) dans votre navigateur, sans serveur ni réseau, pour auditer nos calculs fiscaux 2026 et preuves Lean 4.',
+    trustLine: 'Linux 7.x WebAssembly · Sans serveur · Sans réseau (net: off) · Montage 9p en RAM',
+    h1: 'Laboratoire local Linux (unkernel.dev)',
+    lead: 'Exécutez un véritable noyau Linux 7.x directement dans votre navigateur — sans réseau et sans serveur — pour vérifier nos calculs fiscaux 2026, inspecter les preuves Lean 4 et auditer votre profil chiffré monté uniquement en mémoire vive.',
+    ctaCockpit: 'Ouvrir mon bilan 2026 →',
+    ctaProfile: 'Configurer mon coffre local →',
+    artCap: 'Noyau Linux 7.x Wasm · Isolation COOP/COEP · Disque /impots en RAM',
+    archTitle: 'Comment fonctionne cette isolation locale\u202f?',
     cols: [
       {
-        title: 'Exécution 100 % air-gapped',
-        body: 'Le noyau Linux tourne localement dans votre onglet sans interface réseau (net: off). Aucune donnée fiscale ni aucun calcul ne quitte jamais votre appareil.',
+        num: '01',
+        title: 'Exécution 100 % isolée (net: off)',
+        body: 'Le noyau Linux tourne dans votre onglet WebAssembly sans carte réseau. Aucune donnée fiscale, aucun profil et aucun script d’audit ne quitte jamais votre appareil.',
       },
       {
-        title: 'Montage 9p RAM-only (/impots/)',
-        body: 'Les preuves .lean et l’audit DILA sont montés en lecture. Si vous déverrouillez votre coffre post-quantique, /impots/profile.json apparaît uniquement en mémoire vive et est effacé dès le verrouillage.',
+        num: '02',
+        title: 'Disque virtuel RAM-only (/impots/)',
+        body: 'Les preuves .lean et les données officielles DILA sont montées en lecture. Si vous déverrouillez votre profil, /impots/profile.json existe uniquement en RAM et disparaît au verrouillage.',
       },
       {
-        title: 'Commandes Linux composables',
-        body: 'Enchaînez impots-calc, impots-audit et impots-pq avec les outils POSIX standards (grep, awk, sha256sum, gzip) pour auditer des scénarios fiscaux reproductibles.',
+        num: '03',
+        title: 'Outils Linux & CLI fiscale reproductible',
+        body: 'Combinez impots-calc, impots-audit et impots-pq avec les commandes POSIX (grep, awk, sha256sum) pour reproduire et auditer n’importe quel calcul fiscal au centime.',
       },
     ],
-    ctaProfile: 'Configurer mon profil chiffré Post-Quantique →',
   },
   en: {
-    title: 'Linux 7.x Sandbox (unkernel.dev) — Air-Gapped Fiscal Runtime',
-    metaDesc: 'Boot a real Linux 7.x kernel compiled to WebAssembly via unkernel.dev directly in your browser with Lean 4 proofs, 2026 tax CLI commands, and your Post-Quantum profile mounted in RAM.',
-    eyebrow: 'unkernel.dev · Linux 7.x WebAssembly · COOP/COEP',
-    h1: 'Air-Gapped Linux 7.x Sandbox (unkernel.dev)',
-    lead: 'Boot a real Linux 7.x kernel compiled to WebAssembly directly inside your browser — zero server, zero network — with our Lean 4 proofs, 2026 tax CLI, and your Post-Quantum encrypted profile mounted under /impots/.',
-    archTitle: 'Why pair unkernel.dev with impots.dev?',
+    title: 'Air-Gapped Linux Sandbox (unkernel.dev) — Local Fiscal Lab',
+    metaDesc: 'Boot a real Linux 7.x kernel in WebAssembly (unkernel.dev) directly in your browser — zero server, zero network — to audit 2026 French tax formulas and Lean 4 proofs.',
+    trustLine: 'Linux 7.x WebAssembly · Zero server · Zero network (net: off) · RAM-only 9p mount',
+    h1: 'Air-Gapped Linux Sandbox (unkernel.dev)',
+    lead: 'Boot a real Linux 7.x kernel right inside your browser — zero server, zero network — to run our 2026 tax CLI, inspect Lean 4 proofs, and audit your encrypted local profile mounted strictly in RAM.',
+    ctaCockpit: 'Open my 2026 assessment →',
+    ctaProfile: 'Configure local encrypted vault →',
+    artCap: 'Linux 7.x Wasm kernel · COOP/COEP isolation · /impots mounted in RAM',
+    archTitle: 'How does this local isolation work?',
     cols: [
       {
-        title: '100% Air-Gapped Execution',
-        body: 'The Linux kernel runs locally in your tab with networking disabled. Neither your tax profile nor any audit script ever leaves your machine.',
+        num: '01',
+        title: '100% Air-Gapped Execution (net: off)',
+        body: 'The Linux kernel runs inside your browser tab with networking disabled. Neither your fiscal profile nor any audit command ever leaves your device.',
       },
       {
-        title: 'RAM-Only 9p Mount (/impots/)',
-        body: 'Lean 4 source proofs and DILA telemetry mount automatically. When you unlock your Post-Quantum Vault, /impots/profile.json mounts strictly in RAM and is wiped immediately on lock.',
+        num: '02',
+        title: 'RAM-Only Virtual Disk (/impots/)',
+        body: 'Lean 4 proof sources and DILA audit telemetry mount read-only. When you unlock your profile, /impots/profile.json lives exclusively in RAM and is wiped on lock.',
       },
       {
+        num: '03',
         title: 'Composable POSIX Tax CLI',
-        body: 'Pipe impots-calc, impots-audit, and impots-pq into standard BusyBox/Linux tools (grep, awk, sha256sum, gzip) for reproducible fiscal verification.',
+        body: 'Pipe impots-calc, impots-audit, and impots-pq into standard Linux tools (grep, awk, sha256sum) for independently reproducible cent-accurate verification.',
       },
     ],
-    ctaProfile: 'Configure Post-Quantum Encrypted Profile →',
   },
   de: {
-    title: 'Linux 7.x Sandbox (unkernel.dev) — Lokale Steuer-Laufzeitumgebung',
-    metaDesc: 'Starten Sie einen echten Linux-7.x-Kernel in WebAssembly (unkernel.dev) direkt im Browser mit Lean-4-Beweisen und Post-Quanten-Profil im RAM.',
-    eyebrow: 'unkernel.dev · Linux 7.x WebAssembly · COOP/COEP',
-    h1: 'Linux 7.x WebAssembly Sandbox (unkernel.dev)',
-    lead: 'Starten Sie einen echten Linux-7.x-Kernel direkt im Browser — ohne Server und ohne Netzwerk — mit unseren Lean-4-Beweisen und Ihrem Post-Quanten-Profil unter /impots/.',
-    archTitle: 'Warum unkernel.dev mit impots.dev kombinieren?',
+    title: 'Lokales Linux-Labor (unkernel.dev) — Isolierte Steuer-Sandbox',
+    metaDesc: 'Starten Sie einen echten Linux-7.x-Kernel in WebAssembly (unkernel.dev) direkt im Browser ohne Netzwerk, um Steuerformeln 2026 und Lean-4-Beweise lokal zu prüfen.',
+    trustLine: 'Linux 7.x WebAssembly · Ohne Server · Ohne Netzwerk (net: off) · RAM-Mount 9p',
+    h1: 'Lokales Linux-Labor (unkernel.dev)',
+    lead: 'Starten Sie einen echten Linux-7.x-Kernel direkt im Browser — ohne Server und ohne Netzwerk — um unsere Steuer-CLI 2026, Lean-4-Beweise und Ihr verschlüsseltes Profil im RAM zu prüfen.',
+    ctaCockpit: 'Meine Bilanz 2026 öffnen →',
+    ctaProfile: 'Lokalen Tresor einrichten →',
+    artCap: 'Linux 7.x Wasm · COOP/COEP-Isolation · /impots im RAM',
+    archTitle: 'Wie funktioniert diese lokale Isolation?',
     cols: [
-      { title: '100 % Air-Gapped', body: 'Der Linux-Kernel läuft lokal ohne Netzwerk. Keine Steuerdaten verlassen jemals Ihr Gerät.' },
-      { title: 'RAM-Only 9p-Mount (/impots/)', body: 'Nach Entsperren Ihres Post-Quanten-Tresors wird /impots/profile.json ausschließlich im Arbeitsspeicher gemountet.' },
-      { title: 'POSIX-Steuer-CLI', body: 'Kombinieren Sie impots-calc, impots-audit und impots-pq mit grep, awk und sha256sum.' },
+      { num: '01', title: '100 % isoliert (net: off)', body: 'Der Linux-Kernel läuft lokal ohne Netzwerk. Keine Steuerdaten und kein Audit-Skript verlassen jemals Ihr Gerät.' },
+      { num: '02', title: 'RAM-Only-Dateisystem (/impots/)', body: 'Nach dem Entsperren Ihres Tresors liegt /impots/profile.json ausschließlich im Arbeitsspeicher und wird beim Sperren gelöscht.' },
+      { num: '03', title: 'Reproduzierbare POSIX-CLI', body: 'Kombinieren Sie impots-calc, impots-audit und impots-pq mit grep, awk und sha256sum.' },
     ],
-    ctaProfile: 'Post-Quanten-Profil konfigurieren →',
   },
   es: {
-    title: 'Sandbox Linux 7.x (unkernel.dev) — Entorno fiscal local air-gapped',
-    metaDesc: 'Inicia un núcleo Linux 7.x real en WebAssembly (unkernel.dev) en tu navegador con pruebas Lean 4 y tu perfil post-cuántico montado en RAM.',
-    eyebrow: 'unkernel.dev · Linux 7.x WebAssembly · COOP/COEP',
-    h1: 'Sandbox Linux 7.x en WebAssembly (unkernel.dev)',
-    lead: 'Arranca un núcleo Linux 7.x real compilado a WebAssembly directamente en tu navegador — sin servidor ni red — con pruebas Lean 4 y tu perfil post-cuántico montado en /impots/.',
-    archTitle: '¿Por qué integrar unkernel.dev en impots.dev?',
+    title: 'Laboratorio local Linux (unkernel.dev) — Entorno fiscal aislado',
+    metaDesc: 'Inicia un núcleo Linux 7.x real en WebAssembly (unkernel.dev) en tu navegador sin servidor ni red para auditar fórmulas fiscales 2026 y pruebas Lean 4.',
+    trustLine: 'Linux 7.x WebAssembly · Sin servidor · Sin red (net: off) · Montaje 9p en RAM',
+    h1: 'Laboratorio local Linux (unkernel.dev)',
+    lead: 'Arranca un núcleo Linux 7.x real directamente en tu navegador — sin servidor ni red — para ejecutar nuestra CLI fiscal 2026, inspeccionar pruebas Lean 4 y auditar tu perfil cifrado solo en RAM.',
+    ctaCockpit: 'Abrir mi balance 2026 →',
+    ctaProfile: 'Configurar bóveda local →',
+    artCap: 'Núcleo Linux 7.x Wasm · Aislamiento COOP/COEP · /impots en RAM',
+    archTitle: '¿Cómo funciona este aislamiento local?',
     cols: [
-      { title: 'Ejecución 100 % air-gapped', body: 'El núcleo Linux se ejecuta localmente sin red. Tus datos fiscales nunca salen de tu dispositivo.' },
-      { title: 'Montaje 9p solo en RAM (/impots/)', body: 'Al desbloquear tu bóveda post-cuántica, /impots/profile.json se monta solo en RAM y se borra al bloquear.' },
-      { title: 'CLI fiscal POSIX', body: 'Combina impots-calc, impots-audit e impots-pq con grep, awk y sha256sum.' },
+      { num: '01', title: 'Ejecución 100 % aislada (net: off)', body: 'El núcleo Linux se ejecuta localmente sin red. Ningún dato fiscal ni script de auditoría sale jamás de tu dispositivo.' },
+      { num: '02', title: 'Disco virtual solo en RAM (/impots/)', body: 'Al desbloquear tu perfil, /impots/profile.json existe solo en RAM y se borra inmediatamente al bloquear.' },
+      { num: '03', title: 'CLI fiscal POSIX reproducible', body: 'Combina impots-calc, impots-audit e impots-pq con grep, awk y sha256sum para verificar cada cálculo al céntimo.' },
     ],
-    ctaProfile: 'Configurar perfil cifrado Post-Cuántico →',
   },
 }[lang];
 ---
 
 <Layout title={t.title} lang={lang} description={t.metaDesc}>
-  <header class="page-mast" style="padding-bottom:16px;">
-    <div class="page-mast-copy">
-      <span class="eyebrow">{t.eyebrow}</span>
-      <h1 style="margin-top:6px;">{t.h1}</h1>
-      <p class="lead" style="max-width:68ch; margin-bottom:0;">{t.lead}</p>
+  <header class="sb-hero">
+    <div class="sb-hero-copy">
+      <div class="sb-trust-line">
+        <span class="status-dot dot-green" aria-hidden="true"></span>
+        <span>{t.trustLine}</span>
+      </div>
+      <h1>{t.h1}</h1>
+      <p class="lead">{t.lead}</p>
+      <div class="sb-hero-actions">
+        <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{t.ctaCockpit}</a>
+        <a href={localePath(lang, '/profile')} class="btn btn-ghost">{t.ctaProfile}</a>
+      </div>
     </div>
+    <figure class="sb-hero-art">
+      <img
+        src="/art/plate-methodology.webp"
+        alt=""
+        aria-hidden="true"
+        width="1200"
+        height="456"
+        decoding="async"
+      />
+      <figcaption>{t.artCap}</figcaption>
+    </figure>
   </header>
 
   <UnkernelWorkspace lang={lang} client:load />
 
-  <section class="meth-section" style="margin-top:40px;">
-    <h2>{t.archTitle}</h2>
-    <div class="editorial-split-3">
+  <section class="sb-pillars-wrap" aria-labelledby="sb-arch-heading">
+    <h2 id="sb-arch-heading">{t.archTitle}</h2>
+    <div class="sb-pillars">
       {t.cols.map((c) => (
-        <div class="editorial-col">
-          <h3 style="margin-top:0;">{c.title}</h3>
-          <p style="margin-bottom:0;">{c.body}</p>
+        <div class="sb-pillar-card">
+          <span class="sb-pillar-num">{c.num}</span>
+          <h3>{c.title}</h3>
+          <p>{c.body}</p>
         </div>
       ))}
     </div>
-    <div style="margin-top:18px;">
-      <a href={localePath(lang, '/profile')} class="btn btn-ghost">{t.ctaProfile}</a>
-    </div>
   </section>
 </Layout>
+
+<style>
+  .sb-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.85fr);
+    align-items: center;
+    gap: 28px;
+    padding: 30px 32px 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    container-type: inline-size;
+  }
+  .sb-hero-copy {
+    min-width: 0;
+  }
+  .sb-trust-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+  .sb-hero-copy h1 {
+    margin: 0 0 12px;
+    line-height: 1.1;
+  }
+  .sb-hero-copy .lead {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--text-soft);
+    line-height: 1.6;
+  }
+  .sb-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .sb-hero-art {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+  }
+  .sb-hero-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .sb-hero-art figcaption {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: #475569;
+    text-align: center;
+    line-height: 1.35;
+  }
+  @container (max-width: 780px) {
+    .sb-hero {
+      grid-template-columns: 1fr;
+    }
+    .sb-hero-art {
+      display: none;
+    }
+  }
+  @media (max-width: 960px) {
+    .sb-hero {
+      grid-template-columns: 1fr;
+      padding: 22px 18px;
+    }
+    .sb-hero-art {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .sb-hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .sb-hero-actions .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 44px;
+    }
+  }
+
+  .sb-pillars-wrap {
+    margin-top: 38px;
+    padding-top: 26px;
+    border-top: 1px solid var(--border);
+    container-type: inline-size;
+  }
+  .sb-pillars-wrap h2 {
+    margin: 0 0 16px;
+  }
+  .sb-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @container (max-width: 720px) {
+    .sb-pillars { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 900px) {
+    .sb-pillars { grid-template-columns: 1fr; }
+  }
+  .sb-pillar-card {
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sb-pillar-num {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .sb-pillar-card h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.08rem;
+    line-height: 1.3;
+  }
+  .sb-pillar-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.56;
+    color: var(--text-soft);
+  }
+</style>

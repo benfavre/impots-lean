@@ -176,7 +176,7 @@ const auditSubNav: NavItem[] = [
 ];
 
 const allPagesNav: NavItem[] = [
-  { route: '/cliffs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
+  { route: '/simulateurs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
   { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
   ...auditSubNav,
   { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
@@ -321,9 +321,9 @@ const jsonLd = {
 
         <nav class="site-nav" aria-label={nm.primaryAria}>
           <a
-            href={localePath(lang, '/cliffs')}
-            class={baseRoute === '/cliffs' || isSimulatorDetail ? 'active' : ''}
-            aria-current={baseRoute === '/cliffs' ? 'page' : undefined}
+            href={localePath(lang, '/simulateurs')}
+            class={baseRoute === '/simulateurs' || isSimulatorDetail ? 'active' : ''}
+            aria-current={baseRoute === '/simulateurs' ? 'page' : undefined}
           >
             <span>{t.nav.cliffs}</span>
             <span class="nav-count">{ov.tax_domains}</span>
@@ -557,7 +557,7 @@ const jsonLd = {
           {mobileNav.map((item) => (
             <a
               href={localePath(lang, item.route)}
-              class={baseRoute === item.route || (isSimulatorDetail && item.route === '/cliffs') ? 'active' : ''}
+              class={baseRoute === item.route || (isSimulatorDetail && item.route === '/simulateurs') ? 'active' : ''}
               aria-current={baseRoute === item.route ? 'page' : undefined}
             >
               <span class="mobile-nav-row">

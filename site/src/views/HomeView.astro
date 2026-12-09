@@ -73,7 +73,7 @@ const ui = {
         title: 'Simuler un impôt ou un achat précis',
         body: '23 calculateurs gratuits et exacts au centime : salaire brut/net, frais de notaire, location meublée LMNP, dirigeant SASU/EURL, IFI, crypto et droits de succession.',
         cta: `Voir les ${ov.tax_domains} simulateurs →`,
-        href: localePath('fr', '/cliffs'),
+        href: localePath('fr', '/simulateurs'),
       },
       {
         num: '03',
@@ -132,7 +132,7 @@ const ui = {
         title: 'Simulate a specific tax or threshold',
         body: '23 free cent-accurate calculators: gross-to-net salary, notary fees, furnished rental (LMNP), SASU/EURL founder pay, wealth tax (IFI), crypto, and inheritance.',
         cta: `Open all ${ov.tax_domains} simulators →`,
-        href: localePath('en', '/cliffs'),
+        href: localePath('en', '/simulateurs'),
       },
       {
         num: '03',
@@ -191,7 +191,7 @@ const ui = {
         title: 'Einzelne Steuer oder Schwelle simulieren',
         body: '23 kostenlose, centgenaue Rechner: Brutto/Netto-Gehalt, Notarkosten, möblierte Vermietung (LMNP), SASU/EURL, IFI, Krypto und Erbschaftsteuer.',
         cta: `Alle ${ov.tax_domains} Simulatoren →`,
-        href: localePath('de', '/cliffs'),
+        href: localePath('de', '/simulateurs'),
       },
       {
         num: '03',
@@ -250,7 +250,7 @@ const ui = {
         title: 'Simular un impuesto o umbral concreto',
         body: '23 calculadoras gratuitas exactas al céntimo: salario bruto/neto, gastos de notaría, alquiler amueblado LMNP, SASU/EURL, IFI, cripto y sucesiones.',
         cta: `Ver los ${ov.tax_domains} simuladores →`,
-        href: localePath('es', '/cliffs'),
+        href: localePath('es', '/simulateurs'),
       },
       {
         num: '03',
@@ -358,7 +358,7 @@ const pqHome = {
       <p class="lead">{t.lead}</p>
       <div class="hero-cta-row">
         <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{ui.ctaPrimary} →</a>
-        <a href={localePath(lang, '/cliffs')} class="btn btn-ghost">{t.ctaCliffs}</a>
+        <a href={localePath(lang, '/simulateurs')} class="btn btn-ghost">{t.ctaCliffs}</a>
         <a href={localePath(lang, '/bugs')} class="hero-inline-link">{t.ctaBugs} →</a>
       </div>
       <div class="hero-shortcuts" aria-label={ui.shortcutsLabel}>
@@ -413,7 +413,7 @@ const pqHome = {
   <!-- 4. Featured Interactive Simulators Quick-Launch -->
   <div class="section-head">
     <h2>{ui.simSection}</h2>
-    <a href={localePath(lang, '/cliffs')} class="section-link">{ui.simAll}</a>
+    <a href={localePath(lang, '/simulateurs')} class="section-link">{ui.simAll}</a>
   </div>
   <section class="sim-grid">
     {ui.sims.map((s) => (

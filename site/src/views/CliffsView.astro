@@ -2,53 +2,248 @@
 import Layout from '../layouts/Layout.astro';
 import TaxCliffSimulator from '../components/TaxCliffSimulator.svelte';
 import ov from '../data/overview.json';
-import { TRANSLATIONS, fmtNum, type Locale } from '../i18n/translations';
+import { TRANSLATIONS, fmtNum, localePath, type Locale } from '../i18n/translations';
 
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
 const t = TRANSLATIONS[lang].cliffs;
+
+const copy = {
+  fr: {
+    trust: `Gratuit · Barèmes officiels 2026 · Calculs 100\u202f% locaux · 0 donnée envoyée`,
+    h1: `${ov.tax_domains} simulateurs fiscaux 2026`,
+    lead: `Estimez au centime votre salaire brut/net, impôt sur le revenu, frais de notaire, location meublée, dirigeant SASU/EURL ou succession — chaque formule est vérifiée mathématiquement sur la loi fiscale 2026.`,
+    ctaCockpit: 'Faire mon bilan complet (Aides & Optimisations) →',
+    proofAnchor: `Vérification mathématique (${fmtNum(ov.fuzz_total_cases, 'fr')} tests · 0 écart) ↓`,
+    artCap: `${ov.lean_proofs_total} preuves Lean 4 · ~${ov.fiscal_revenue_coverage_pct}\u202f% des recettes fiscales`,
+    proofSummaryTitle: `Vérification mathématique : ${fmtNum(ov.fuzz_total_cases, 'fr')} tests différentiels (0 écart)`,
+    proofSummaryMeta: `${ov.lean_proofs_total} théorèmes Lean 4 · 0 sorry`,
+  },
+  en: {
+    trust: `Free · Official 2026 French Tax Tables · 100% Local · Zero Data Uploaded`,
+    h1: `${ov.tax_domains} French Tax Simulators (2026)`,
+    lead: `Calculate your exact gross-to-net salary, income tax, notary fees, furnished rental, SASU/EURL founder pay, or inheritance tax — every formula is formally verified against 2026 French tax law.`,
+    ctaCockpit: 'Start my full 2026 assessment (Benefits & Savings) →',
+    proofAnchor: `Mathematical verification (${fmtNum(ov.fuzz_total_cases, 'en')} tests · 0 errors) ↓`,
+    artCap: `${ov.lean_proofs_total} Lean 4 proofs · ~${ov.fiscal_revenue_coverage_pct}% of tax revenue`,
+    proofSummaryTitle: `Mathematical verification: ${fmtNum(ov.fuzz_total_cases, 'en')} differential tests (0 discrepancies)`,
+    proofSummaryMeta: `${ov.lean_proofs_total} Lean 4 theorems · 0 sorry`,
+  },
+  de: {
+    trust: `Kostenlos · Offizielle Steuertarife 2026 · 100\u202f% lokal · 0 Bytes an Server`,
+    h1: `${ov.tax_domains} Französische Steuersimulatoren 2026`,
+    lead: `Berechnen Sie centgenau Brutto/Netto-Gehalt, Einkommensteuer, Notarkosten, möblierte Vermietung, SASU/EURL oder Erbschaftsteuer — jede Formel ist am Steuerrecht 2026 geprüft.`,
+    ctaCockpit: 'Komplette Steuerbilanz 2026 starten →',
+    proofAnchor: `Mathematische Prüfung (${fmtNum(ov.fuzz_total_cases, 'de')} Tests · 0 Fehler) ↓`,
+    artCap: `${ov.lean_proofs_total} Lean-4-Beweise · ~${ov.fiscal_revenue_coverage_pct}\u202f% Steueraufkommen`,
+    proofSummaryTitle: `Mathematische Prüfung: ${fmtNum(ov.fuzz_total_cases, 'de')} Differentialtests (0 Abweichungen)`,
+    proofSummaryMeta: `${ov.lean_proofs_total} Lean-4-Theoreme · 0 sorry`,
+  },
+  es: {
+    trust: `Gratis · Baremos oficiales 2026 · 100\u202f% local · 0 datos enviados`,
+    h1: `${ov.tax_domains} simuladores fiscales 2026 (Francia)`,
+    lead: `Calcula al céntimo tu salario bruto/neto, IRPF en Francia, gastos de notaría, alquiler amueblado LMNP, SASU/EURL o sucesiones — cada fórmula está verificada sobre la ley 2026.`,
+    ctaCockpit: 'Hacer mi balance completo 2026 (Ayudas y Ahorro) →',
+    proofAnchor: `Verificación matemática (${fmtNum(ov.fuzz_total_cases, 'es')} pruebas · 0 errores) ↓`,
+    artCap: `${ov.lean_proofs_total} pruebas Lean 4 · ~${ov.fiscal_revenue_coverage_pct}\u202f% ingresos fiscales`,
+    proofSummaryTitle: `Verificación matemática: ${fmtNum(ov.fuzz_total_cases, 'es')} pruebas diferenciales (0 errores)`,
+    proofSummaryMeta: `${ov.lean_proofs_total} teoremas Lean 4 · 0 sorry`,
+  },
+}[lang];
 ---
 
 <Layout title={t.title} lang={lang} description={t.metaDesc}>
-  <header class="page-mast">
-    <div class="page-mast-copy">
-      <h1>{t.h1}</h1>
-      <p class="lead" style="max-width:62ch; margin-bottom:0;">{t.lead}</p>
+  <header class="sims-hero">
+    <div class="sims-hero-copy">
+      <div class="sims-trust-line">
+        <span class="status-dot dot-green" aria-hidden="true"></span>
+        <span>{copy.trust}</span>
+      </div>
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="sims-hero-actions">
+        <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{copy.ctaCockpit}</a>
+        <a href="#fuzz-proof" class="hero-inline-link">{copy.proofAnchor}</a>
+      </div>
     </div>
-    <figure class="page-mast-art" aria-hidden="true">
-      <img src="/art/plate-cliffs.webp" alt="" width="760" height="711" decoding="async" style="max-width:270px;" />
+    <figure class="sims-hero-art">
+      <img src="/art/plate-cliffs.webp" alt="" aria-hidden="true" width="760" height="711" decoding="async" />
+      <figcaption>{copy.artCap}</figcaption>
     </figure>
   </header>
 
-  <section class="kpi-grid" style="margin-top:14px;">
-    <div class="kpi"><div class="val">{ov.tax_domains}</div><div class="lbl">{t.kpiDomains}</div></div>
-    <div class="kpi"><div class="val">{ov.lean_proofs_total}</div><div class="lbl">{t.kpiTheorems}</div></div>
-    <div class="kpi"><div class="val">{fmtNum(ov.fuzz_total_cases, lang)}</div><div class="lbl">{t.kpiFuzz}</div></div>
-    <div class="kpi"><div class="val">~{ov.fiscal_revenue_coverage_pct}%</div><div class="lbl">{t.kpiRevenue}</div></div>
-  </section>
+  <TaxCliffSimulator lang={lang} initialSim="SALAIRE" client:load />
 
-  <p class="notice-banner">{t.disclaimer}</p>
-
-  <TaxCliffSimulator lang={lang} client:load />
-
-  <section class="editorial-panel" style="margin-top:42px;">
-    <h2 style="margin-top:0;">{t.fuzzTitle}</h2>
-    <p class="muted" style="margin-bottom:14px;">{t.fuzzNote}</p>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>{t.colModel}</th><th class="num">{t.colCases}</th><th class="num">{t.colMatches}</th><th class="num">{t.colErrors}</th><th class="num">{t.colMaxErr}</th></tr></thead>
-        <tbody>
-          {Object.entries(ov.fuzz_by_model).map(([model, row]) => (
-            <tr>
-              <td><strong>{model}</strong></td>
-              <td class="num">{fmtNum(row.total, lang)}</td>
-              <td class="num"><strong>{fmtNum(row.exact_matches, lang)}</strong></td>
-              <td class="num">{row.discrepancies}</td>
-              <td class="num">{row.max_centime_discrepancy.toFixed(1)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  <details id="fuzz-proof" class="sims-proof-details">
+    <summary>
+      <span class="sims-proof-title">{copy.proofSummaryTitle}</span>
+      <span class="sims-proof-right">
+        <span class="sims-proof-meta">{copy.proofSummaryMeta}</span>
+        <span class="sims-proof-caret" aria-hidden="true">▾</span>
+      </span>
+    </summary>
+    <div class="sims-proof-body">
+      <p class="muted" style="margin:0 0 14px;">{t.fuzzNote}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{t.colModel}</th><th class="num">{t.colCases}</th><th class="num">{t.colMatches}</th><th class="num">{t.colErrors}</th><th class="num">{t.colMaxErr}</th></tr></thead>
+          <tbody>
+            {Object.entries(ov.fuzz_by_model).map(([model, row]) => (
+              <tr>
+                <td><strong>{model}</strong></td>
+                <td class="num">{fmtNum(row.total, lang)}</td>
+                <td class="num"><strong>{fmtNum(row.exact_matches, lang)}</strong></td>
+                <td class="num">{row.discrepancies}</td>
+                <td class="num">{row.max_centime_discrepancy.toFixed(1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
-  </section>
+  </details>
+
+  <p class="sims-disclaimer">{t.disclaimer}</p>
 </Layout>
+
+<style>
+  .sims-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(190px, 0.65fr);
+    align-items: center;
+    gap: 24px;
+    padding: 26px 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    container-type: inline-size;
+  }
+  .sims-hero-copy {
+    min-width: 0;
+  }
+  .sims-trust-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .sims-hero-copy h1 {
+    margin: 0 0 10px;
+    line-height: 1.1;
+  }
+  .sims-hero-copy .lead {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--text-soft);
+    line-height: 1.58;
+  }
+  .sims-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin-top: 16px;
+  }
+  .sims-hero-art {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sims-hero-art img {
+    display: block;
+    width: 100%;
+    max-width: 195px;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+  }
+  .sims-hero-art figcaption {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.35;
+  }
+  @container (max-width: 720px) {
+    .sims-hero { grid-template-columns: 1fr; }
+    .sims-hero-art { display: none; }
+  }
+  @media (max-width: 960px) {
+    .sims-hero {
+      grid-template-columns: 1fr;
+      padding: 20px 18px;
+    }
+    .sims-hero-art { display: none; }
+  }
+  @media (max-width: 640px) {
+    .sims-hero-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .sims-hero-actions .btn {
+      width: 100%;
+      justify-content: center;
+      min-height: 44px;
+    }
+  }
+
+  .sims-proof-details {
+    margin-top: 34px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    padding: 15px 18px;
+  }
+  .sims-proof-details summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .sims-proof-details summary::-webkit-details-marker { display: none; }
+  .sims-proof-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+  .sims-proof-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .sims-proof-meta {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--text-soft);
+  }
+  .sims-proof-caret {
+    font-size: 13px;
+    color: var(--text-soft);
+    transition: transform 0.16s ease;
+  }
+  .sims-proof-details[open] .sims-proof-caret { transform: rotate(180deg); }
+  .sims-proof-body {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .sims-disclaimer {
+    margin: 14px 2px 0;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    .sims-proof-meta { display: none; }
+  }
+</style>

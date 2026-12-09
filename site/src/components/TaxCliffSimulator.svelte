@@ -44,7 +44,7 @@
     initialSim?: SimDomain;
     standalone?: boolean;
   }
-  let { lang = 'fr', initialSim = 'CDHR', standalone = false }: Props = $props();
+  let { lang = 'fr', initialSim = 'SALAIRE', standalone = false }: Props = $props();
   let tc = $derived(TRANSLATIONS[lang].cliffs);
   let su = $derived(SIM_UI[lang]);
   let ex = $derived(SIM_EXTRA[lang]);
@@ -53,6 +53,7 @@
   type CatGroup = 'PARTICULIERS' | 'PATRIMOINE' | 'ENTREPRISES' | 'CIBS_LPF';
 
   let active = $state<SimDomain>(untrack(() => initialSim));
+  let activeCat = $state<'ALL' | CatGroup>('ALL');
   let railQuery = $state('');
   let mounted = $state(false);
   let copiedLink = $state(false);
@@ -460,18 +461,26 @@
   });
 
   const groups: { id: CatGroup; items: SimDomain[] }[] = [
-    { id: 'PARTICULIERS', items: ['CDHR', 'IR', 'SALAIRE', 'NICHES', 'PFU', 'CRYPTO', 'PER', 'BSPCE'] },
-    { id: 'PATRIMOINE', items: ['IFI', 'DMTO', 'PV', 'LMNP', 'AV', 'SUCC', 'DON'] },
+    { id: 'PARTICULIERS', items: ['SALAIRE', 'IR', 'NICHES', 'PER', 'PFU', 'CRYPTO', 'BSPCE', 'CDHR'] },
+    { id: 'PATRIMOINE', items: ['DMTO', 'LMNP', 'SUCC', 'AV', 'DON', 'PV', 'IFI'] },
     { id: 'ENTREPRISES', items: ['DIR', 'IS', 'MICRO', 'CFE', 'TVA', 'TS'] },
     { id: 'CIBS_LPF', items: ['MALUS', 'LPF'] },
   ];
 
   const allSimIds: SimDomain[] = groups.flatMap((g) => g.items);
 
+  const allCatLbl: Record<Locale, string> = {
+    fr: 'Tous',
+    en: 'All',
+    de: 'Alle',
+    es: 'Todos',
+  };
+
   let filteredGroups = $derived.by(() => {
     const q = railQuery.trim().toLowerCase();
-    if (!q) return groups;
-    return groups
+    const base = activeCat === 'ALL' ? groups : groups.filter((g) => g.id === activeCat);
+    if (!q) return base;
+    return base
       .map((g) => ({
         ...g,
         items: g.items.filter((id) => `${id} ${su.tabs[id].label} ${su.tabs[id].tag}`.toLowerCase().includes(q)),
@@ -591,6 +600,35 @@
   });
 </script>
 
+<!-- Category Quick-Filter Bar (hidden on standalone pages) -->
+{#if !standalone}
+  <div class="sim-cat-bar" role="group" aria-label={su.catAria}>
+    <button
+      type="button"
+      class="sim-cat-pill"
+      class:active={activeCat === 'ALL'}
+      onclick={() => (activeCat = 'ALL')}
+    >
+      <span>{allCatLbl[lang]}</span>
+      <span class="sim-cat-cnt">{allSimIds.length}</span>
+    </button>
+    {#each groups as g}
+      <button
+        type="button"
+        class="sim-cat-pill"
+        class:active={activeCat === g.id}
+        onclick={() => {
+          activeCat = g.id;
+          if (!g.items.includes(active)) selectSim(g.items[0]);
+        }}
+      >
+        <span>{groupLabels[lang][g.id]}</span>
+        <span class="sim-cat-cnt">{g.items.length}</span>
+      </button>
+    {/each}
+  </div>
+{/if}
+
 <!-- Mobile / Tablet Simulator Selector -->
 <div class="sim-mobile-bar">
   <select
@@ -598,7 +636,7 @@
     value={active}
     onchange={(e) => selectSim((e.currentTarget as HTMLSelectElement).value as SimDomain)}
   >
-    {#each groups as g}
+    {#each filteredGroups as g}
       <optgroup label={groupLabels[lang][g.id]}>
         {#each g.items as id}
           <option value={id}>{su.tabs[id].label} · {su.tabs[id].tag}</option>
@@ -611,13 +649,15 @@
 <div class="sim-workbench">
   <!-- Desktop Sticky Grouped Navigation Rail -->
   <aside class="sim-rail" aria-label={su.simAria}>
-    <input
-      type="search"
-      class="sim-rail-search"
-      bind:value={railQuery}
-      placeholder={ex.filterPlaceholder}
-      aria-label={ex.filterPlaceholder}
-    />
+    <div class="sim-rail-search-wrap">
+      <input
+        type="search"
+        class="sim-rail-search"
+        bind:value={railQuery}
+        placeholder={ex.filterPlaceholder}
+        aria-label={ex.filterPlaceholder}
+      />
+    </div>
     {#if filteredGroups.length === 0}
       <p class="muted" style="font-size:var(--text-xs); padding:4px 8px;">{ex.noMatch}</p>
     {:else}
@@ -634,7 +674,7 @@
                 class:active={active === id}
                 onclick={() => selectSim(id)}
               >
-                <span>{su.tabs[id].label}</span>
+                <span class="sim-rail-label">{su.tabs[id].label}</span>
                 <span class="sim-rail-tag">{su.tabs[id].tag}</span>
               </button>
             {/each}
@@ -642,22 +682,30 @@
         </div>
       {/each}
     {/if}
-    <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:grid; gap:6px; font-size:var(--text-xs); font-family:var(--mono);">
-      <a href={localePath(lang, '/profile')} style="color:var(--ink-2); text-decoration:none;">
-        {lang === 'fr' ? 'Coffre PQ + Clé FIDO2 →' : 'PQ Vault + FIDO2 Key →'}
+    <div class="sim-rail-foot">
+      <a href={localePath(lang, '/cockpit')} class="sim-rail-foot-link is-primary">
+        {lang === 'fr' ? 'Mon bilan complet 2026 →' : lang === 'de' ? 'Meine Bilanz 2026 →' : lang === 'es' ? 'Mi balance 2026 →' : 'Full 2026 assessment →'}
       </a>
-      <a href={localePath(lang, '/sandbox')} style="color:var(--muted); text-decoration:none;">
-        unkernel.dev Linux 7.x →
+      <a href={localePath(lang, '/sandbox')} class="sim-rail-foot-link">
+        {lang === 'fr' ? 'Laboratoire Linux (CLI) →' : 'Linux Sandbox (CLI) →'}
       </a>
     </div>
   </aside>
 
   <!-- Active Simulator Stage -->
   <section class="sim-stage" aria-live="polite">
+    {#if !standalone}
+      <div class="sim-stage-strip">
+        <span class="sim-stage-cat">{groupLabels[lang][groups.find((g) => g.items.includes(active))?.id ?? 'PARTICULIERS']}</span>
+        <a href={simPagePath(active, lang)} class="sim-stage-permalink">
+          {lang === 'fr' ? 'Ouvrir en page dédiée ↗' : lang === 'de' ? 'Einzelseite öffnen ↗' : lang === 'es' ? 'Abrir página dedicada ↗' : 'Open dedicated page ↗'}
+        </a>
+      </div>
+    {/if}
     {#if active === 'CDHR'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{su.cdhr.badge}</span>
+          <span class="sim-badge is-alert">{su.cdhr.badge}</span>
           <h2>{su.cdhr.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -764,7 +812,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem cdhr_pfu_combined_marginal_101_1pct_celib (R : Nat) (hlo : 298000 ≤ R) (hhi : R &lt; 330000) :
     totalTaxPurePFUWithCDHRTT .celibataire (R + 1) - totalTaxPurePFUWithCDHRTT .celibataire R = 10110</pre>
       </div>
@@ -772,7 +820,7 @@
     {:else if active === 'IR'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{su.ir.badge}</span>
+          <span class="sim-badge is-alert">{su.ir.badge}</span>
           <h2>{su.ir.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -902,7 +950,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem cgi197_2026_decote_bracket_collision_43pct :
     impotNetCentimes cgi197_2026 .celibataire 29594 4 - impotNetCentimes cgi197_2026 .celibataire 29579 4 ≥ 650 := by decide</pre>
       </div>
@@ -910,7 +958,7 @@
     {:else if active === 'PFU'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">CGI Art. 200 A · Art. 158 3-2°</span>
+          <span class="sim-badge">CGI Art. 200 A · Art. 158 3-2°</span>
           <h2>{su.pfu.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1000,14 +1048,14 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem dividende_base_nette_53_2pct : baseNetteDividendePermille = 532 := by decide</pre>
       </div>
 
     {:else if active === 'CRYPTO'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{su.crypto.badge}</span>
+          <span class="sim-badge is-alert">{su.crypto.badge}</span>
           <h2>{su.crypto.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1099,7 +1147,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem crypto_305_eur_entry_cliff_86_66_eur :
     taxeCryptoPFUCentimes (plusValueCryptoEuros 305 30 305) = 0 ∧
     taxeCryptoPFUCentimes (plusValueCryptoEuros 306 30 306) = 8666 := by decide</pre>
@@ -1108,7 +1156,7 @@
     {:else if active === 'IFI'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{su.ifi.badge}</span>
+          <span class="sim-badge is-alert">{su.ifi.badge}</span>
           <h2>{su.ifi.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1204,7 +1252,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem ifi_entry_cliff_1250_euros :
     ifiNetTenThousandths 1300001 - ifiNetTenThousandths 1300000 = 12500195 := by decide</pre>
       </div>
@@ -1212,7 +1260,7 @@
     {:else if active === 'DMTO'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">{su.dmto.badge}</span>
+          <span class="sim-badge">{su.dmto.badge}</span>
           <h2>{su.dmto.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1294,7 +1342,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem dmto_lf2025_500_surcharge_on_300k_is_1535_eur :
     dmtoTaxCentimes .ancienDept500 300000 - dmtoTaxCentimes .ancienDept450 300000 = 153570 := by decide</pre>
       </div>
@@ -1302,7 +1350,7 @@
     {:else if active === 'PV'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{su.pv.badge}</span>
+          <span class="sim-badge is-alert">{su.pv.badge}</span>
           <h2>{su.pv.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1399,7 +1447,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem surtaxe_50k_entry_cliff_500_euros : surtaxeCentimes 50001 - surtaxeCentimes 50000 = 50007 := by decide</pre>
       </div>
 
@@ -1407,7 +1455,7 @@
       {@const lmMax = Math.max(lmnpRes.taxMicroEuros, lmnpRes.taxReelEuros, 1)}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">{su.lmnp.badge}</span>
+          <span class="sim-badge">{su.lmnp.badge}</span>
           <h2>{su.lmnp.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1500,7 +1548,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem loi_le_meur_classe_vs_non_classe_tax_gap_at_15k_tmi30 :
     impotLocatifCentimes .tourismeNonClasse (baseImposableMicro .tourismeNonClasse 15000) 30 -
     impotLocatifCentimes .tourismeClasse (baseImposableMicro .tourismeClasse 15000) 30 = 145800 := by decide</pre>
@@ -1509,7 +1557,7 @@
     {:else if active === 'AV'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">{su.av.badge}</span>
+          <span class="sim-badge">{su.av.badge}</span>
           <h2>{su.av.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1590,7 +1638,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem after70_beats_before70_on_high_growth_contract :
     taxe757BCentimes .ligneDirecte 150000 0 &lt; taxe990ICentimes 450000 ∧
     taxe990ICentimes 450000 - taxe757BCentimes .ligneDirecte 150000 0 = 3740565 := by decide</pre>
@@ -1599,7 +1647,7 @@
     {:else if active === 'SUCC'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">CGI Art. 777 &amp; 779 · 14 théorèmes</span>
+          <span class="sim-badge">CGI Art. 777 &amp; 779 · 14 théorèmes</span>
           <h2>{su.succ.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1685,7 +1733,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem ligneDirecte_zero_up_to_100k (p : Nat) (h : p ≤ 100000) : droitsSuccessionCentimes .ligneDirecte p = 0</pre>
       </div>
 
@@ -1699,7 +1747,7 @@
       {@const dirMax = Math.max(...dirRows.map((r) => r.net), 1)}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">{su.dir.badge}</span>
+          <span class="sim-badge">{su.dir.badge}</span>
           <h2>{su.dir.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1778,7 +1826,7 @@
       <p class="muted" style="font-size:var(--text-xs); margin:10px 0;">{su.dir.assumption}</p>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem eurl_10pct_capital_dividend_penalty_at_100k :
     sasuDividendesNetCentimes 100000 - eurlDividendesNetCentimes 100000 1000 &gt; 950000 := by decide</pre>
       </div>
@@ -1786,7 +1834,7 @@
     {:else if active === 'IS'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{su.is.badge}</span>
+          <span class="sim-badge is-alert">{su.is.badge}</span>
           <h2>{su.is.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1860,7 +1908,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem is_pme_10M_turnover_cliff_4250_euros :
     isCentimes 50000 10000001 true - isCentimes 50000 10000000 true = 425000 := by decide</pre>
       </div>
@@ -1873,7 +1921,7 @@
       {@const mCapPct = (microRes.cap / mScaleMax) * 100}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">CGI Art. 50-0 · Art. 102 ter · Art. 293 B</span>
+          <span class="sim-badge">CGI Art. 50-0 · Art. 102 ter · Art. 293 B</span>
           <h2>{su.micro.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -1951,7 +1999,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem micro_eligible_but_tva_liable_zone_2026 :
     eligibleMicro2026 .bnc 50000 = true ∧ eligibleFranchiseTVA .prestationsServices 50000 50000 = false := by decide</pre>
       </div>
@@ -1960,7 +2008,7 @@
       {@const tvaPctOfTtc = tvaRes.ttc > 0 ? (tvaRes.tva / tvaRes.ttc) * 100 : 0}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">{su.tva.badge}</span>
+          <span class="sim-badge">{su.tva.badge}</span>
           <h2>{su.tva.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2040,7 +2088,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem tva_additivity_exact (t : TauxTVA) (ht : Nat) :
     ttcFromHT_TT t ht = ht * 10000 + tvaFromHT_TT t ht := Nat.mul_add ht 10000 (tauxBps t)</pre>
       </div>
@@ -2048,7 +2096,7 @@
     {:else if active === 'TS'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{su.ts.badge}</span>
+          <span class="sim-badge is-alert">{su.ts.badge}</span>
           <h2>{su.ts.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2124,7 +2172,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem taxe_salaires_1200_entry_cliff_571_75_eur :
     taxeApresFranchiseDecoteCentimes 1200 = 0 ∧ taxeApresFranchiseDecoteCentimes 1201 = 57175 := by decide</pre>
       </div>
@@ -2132,7 +2180,7 @@
     {:else if active === 'MALUS'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">{su.malus.badge}</span>
+          <span class="sim-badge">{su.malus.badge}</span>
           <h2>{su.malus.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2230,7 +2278,7 @@
       <p class="muted" style="font-size:var(--text-xs); margin:8px 0;">{su.malus.assumption}</p>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem malus_co2_top_slope_3111_eur_per_gram :
     malusCO2_2026 190 0 false - malusCO2_2026 189 0 false = 3111 := by decide</pre>
       </div>
@@ -2238,7 +2286,7 @@
     {:else if active === 'DON'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{n4.don.badge}</span>
+          <span class="sim-badge is-alert">{n4.don.badge}</span>
           <h2>{n4.don.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2326,7 +2374,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem donation_500k_age_60_vs_61_cliff_10000_eur :
     droitsDonationNuePropLigneDirecteCentimes 500000 61 -
     droitsDonationNuePropLigneDirecteCentimes 500000 60 = 1000000 := by decide</pre>
@@ -2336,7 +2384,7 @@
       {@const perBarMax = Math.max(perRes.economieEntree, perRes.impotSortieCapital, 1)}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">{n4.per.badge}</span>
+          <span class="sim-badge">{n4.per.badge}</span>
           <h2>{n4.per.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2421,7 +2469,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem per_tmi_arbitrage_strictly_wins_iff (d tmiEntree tmiSortie : Nat) (hd : 0 &lt; d) :
     impotSortieCapitalCentimes d tmiSortie &lt; economieEntreeCentimes d tmiEntree ↔ tmiSortie &lt; tmiEntree</pre>
       </div>
@@ -2433,7 +2481,7 @@
       {@const eqMax = Math.max(cmpB2.taxEuros, cmpB3.taxEuros, cmpAga.taxEuros, 1)}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{n4.bspce.badge}</span>
+          <span class="sim-badge is-alert">{n4.bspce.badge}</span>
           <h2>{n4.bspce.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2513,7 +2561,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem bspce_3yr_seniority_cliff_17_2pct_on_100k :
     taxeBSPCECentimes 100000 2 - taxeBSPCECentimes 100000 3 = 1720000 := by decide</pre>
       </div>
@@ -2521,7 +2569,7 @@
     {:else if active === 'CFE'}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{n4.cfe.badge}</span>
+          <span class="sim-badge is-alert">{n4.cfe.badge}</span>
           <h2>{n4.cfe.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2607,7 +2655,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem cfe_all_6_turnover_cliffs_2026 :
     cfeBaseMinPlafond2026 5000 = 0 ∧ cfeBaseMinPlafond2026 5001 = 597 ∧
     cfeBaseMinPlafond2026 32600 = 1194 ∧ cfeBaseMinPlafond2026 32601 = 2509 ∧ ... := by decide</pre>
@@ -2617,7 +2665,7 @@
       {@const salMaxBar = Math.max(salRes.superbrutEuros, 1)}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow eyebrow-alert">{n4.salaire.badge}</span>
+          <span class="sim-badge is-alert">{n4.salaire.badge}</span>
           <h2>{n4.salaire.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2689,7 +2737,7 @@
         </div>
         <div class="sim-metric">
           <div class="sim-metric-val {salRes.rgduReductionEuros > 0 ? 'is-good' : 'is-alert'}">
-            −{fmtEur(salRes.rgduReductionEuros, lang, 0)} ({salRes.rgduCoeffPct.toFixed(2)} %)
+            {salRes.rgduReductionEuros > 0 ? '−' : ''}{fmtEur(salRes.rgduReductionEuros, lang, 0)} ({salRes.rgduCoeffPct.toFixed(2)} %)
           </div>
           <div class="sim-metric-lbl">{n4.salaire.rgdu}</div>
         </div>
@@ -2755,7 +2803,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem rgdu_3_smic_cliff_over_1300_eur :
     superbrutCentimes 65629 false - superbrutCentimes 65628 false &gt; 130000 := by decide</pre>
       </div>
@@ -2764,7 +2812,7 @@
       {@const nichMaxBar = Math.max(nichRes.brutPlafonneEuros + nichRes.reductionDonsEuros, nichRes.plafondGlobalEuros, 1)}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">{n4.niches.badge}</span>
+          <span class="sim-badge">{n4.niches.badge}</span>
           <h2>{n4.niches.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2873,7 +2921,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem donations_escape_10000_global_niche_cap :
     avantageFiscalRetenuCentimes 15000 2 3500 2 300000 1000 0 80000 false = 1075000 := by decide</pre>
       </div>
@@ -2883,7 +2931,7 @@
       {@const lpfMaxBar = Math.max(lpfDroits + lpfBaseNoRelief.totalPenalitesEuros, 1)}
       <div class="sim-stage-head">
         <div>
-          <span class="eyebrow">{su.lpf.badge}</span>
+          <span class="sim-badge">{su.lpf.badge}</span>
           <h2>{su.lpf.title}</h2>
         </div>
         <div class="sim-stage-actions">
@@ -2984,7 +3032,7 @@
       </div>
 
       <div class="sim-proof-box">
-        <span class="eyebrow">{ex.leanTheorem}</span>
+        <span class="sim-badge">{ex.leanTheorem}</span>
         <pre>theorem droit_a_lerreur_halves_late_interest (droits mois : Nat) :
     interetsRetardCentimes droits mois .spontanee1727V .standard ≤
     interetsRetardCentimes droits mois .aucune .standard</pre>

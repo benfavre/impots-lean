@@ -6,7 +6,7 @@ import { SIM_CATALOG } from '../i18n/simSlugs';
 const BASE_ROUTES = [
   '/',
   '/bugs',
-  '/cliffs',
+  '/simulateurs',
   '/bofip',
   '/plf',
   '/cockpit',

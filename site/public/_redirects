@@ -1,0 +1,9 @@
+# Permanent redirects from legacy /cliffs slug to /simulateurs/
+/cliffs /simulateurs/ 301
+/cliffs/ /simulateurs/ 301
+/en/cliffs /en/simulateurs/ 301
+/en/cliffs/ /en/simulateurs/ 301
+/de/cliffs /de/simulateurs/ 301
+/de/cliffs/ /de/simulateurs/ 301
+/es/cliffs /es/simulateurs/ 301
+/es/cliffs/ /es/simulateurs/ 301
