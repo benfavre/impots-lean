@@ -43,6 +43,8 @@ const extraNav = {
     profileDesc: 'Coffre fiscal chiffré ML-KEM-1024 + Passkey / Clé FIDO2',
     sandbox: 'Sandbox unkernel.dev',
     sandboxDesc: 'Linux 7.x en WebAssembly (air-gapped)',
+    reperes: 'Repères',
+    reperesDesc: 'Médiane, moyenne, déciles D1–P99, pauvreté & richesse (INSEE)',
     popEmptyTitle: 'Aucun coffre local',
     popEmptyDesc: 'Créez un profil fiscal 2026 chiffré sur votre appareil par Passkey ou clé FIDO2.',
     popFoundTitle: 'Coffre Post-Quantique prêt',
@@ -74,6 +76,8 @@ const extraNav = {
     profileDesc: 'ML-KEM-1024 + Passkey / FIDO2 encrypted fiscal vault',
     sandbox: 'unkernel.dev Sandbox',
     sandboxDesc: 'Air-gapped Linux 7.x WebAssembly kernel',
+    reperes: 'Benchmarks',
+    reperesDesc: 'France median, mean, D1–P99 deciles, poverty & wealth (INSEE)',
     popEmptyTitle: 'No local vault yet',
     popEmptyDesc: 'Create a 2026 fiscal profile encrypted on-device with your Browser Passkey or FIDO2 key.',
     popFoundTitle: 'Post-Quantum Vault Ready',
@@ -105,6 +109,8 @@ const extraNav = {
     profileDesc: 'ML-KEM-1024 + Passkey / FIDO2 Steuertresor',
     sandbox: 'unkernel.dev Sandbox',
     sandboxDesc: 'Linux 7.x WebAssembly Sandbox (air-gapped)',
+    reperes: 'Richtwerte',
+    reperesDesc: 'Median, Durchschnitt, Dezile D1–P99, Armut & Reichtum (INSEE)',
     popEmptyTitle: 'Kein lokaler Tresor',
     popEmptyDesc: 'Erstellen Sie ein lokal per Passkey oder FIDO2 verschlüsseltes Steuerprofil 2026.',
     popFoundTitle: 'Post-Quanten-Tresor bereit',
@@ -136,6 +142,8 @@ const extraNav = {
     profileDesc: 'Bóveda fiscal cifrada ML-KEM-1024 + Passkey / FIDO2',
     sandbox: 'Sandbox unkernel.dev',
     sandboxDesc: 'Núcleo Linux 7.x en WebAssembly (air-gapped)',
+    reperes: 'Referencias',
+    reperesDesc: 'Mediana, media, deciles D1–P99, pobreza y riqueza (INSEE)',
     popEmptyTitle: 'Sin bóveda local',
     popEmptyDesc: 'Crea un perfil fiscal 2026 cifrado en tu dispositivo con Passkey o llave FIDO2.',
     popFoundTitle: 'Bóveda Post-Cuántica lista',
@@ -177,6 +185,7 @@ const auditSubNav: NavItem[] = [
 
 const allPagesNav: NavItem[] = [
   { route: '/simulateurs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
+  { route: '/reperes', label: extraNav.reperes, desc: extraNav.reperesDesc },
   { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
   ...auditSubNav,
   { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
@@ -327,6 +336,14 @@ const jsonLd = {
           >
             <span>{t.nav.cliffs}</span>
             <span class="nav-count">{ov.tax_domains}</span>
+          </a>
+
+          <a
+            href={localePath(lang, '/reperes')}
+            class={baseRoute === '/reperes' ? 'active' : ''}
+            aria-current={baseRoute === '/reperes' ? 'page' : undefined}
+          >
+            <span>{extraNav.reperes}</span>
           </a>
 
           <div class="nav-dropdown">

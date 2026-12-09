@@ -38,6 +38,13 @@
   import { SIM_EXTRA } from '../i18n/simExtra';
   import { SIM_NEW4 } from '../i18n/simNew4';
   import { simPagePath } from '../i18n/simSlugs';
+  import {
+    computeFranceBenchmarks2026,
+    FRANCE_SALARY_MEAN,
+    FRANCE_SALARY_MEDIAN,
+    FRANCE_WEALTH_MEAN,
+    FRANCE_WEALTH_MEDIAN,
+  } from '../lib/franceBenchmarks2026';
   import type { SocialCardSpec } from '../lib/socialCard';
   import ShareCardModal from './ShareCardModal.svelte';
 
@@ -53,6 +60,100 @@
   let n4 = $derived(SIM_NEW4[lang]);
 
   type CatGroup = 'PARTICULIERS' | 'PATRIMOINE' | 'ENTREPRISES' | 'CIBS_LPF';
+
+  let activeBenchmarkBar = $derived.by(() => {
+    const isEn = lang === 'en';
+    const fmtSign = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v)}\u202f%`;
+
+    if (active === 'SALAIRE') {
+      const b = computeFranceBenchmarks2026({
+        netMonthlyBeforeIr: salRes.netAvantIREuros / 12,
+        netMonthlyAfterIr: salRes.netMensuelApresIR,
+        effectiveIrPct: salRes.netAvantIREuros > 0 ? (salRes.irEuros / salRes.netAvantIREuros) * 100 : 0,
+        netWealthTotal: 0,
+        adults: salSit.startsWith('couple') ? 2 : 1,
+        children: salSit.endsWith('3') ? 3 : salSit.endsWith('2') ? 2 : salSit.endsWith('1') ? 1 : 0,
+      });
+      return {
+        badge: isEn ? `INSEE · ${b.salaryNetMonthly.labelEn}` : `INSEE · ${b.salaryNetMonthly.labelFr}`,
+        tier: isEn ? b.livingStandard.tier.labelEn : b.livingStandard.tier.labelFr,
+        detail: isEn
+          ? `${fmtSign(b.salaryNetMonthly.vsMedianPct)} vs median (€${FRANCE_SALARY_MEDIAN.toLocaleString('en-US')}/mo) · ${fmtSign(b.salaryNetMonthly.vsMeanPct)} vs mean (€${FRANCE_SALARY_MEAN.toLocaleString('en-US')}/mo)`
+          : `${fmtSign(b.salaryNetMonthly.vsMedianPct)} vs médiane (${fmtEur(FRANCE_SALARY_MEDIAN, lang, 0)}/m) · ${fmtSign(b.salaryNetMonthly.vsMeanPct)} vs moyenne (${fmtEur(FRANCE_SALARY_MEAN, lang, 0)}/m)`,
+        pct: b.salaryNetMonthly.percentile,
+      };
+    }
+
+    if (active === 'IR') {
+      const b = computeFranceBenchmarks2026({
+        netMonthlyBeforeIr: irR / 12,
+        netMonthlyAfterIr: Math.max(0, irR - irRes.totalCents / 100) / 12,
+        effectiveIrPct: irEffRate,
+        netWealthTotal: 0,
+        adults: irSit.startsWith('couple') ? 2 : 1,
+        children: irSit.endsWith('3') ? 3 : irSit.endsWith('2') ? 2 : irSit.endsWith('1') ? 1 : 0,
+      });
+      return {
+        badge: isEn ? `DGFiP / INSEE · ${b.livingStandard.labelEn}` : `DGFiP / INSEE · ${b.livingStandard.labelFr}`,
+        tier: isEn ? b.livingStandard.tier.labelEn : b.livingStandard.tier.labelFr,
+        detail: isEn
+          ? `55.5% of French households pay €0 IR · Living standard ${fmtEur(b.livingStandard.monthlyPerUc, lang, 0)}/mo/UC (${fmtSign(b.livingStandard.vsMedianPct)} vs median)`
+          : `55,5\u202f% des foyers paient 0\u202f€ d’IR · Niveau de vie ${fmtEur(b.livingStandard.monthlyPerUc, lang, 0)}/m/UC (${fmtSign(b.livingStandard.vsMedianPct)} vs médiane)`,
+        pct: b.livingStandard.percentile,
+      };
+    }
+
+    if (active === 'IFI') {
+      const b = computeFranceBenchmarks2026({
+        netMonthlyBeforeIr: 0,
+        effectiveIrPct: 0,
+        netWealthTotal: ifiP,
+      });
+      const w = b.netWealth;
+      return {
+        badge: w ? (isEn ? `INSEE Wealth · ${w.labelEn}` : `Patrimoine INSEE · ${w.labelFr}`) : 'Patrimoine INSEE',
+        tier: ifiP >= 1300000
+          ? (isEn ? 'IFI liable (~Top 0.9% of households)' : 'Assujetti IFI (~Top 0,9\u202f% des foyers)')
+          : (isEn ? 'Below €1.3M IFI threshold' : 'Sous le seuil IFI de 1,3 M€'),
+        detail: isEn
+          ? `France median net wealth ${fmtEur(FRANCE_WEALTH_MEDIAN, lang, 0)} · Mean ${fmtEur(FRANCE_WEALTH_MEAN, lang, 0)} · D9 (Top 10%): €630,000`
+          : `Patrimoine net médian ${fmtEur(FRANCE_WEALTH_MEDIAN, lang, 0)} · Moyenne ${fmtEur(FRANCE_WEALTH_MEAN, lang, 0)} · D9 (Top 10\u202f%) : 630 000 €`,
+        pct: w?.percentile ?? 50,
+      };
+    }
+
+    if (active === 'SUCC') {
+      const b = computeFranceBenchmarks2026({
+        netMonthlyBeforeIr: 0,
+        effectiveIrPct: 0,
+        netWealthTotal: succPart,
+      });
+      const w = b.netWealth;
+      return {
+        badge: w ? (isEn ? `INSEE Estates · ${w.labelEn}` : `Patrimoine INSEE · ${w.labelFr}`) : 'Patrimoine INSEE',
+        tier: succRes.taxEuros === 0
+          ? (isEn ? '0% estate tax (like ~85% of French inheritances)' : '0 € de droits (comme ~85\u202f% des successions en ligne directe)')
+          : (isEn ? `Taxable inheritance (~Top 15% of estates)` : `Succession taxée (au-dessus de l’abattement de 100 k€/parent)`),
+        detail: isEn
+          ? `Median household net wealth: ${fmtEur(FRANCE_WEALTH_MEDIAN, lang, 0)} · Mean: ${fmtEur(FRANCE_WEALTH_MEAN, lang, 0)}`
+          : `Patrimoine net médian : ${fmtEur(FRANCE_WEALTH_MEDIAN, lang, 0)} · Moyen : ${fmtEur(FRANCE_WEALTH_MEAN, lang, 0)}`,
+        pct: w?.percentile ?? 50,
+      };
+    }
+
+    if (active === 'CDHR') {
+      return {
+        badge: isEn ? 'INSEE / DGFiP · Top 0.2% of French households' : 'INSEE / DGFiP · Top 0,2\u202f% des foyers fiscaux',
+        tier: isEn ? 'Very High Income (> €250k RFR)' : 'Très hauts revenus (> 250 k€ RFR)',
+        detail: isEn
+          ? `Top 1% income threshold starts around €10,400/mo net · Top 1% pays ~31% of all French income tax`
+          : `Le Top 1\u202f% des revenus débute vers 10 400 €/m net · Le Top 1\u202f% contribue à ~31\u202f% de l’IR total`,
+        pct: 99,
+      };
+    }
+
+    return null;
+  });
 
   let active = $state<SimDomain>(untrack(() => initialSim));
   let mounted = $state(false);
@@ -742,6 +843,27 @@
 </div>
 
 <div class="sim-single-wrap">
+  {#if activeBenchmarkBar}
+    <div class="sim-bench-strip">
+      <div class="sim-bench-main">
+        <div class="sim-bench-top">
+          <span class="sim-bench-badge">{activeBenchmarkBar.badge}</span>
+          <strong class="sim-bench-tier">{activeBenchmarkBar.tier}</strong>
+        </div>
+        <span class="sim-bench-detail">{activeBenchmarkBar.detail}</span>
+      </div>
+      <div class="sim-bench-right">
+        <div class="sim-bench-bar" aria-hidden="true">
+          <div class="sim-bench-fill" style={`width:${activeBenchmarkBar.pct}%;`}></div>
+          <span class="sim-bench-med" style="left:50%;"></span>
+        </div>
+        <a href={localePath(lang, '/reperes')} class="sim-bench-link">
+          {lang === 'en' ? 'Deciles & poverty/wealth →' : 'Déciles, médiane & richesse →'}
+        </a>
+      </div>
+    </div>
+  {/if}
+
   <!-- Spacious Full-Width Simulator Stage -->
   <section class="sim-stage" aria-live="polite">
     {#if active === 'CDHR'}

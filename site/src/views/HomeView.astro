@@ -103,9 +103,18 @@ const ui = {
       { label: 'Salaire brut → net', href: simPagePath('SALAIRE', 'fr') },
       { label: 'Impôt sur le revenu', href: simPagePath('IR', 'fr') },
       { label: 'Mes aides 2026', href: localePath('fr', '/cockpit') },
+      { label: 'Médiane & Déciles France', href: localePath('fr', '/reperes') },
       { label: 'Frais de notaire', href: simPagePath('DMTO', 'fr') },
       { label: 'Succession', href: simPagePath('SUCC', 'fr') },
-      { label: 'SASU vs EURL', href: simPagePath('DIR', 'fr') },
+    ],
+    reperesTitle: 'Repères France 2026 : médiane, moyenne, pauvreté & richesse',
+    reperesLink: 'Comparer ma situation (D1–P99) →',
+    reperesCards: [
+      { val: '1\u202f288\u202f€', tone: 'alert', lbl: 'Seuil de pauvreté / m', sub: '60\u202f% du niveau de vie médian (~14,4\u202f%)' },
+      { val: '2\u202f240\u202f€', tone: 'blue', lbl: 'Salaire net médian', sub: '50\u202f% gagnent moins, 50\u202f% plus (INSEE)' },
+      { val: '2\u202f735\u202f€', tone: 'base', lbl: 'Salaire net moyen', sub: '+22\u202f% au-dessus de la médiane (EQTP)' },
+      { val: '4\u202f294\u202f€', tone: 'good', lbl: 'Seuil de richesse / UC', sub: '2 × la médiane (Obs. inégalités · Top 7\u202f%)' },
+      { val: '132\u202fk€', tone: 'base', lbl: 'Patrimoine net médian', sub: 'Moyenne 295 k€ · D9 630 k€ · IFI 1,3 M€' },
     ],
     detailsTitle: 'Pour les juristes & chercheurs : couverture des 7 codes fiscaux & 10 articles pivots',
     detailsMeta: `${fmtNum(ov.total_articles, 'fr')} articles · ${fmtPct(ov.crossrefs_classified_pct, 'fr')} renvois`,
@@ -162,9 +171,18 @@ const ui = {
       { label: 'Gross → net salary', href: simPagePath('SALAIRE', 'en') },
       { label: 'Income tax', href: simPagePath('IR', 'en') },
       { label: '2026 benefits', href: localePath('en', '/cockpit') },
+      { label: 'France deciles & median', href: localePath('en', '/reperes') },
       { label: 'Notary fees', href: simPagePath('DMTO', 'en') },
       { label: 'Inheritance', href: simPagePath('SUCC', 'en') },
-      { label: 'SASU vs EURL', href: simPagePath('DIR', 'en') },
+    ],
+    reperesTitle: 'France 2026 Benchmarks: Median, Mean, Poverty & Wealth Lines',
+    reperesLink: 'Compare where I stand (D1–P99) →',
+    reperesCards: [
+      { val: '€1,288', tone: 'alert', lbl: 'Poverty line / mo', sub: '60% of median living standard (~14.4%)' },
+      { val: '€2,240', tone: 'blue', lbl: 'Median net salary', sub: '50% earn less, 50% earn more (INSEE)' },
+      { val: '€2,735', tone: 'base', lbl: 'Mean net salary', sub: '+22% above median (private EQTP)' },
+      { val: '€4,294', tone: 'good', lbl: 'Wealthy line / UC', sub: '2× median (Top ~7% of households)' },
+      { val: '€132k', tone: 'base', lbl: 'Median net wealth', sub: 'Mean €295k · D9 €630k · IFI €1.3M' },
     ],
     detailsTitle: 'For lawyers & researchers: all 7 tax codes coverage & top 10 legal hubs',
     detailsMeta: `${fmtNum(ov.total_articles, 'en')} articles · ${fmtPct(ov.crossrefs_classified_pct, 'en')} refs`,
@@ -221,9 +239,18 @@ const ui = {
       { label: 'Brutto → Netto', href: simPagePath('SALAIRE', 'de') },
       { label: 'Einkommensteuer', href: simPagePath('IR', 'de') },
       { label: 'Hilfen 2026', href: localePath('de', '/cockpit') },
+      { label: 'Median & Dezile', href: localePath('de', '/reperes') },
       { label: 'Notarkosten', href: simPagePath('DMTO', 'de') },
       { label: 'Erbschaftsteuer', href: simPagePath('SUCC', 'de') },
-      { label: 'SASU vs. EURL', href: simPagePath('DIR', 'de') },
+    ],
+    reperesTitle: 'Frankreich-Richtwerte 2026: Median, Durchschnitt, Armut & Reichtum',
+    reperesLink: 'Meine Position prüfen (D1–P99) →',
+    reperesCards: [
+      { val: '1.288\u202f€', tone: 'alert', lbl: 'Armutsgrenze / M.', sub: '60\u202f% des Medians (~14,4\u202f%)' },
+      { val: '2.240\u202f€', tone: 'blue', lbl: 'Mediangehalt netto', sub: '50\u202f% darunter, 50\u202f% darüber (INSEE)' },
+      { val: '2.735\u202f€', tone: 'base', lbl: 'Durchschnittsgehalt', sub: '+22\u202f% über dem Median (EQTP)' },
+      { val: '4.294\u202f€', tone: 'good', lbl: 'Reichtumsgrenze / UC', sub: '2× Median (Top ~7\u202f%)' },
+      { val: '132\u202fk€', tone: 'base', lbl: 'Median-Nettovermögen', sub: 'Ø 295 k€ · D9 630 k€ · IFI 1,3 M€' },
     ],
     detailsTitle: 'Für Juristen & Forschende: 7 Steuergesetzbücher & 10 Schlüsselartikel',
     detailsMeta: `${fmtNum(ov.total_articles, 'de')} Artikel · ${fmtPct(ov.crossrefs_classified_pct, 'de')} Verweise`,
@@ -280,9 +307,18 @@ const ui = {
       { label: 'Salario bruto → neto', href: simPagePath('SALAIRE', 'es') },
       { label: 'Impuesto renta', href: simPagePath('IR', 'es') },
       { label: 'Mis ayudas 2026', href: localePath('es', '/cockpit') },
+      { label: 'Mediana y Deciles', href: localePath('es', '/reperes') },
       { label: 'Gastos notaría', href: simPagePath('DMTO', 'es') },
       { label: 'Sucesiones', href: simPagePath('SUCC', 'es') },
-      { label: 'SASU vs EURL', href: simPagePath('DIR', 'es') },
+    ],
+    reperesTitle: 'Referencias Francia 2026: Mediana, Media, Pobreza y Riqueza',
+    reperesLink: 'Comparar mi situación (D1–P99) →',
+    reperesCards: [
+      { val: '1\u202f288\u202f€', tone: 'alert', lbl: 'Umbral pobreza / m', sub: '60\u202f% de la mediana (~14,4\u202f%)' },
+      { val: '2\u202f240\u202f€', tone: 'blue', lbl: 'Salario neto mediano', sub: '50\u202f% menos, 50\u202f% más (INSEE)' },
+      { val: '2\u202f735\u202f€', tone: 'base', lbl: 'Salario neto medio', sub: '+22\u202f% sobre la mediana (EQTP)' },
+      { val: '4\u202f294\u202f€', tone: 'good', lbl: 'Umbral riqueza / UC', sub: '2× mediana (Top ~7\u202f%)' },
+      { val: '132\u202fk€', tone: 'base', lbl: 'Patrimonio mediano', sub: 'Media 295 k€ · D9 630 k€ · IFI 1,3 M€' },
     ],
     detailsTitle: 'Para juristas e investigadores: 7 códigos fiscales y 10 artículos clave',
     detailsMeta: `${fmtNum(ov.total_articles, 'es')} artículos · ${fmtPct(ov.crossrefs_classified_pct, 'es')} refs`,
@@ -426,6 +462,23 @@ const pqHome = {
         <span class="sim-card-cta">{ui.simOpen}</span>
       </a>
     ))}
+  </section>
+
+  <!-- 4b. France Inequality & Deciles Quick Reference Band -->
+  <section class="home-reperes-band" aria-labelledby="home-reperes-title">
+    <div class="section-head" style="margin-top:0;">
+      <h2 id="home-reperes-title">{ui.reperesTitle}</h2>
+      <a href={localePath(lang, '/reperes')} class="section-link">{ui.reperesLink}</a>
+    </div>
+    <div class="home-reperes-grid">
+      {ui.reperesCards.map((c) => (
+        <a href={localePath(lang, '/reperes')} class="home-repere-cell">
+          <strong class={`home-repere-val is-${c.tone}`}>{c.val}</strong>
+          <span class="home-repere-lbl">{c.lbl}</span>
+          <span class="home-repere-sub">{c.sub}</span>
+        </a>
+      ))}
+    </div>
   </section>
 
   <!-- 5. Humanized Privacy & Local Vault Explainer -->
@@ -752,6 +805,63 @@ const pqHome = {
     font-size: 0.84rem;
     font-weight: 700;
     color: var(--blue);
+  }
+
+  /* France Inequality & Deciles Band */
+  .home-reperes-band {
+    margin-top: 38px;
+    padding-top: 26px;
+    border-top: 1px solid var(--border);
+    container-type: inline-size;
+  }
+  .home-reperes-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @container (max-width: 820px) {
+    .home-reperes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .home-reperes-grid { grid-template-columns: 1fr; }
+  }
+  .home-repere-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 14px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-decoration: none;
+    transition: border-color 0.14s ease, transform 0.14s ease;
+  }
+  .home-repere-cell:hover {
+    border-color: var(--blue);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+  .home-repere-val {
+    font-family: var(--serif);
+    font-size: 1.38rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .home-repere-val.is-alert { color: var(--red); }
+  .home-repere-val.is-blue { color: var(--blue); }
+  .home-repere-val.is-good { color: var(--green); }
+  .home-repere-lbl {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .home-repere-sub {
+    font-size: 0.74rem;
+    color: var(--text-soft);
+    line-height: 1.38;
   }
 
   /* Privacy / Local Vault Band */

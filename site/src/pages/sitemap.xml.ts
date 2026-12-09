@@ -7,6 +7,7 @@ const BASE_ROUTES = [
   '/',
   '/bugs',
   '/simulateurs',
+  '/reperes',
   '/bofip',
   '/plf',
   '/cockpit',

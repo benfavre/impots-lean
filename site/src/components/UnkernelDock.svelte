@@ -534,14 +534,19 @@
 
   let benchmarks = $derived.by(() => {
     const netMoBeforeIr = synth ? synth.sal.netAvantIREuros / 12 : draft.salaireBrutAnnuel * 0.77 / 12;
+    const netMoAfterIr = synth ? synth.sal.netMensuelApresIR : netMoBeforeIr * 0.9;
     const effIrPct = synth && synth.sal.netAvantIREuros > 0
       ? (synth.irApresNiches / synth.sal.netAvantIREuros) * 100
       : 0;
     const netWealthTotal = estate ? Math.max(0, estate.patrimoineNetTotal) : 0;
+    const adults = draft.situationFamiliale === 'marie' || draft.situationFamiliale === 'pacse' || draft.situationFamiliale === 'concubinage' ? 2 : 1;
     return computeFranceBenchmarks2026({
       netMonthlyBeforeIr: netMoBeforeIr,
+      netMonthlyAfterIr: netMoAfterIr,
       effectiveIrPct: effIrPct,
       netWealthTotal,
+      adults,
+      children: draft.nbEnfantsCharge || 0,
     });
   });
 
@@ -1881,11 +1886,29 @@
             <div class="bl-bench-head">
               <div>
                 <span class="bl-bench-title">{lang === 'en' ? 'Where you stand in France (INSEE / DGFiP)' : 'Où vous situez-vous en France (INSEE / DGFiP)'}</span>
-                <span class="bl-bench-sub">{lang === 'en' ? '100% local comparison · 0 data sent' : 'Comparaison 100 % locale · 0 donnée envoyée'}</span>
+                <span class="bl-bench-sub">
+                  <strong>{lang === 'en' ? benchmarks.livingStandard.tier.labelEn : benchmarks.livingStandard.tier.labelFr}</strong>
+                  · {fmtEur(benchmarks.livingStandard.monthlyPerUc, lang, 0)}/m/UC ({benchmarks.livingStandard.uc} UC)
+                </span>
               </div>
               <button type="button" class="bl-bench-share" onclick={() => openShareModal('card')}>
-                {lang === 'en' ? 'Share card →' : 'Partager ma carte →'}
+                {lang === 'en' ? 'Share card →' : 'Carte PNG →'}
               </button>
+            </div>
+
+            <div class="bl-bench-pills">
+              <span class="bl-bench-pill">
+                {lang === 'en' ? 'vs Median' : 'vs Médiane'}:
+                <strong>{benchmarks.salaryNetMonthly.vsMedianPct >= 0 ? '+' : '−'}{Math.abs(benchmarks.salaryNetMonthly.vsMedianPct)}&#8239;%</strong>
+              </span>
+              <span class="bl-bench-pill">
+                {lang === 'en' ? 'vs Mean' : 'vs Moyenne'}:
+                <strong>{benchmarks.salaryNetMonthly.vsMeanPct >= 0 ? '+' : '−'}{Math.abs(benchmarks.salaryNetMonthly.vsMeanPct)}&#8239;%</strong>
+              </span>
+              <span class="bl-bench-pill">
+                {lang === 'en' ? 'Poverty line' : 'Seuil pauvreté'}:
+                <strong>×{benchmarks.livingStandard.povertyRatio.toFixed(1)}</strong>
+              </span>
             </div>
 
             <div class="bl-bench-rows">
@@ -1924,7 +1947,12 @@
               {/if}
             </div>
 
-            <div class="bl-bench-foot">{lang === 'en' ? benchmarks.sourceEn : benchmarks.sourceFr}</div>
+            <div class="bl-bench-foot-row">
+              <span class="bl-bench-foot">{lang === 'en' ? 'Median €2,240 · Mean €2,735 · Rich €4,294/UC' : 'Médiane 2 240 € · Moyenne 2 735 € · Richesse 4 294 €/UC'}</span>
+              <a href={localePath(lang, '/reperes')} class="bl-bench-more">
+                {lang === 'en' ? 'All D1–P99 deciles →' : 'Tous les déciles D1–P99 →'}
+              </a>
+            </div>
           </div>
 
           <!-- Quick Dossier & Navigation Strip -->
@@ -4663,6 +4691,40 @@
     width: 2px;
     background: rgba(15, 23, 42, 0.45);
   }
+  .bl-bench-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .bl-bench-pill {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--text-soft);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+  }
+  .bl-bench-pill strong {
+    color: var(--text);
+  }
+  .bl-bench-foot-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+  .bl-bench-more {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--blue);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .bl-bench-more:hover { text-decoration: underline; }
   .bl-bench-foot {
     font-family: var(--mono);
     font-size: 0.66rem;

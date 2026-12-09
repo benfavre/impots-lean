@@ -1,0 +1,132 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FranceBenchmarksExplorer from '../components/FranceBenchmarksExplorer.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Repères France 2026 : Médiane, Moyenne, Déciles D1–D9, Pauvreté & Richesse',
+    metaDesc: 'Comparez votre salaire, votre niveau de vie par UC, votre impôt sur le revenu et votre patrimoine net aux données officielles INSEE, DGFiP et Observatoire des inégalités (médiane, moyenne, seuil de pauvreté, seuil de richesse et déciles D1–P99).',
+    trust: 'Données INSEE · DGFiP · Observatoire des inégalités · Calculé 100\u202f% localement',
+    h1: 'Médiane, moyenne, déciles : où vous situez-vous en France\u202f?',
+    lead: 'Salaire médian (2 240 €/m), salaire moyen (2 735 €/m), seuil de pauvreté (1 288 €/UC), seuil de richesse (4 294 €/UC) et déciles de patrimoine (D1 à P99) — comprenez instantanément votre position réelle en France.',
+    ctaCockpit: 'Ouvrir mon bilan complet 2026 →',
+    ctaSims: 'Voir les 23 simulateurs →',
+  },
+  en: {
+    title: 'France 2026 Benchmarks: Median, Mean, D1–D9 Deciles, Poverty & Wealth Thresholds',
+    metaDesc: 'Compare your salary, OECD living standard, income tax, and household net wealth against official INSEE, DGFiP, and Observatoire des inégalités benchmarks — 100% locally in your browser.',
+    trust: 'INSEE · DGFiP · Observatoire des inégalités · 100% Client-Side',
+    h1: 'Median, mean & deciles: where do you stand in France?',
+    lead: 'Median net salary (€2,240/mo), mean (€2,735/mo), poverty line (€1,288/UC), wealthy line (€4,294/UC), and net wealth deciles (D1–P99) — see your exact position privately.',
+    ctaCockpit: 'Open my 2026 assessment →',
+    ctaSims: 'Explore 23 simulators →',
+  },
+  de: {
+    title: 'Frankreich-Richtwerte 2026: Median, Durchschnitt, Dezile D1–D9, Armut & Reichtum',
+    metaDesc: 'Vergleichen Sie Gehalt, Lebensstandard, Einkommensteuer und Nettovermögen mit offiziellen INSEE- und DGFiP-Daten (Median, Durchschnitt, Dezile D1–P99).',
+    trust: 'INSEE · DGFiP · Observatoire des inégalités · 100\u202f% lokal',
+    h1: 'Median, Durchschnitt & Dezile: Wo stehen Sie in Frankreich?',
+    lead: 'Mediangehalt (2.240 €/M), Durchschnitt (2.735 €/M), Armutsgrenze (1.288 €/UC), Reichtumsgrenze (4.294 €/UC) und Vermögensdezile D1–P99.',
+    ctaCockpit: 'Meine Steuerbilanz 2026 öffnen →',
+    ctaSims: 'Alle 23 Simulatoren →',
+  },
+  es: {
+    title: 'Referencias Francia 2026: Mediana, Media, Deciles D1–D9, Pobreza y Riqueza',
+    metaDesc: 'Compara tu salario, nivel de vida, IRPF y patrimonio neto con los datos oficiales del INSEE y DGFiP (mediana, media, umbral de pobreza, riqueza y deciles D1–P99).',
+    trust: 'INSEE · DGFiP · Observatoire des inégalités · 100\u202f% local',
+    h1: 'Mediana, media y deciles: ¿dónde te sitúas en Francia?',
+    lead: 'Salario mediano (2 240 €/m), medio (2 735 €/m), umbral de pobreza (1 288 €/UC), umbral de riqueza (4 294 €/UC) y deciles de patrimonio D1–P99.',
+    ctaCockpit: 'Abrir mi balance 2026 →',
+    ctaSims: 'Ver los 23 simuladores →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="rp-hero">
+    <div class="rp-hero-copy">
+      <div class="rp-trust">
+        <span class="status-dot dot-green" aria-hidden="true"></span>
+        <span>{copy.trust}</span>
+      </div>
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="rp-hero-actions">
+        <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{copy.ctaCockpit}</a>
+        <a href={localePath(lang, '/simulateurs')} class="btn btn-ghost">{copy.ctaSims}</a>
+      </div>
+    </div>
+    <figure class="rp-hero-art">
+      <img src="/art/plate-wealth-flow.webp" alt="" aria-hidden="true" width="1200" height="500" decoding="async" />
+    </figure>
+  </header>
+
+  <FranceBenchmarksExplorer lang={lang} client:load />
+</Layout>
+
+<style>
+  .rp-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(220px, 0.85fr);
+    align-items: center;
+    gap: 24px;
+    padding: 28px 30px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    container-type: inline-size;
+  }
+  .rp-hero-copy { min-width: 0; }
+  .rp-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 10px;
+  }
+  .rp-hero-copy h1 {
+    margin: 0 0 10px;
+    line-height: 1.1;
+  }
+  .rp-hero-copy .lead {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--text-soft);
+    line-height: 1.58;
+  }
+  .rp-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .rp-hero-art {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #ffffff;
+  }
+  .rp-hero-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  @container (max-width: 740px) {
+    .rp-hero { grid-template-columns: 1fr; }
+    .rp-hero-art { display: none; }
+  }
+  @media (max-width: 900px) {
+    .rp-hero {
+      grid-template-columns: 1fr;
+      padding: 20px 18px;
+    }
+    .rp-hero-art { display: none; }
+  }
+</style>
