@@ -214,9 +214,48 @@ const MEGA_ICONS: Record<string, string> = {
   code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
   terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  filecheck: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
 };
 
 const simSubNav: NavItem[] = [
+  {
+    route: '/diagnostic',
+    icon: 'compass',
+    label: lang === 'en' ? '60-Sec Diagnostic' : lang === 'de' ? '60-Sek.-Diagnose' : lang === 'es' ? 'Diagnóstico 60s' : 'Diagnostic 2026 (60 s)',
+    desc: lang === 'en'
+      ? '5 questions → your top 2026 tax cliffs, claimable benefits & next steps'
+      : lang === 'de'
+        ? '5 Fragen → Ihre wichtigsten Steuerklippen & Förderungen 2026'
+        : lang === 'es'
+          ? '5 preguntas → tus trampas fiscales y ayudas 2026'
+          : '5 questions → vos pièges 2026, aides éligibles & leviers prioritaires',
+  },
+  {
+    route: '/declaration-2042',
+    icon: 'filecheck',
+    label: lang === 'en' ? 'Form 2042 Assistant' : lang === 'de' ? 'Formular 2042 Assistent' : lang === 'es' ? 'Asistente Formulario 2042' : 'Assistant Déclaration 2042',
+    desc: lang === 'en'
+      ? 'Exact DGFiP boxes (1AJ, 2DC, 2OP, 6NS, 7DB, 3AN) & printable checklist'
+      : lang === 'de'
+        ? 'Exakte DGFiP-Felder (1AJ, 2OP, 6NS, 7DB) & druckbare Checkliste'
+        : lang === 'es'
+          ? 'Casillas exactas (1AJ, 2OP, 6NS, 7DB, 3AN) y guía imprimible'
+          : 'Cases exactes impots.gouv.fr (1AJ, 2OP, 6NS, 7DB, 3AN) & fiche PDF',
+  },
+  {
+    route: '/retraite',
+    icon: 'clock',
+    label: lang === 'en' ? 'Pension & CSG Cliff' : lang === 'de' ? 'Rente & CSG-Klippe' : lang === 'es' ? 'Pensión y CSG 2026' : 'Retraite & Falaise CSG',
+    desc: lang === 'en'
+      ? 'CNAV + Agirc-Arrco, 4-tier CSG Retraités cliff (+€774) & PER/PEA plan'
+      : lang === 'de'
+        ? 'CNAV + Agirc-Arrco, 4 CSG-Rentnerklippen (+774 €) & PER/PEA-Plan'
+        : lang === 'es'
+          ? 'CNAV + Agirc-Arrco, 4 tramos CSG (+774 €) y plan PER/PEA'
+          : 'CNAV + Agirc-Arrco, 4 paliers CSG (+774 €) & effort PER/PEA',
+  },
   { route: '/simulateurs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains), icon: 'calc' },
   {
     route: '/fiche-de-paie',
@@ -1012,7 +1051,7 @@ const jsonLd = {
             <p class="footer-motto">{t.civicMotto}</p>
             <a href={localePath(lang, '/preuves')} class="footer-status-pill">
               <span class="status-dot" aria-hidden="true"></span>
-              <span>Lean {ov.lean_version} · 111 jobs · {allProofs.totalTheorems} proofs · 0 sorry</span>
+              <span>Lean {ov.lean_version} · 113 jobs · {allProofs.totalTheorems} proofs · 0 sorry</span>
             </a>
             <p class="footer-indep">{t.independentNote}</p>
           </div>

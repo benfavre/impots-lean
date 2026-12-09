@@ -1,0 +1,61 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TaxDiagnosticWizard from '../components/TaxDiagnosticWizard.svelte';
+import { type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Diagnostic Fiscal & Aides 2026 en 60 secondes — Pièges, Case 2OP, PER, IFI & Aides CAF',
+    metaDesc: 'Répondez à 5 questions 100 % locales et obtenez instantanément votre plan d’action fiscal 2026 : impôt estimé, pièges applicables (décote, 2OP, IFI, LMNP, CSG), aides éligibles et simulateurs adaptés.',
+    trust: '5 questions · 60 secondes · 0 donnée envoyée · Barèmes LF 2026 vérifiés en Lean 4',
+    h1: 'Diagnostic Fiscal & Aides 2026 en 60 secondes',
+    lead: 'Vous ne savez pas par quel simulateur commencer ? Répondez à 5 questions rapides pour identifier vos pièges fiscaux 2026, vos aides publiques éligibles et vos leviers d’optimisation prioritaires.',
+  },
+  en: {
+    title: '60-Second 2026 French Tax & Benefits Diagnostic — Cliffs, Box 2OP, PER, IFI & Public Aides',
+    metaDesc: 'Answer 5 local questions in 60 seconds to get your tailored 2026 French tax action plan: estimated IR, applicable tax cliffs, claimable benefits, and direct simulator links.',
+    trust: '5 questions · 60 seconds · Zero data uploaded · 2026 Lean-4-verified schedules',
+    h1: '60-Second 2026 Tax & Benefits Diagnostic',
+    lead: 'Not sure which simulator to run first? Answer 5 quick local questions to surface your exact 2026 tax cliffs, eligible public benefits, and top optimization levers.',
+  },
+  de: {
+    title: '60-Sekunden-Steuerdiagnose Frankreich 2026 — Klippen, 2OP, PER, IFI & Förderungen',
+    metaDesc: 'Beantworten Sie 5 lokale Fragen und erhalten Sie Ihren persönlichen französischen Steuer- und Förderplan 2026.',
+    trust: '5 Fragen · 60 Sekunden · 100 % lokal · Lean 4 verifiziert',
+    h1: '60-Sekunden-Steuer- & Förderdiagnose 2026',
+    lead: 'Beantworten Sie 5 kurze Fragen, um Ihre wichtigsten Steuerklippen 2026, berechtigten Förderungen und optimalen Rechner zu entdecken.',
+  },
+  es: {
+    title: 'Diagnóstico Fiscal y Ayudas Francia 2026 en 60 segundos — Trampas, 2OP, PER, IFI',
+    metaDesc: 'Responde 5 preguntas locales en 60 segundos y obtén tu plan fiscal 2026 personalizado: IRPF estimado, trampas fiscales y ayudas elegibles.',
+    trust: '5 preguntas · 60 segundos · 0 datos enviados · Verificado en Lean 4',
+    h1: 'Diagnóstico Fiscal y Ayudas 2026 en 60 segundos',
+    lead: 'Responde 5 preguntas rápidas para detectar tus trampas fiscales 2026, las ayudas públicas a las que tienes derecho y las palancas prioritarias.',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="dg-hero">
+    <div class="dg-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+  </header>
+
+  <div style="margin-top:18px;">
+    <TaxDiagnosticWizard lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .dg-hero { padding: 24px 26px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .dg-trust { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; color: var(--text-soft); margin-bottom: 8px; }
+  .dg-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .dg-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+</style>

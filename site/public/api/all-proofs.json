@@ -1,12 +1,12 @@
 {
   "apiVersion": "1.0",
   "leanToolchain": "Lean 4.33.1",
-  "totalTheorems": 455,
+  "totalTheorems": 462,
   "sorryCount": 0,
   "groupCounts": {
     "Checks": 135,
     "Core": 2,
-    "Rules": 176,
+    "Rules": 183,
     "World": 142
   },
   "theorems": [
@@ -3844,6 +3844,97 @@
       "doc": "",
       "signature": "theorem pv_immo_combined_marginal_67_2pct_at_250k : totalPVImmoCentimes 250100 3 - totalPVImmoCentimes 250000 3 = 6720",
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/Rules/PlusValuesImmobilieres.lean#L513"
+    },
+    {
+      "name": "csg_retraite_cliff_1_exact_774",
+      "kind": "theorem",
+      "group": "Rules",
+      "categoryFr": "France 2026 (CGI / CSS / LPF)",
+      "categoryEn": "France 2026 (CGI / CSS / LPF)",
+      "module": "Retirement2026",
+      "file": "Rules/Retirement2026.lean",
+      "line": 54,
+      "doc": "Theorem 1: CSG Cliff #1 (Exempt → 4.3%): +1 € of RFR (12,817 € → 12,818 €) triggers an instant +€774/yr social levy jump on an €18,000 pension (77,400% marginal rate on that 1 euro!).",
+      "signature": "theorem csg_retraite_cliff_1_exact_774 : csgRetraiteLevySingle 18000 12817 = 0 ∧ csgRetraiteLevySingle 18000 12818 = 774 ∧ csgRetraiteLevySingle 18000 12818 - csgRetraiteLevySingle 18000 …",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/Rules/Retirement2026.lean#L54"
+    },
+    {
+      "name": "csg_retraite_cliff_2_exact_620",
+      "kind": "theorem",
+      "group": "Rules",
+      "categoryFr": "France 2026 (CGI / CSS / LPF)",
+      "categoryEn": "France 2026 (CGI / CSS / LPF)",
+      "module": "Retirement2026",
+      "file": "Rules/Retirement2026.lean",
+      "line": 62,
+      "doc": "Theorem 2: CSG Cliff #2 (4.3% → 7.4%): +1 € of RFR (16,755 € → 16,756 €) triggers an instant +€620/yr jump on a €20,000 pension.",
+      "signature": "theorem csg_retraite_cliff_2_exact_620 : csgRetraiteLevySingle 20000 16755 = 860 ∧ csgRetraiteLevySingle 20000 16756 = 1480 ∧ csgRetraiteLevySingle 20000 16756 - csgRetraiteLevySingle 200…",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/Rules/Retirement2026.lean#L62"
+    },
+    {
+      "name": "csg_retraite_cliff_3_exact_510",
+      "kind": "theorem",
+      "group": "Rules",
+      "categoryFr": "France 2026 (CGI / CSS / LPF)",
+      "categoryEn": "France 2026 (CGI / CSS / LPF)",
+      "module": "Retirement2026",
+      "file": "Rules/Retirement2026.lean",
+      "line": 70,
+      "doc": "Theorem 3: CSG Cliff #3 (7.4% → 9.1%): +1 € of RFR (26,002 € → 26,003 €) triggers an instant +€510/yr jump on a €30,000 pension.",
+      "signature": "theorem csg_retraite_cliff_3_exact_510 : csgRetraiteLevySingle 30000 26002 = 2220 ∧ csgRetraiteLevySingle 30000 26003 = 2730 ∧ csgRetraiteLevySingle 30000 26003 - csgRetraiteLevySingle 30…",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/Rules/Retirement2026.lean#L70"
+    },
+    {
+      "name": "csg_retraite_rate_monotone",
+      "kind": "theorem",
+      "group": "Rules",
+      "categoryFr": "France 2026 (CGI / CSS / LPF)",
+      "categoryEn": "France 2026 (CGI / CSS / LPF)",
+      "module": "Retirement2026",
+      "file": "Rules/Retirement2026.lean",
+      "line": 77,
+      "doc": "Theorem 4: CSG levy rate is non-decreasing across all RFR levels (∀ r1 ≤ r2).",
+      "signature": "theorem csg_retraite_rate_monotone (r1 r2 : Nat) (h : r1 ≤ r2) : csgRetraiteRateBpsSingle r1 ≤ csgRetraiteRateBpsSingle r2",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/Rules/Retirement2026.lean#L77"
+    },
+    {
+      "name": "cnav_max_basic_pension_2026_exact",
+      "kind": "theorem",
+      "group": "Rules",
+      "categoryFr": "France 2026 (CGI / CSS / LPF)",
+      "categoryEn": "France 2026 (CGI / CSS / LPF)",
+      "module": "Retirement2026",
+      "file": "Rules/Retirement2026.lean",
+      "line": 85,
+      "doc": "Theorem 5: 2026 CNAV basic pension hard ceiling at full rate (172 quarters, SAM ≥ PASS) is €24,030/yr.",
+      "signature": "theorem cnav_max_basic_pension_2026_exact : cnavAnnualPension 60000 172 0 0 = 24030 ∧ cnavAnnualPension 48060 172 0 0 = 24030",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/Rules/Retirement2026.lean#L85"
+    },
+    {
+      "name": "cnav_decote_floor_37_5pct",
+      "kind": "theorem",
+      "group": "Rules",
+      "categoryFr": "France 2026 (CGI / CSS / LPF)",
+      "categoryEn": "France 2026 (CGI / CSS / LPF)",
+      "module": "Retirement2026",
+      "file": "Rules/Retirement2026.lean",
+      "line": 91,
+      "doc": "Theorem 6: CNAV décote is floored at 37.500% (max 20 missing quarters = -12.500 pts).",
+      "signature": "theorem cnav_decote_floor_37_5pct (m : Nat) : cnavRatePer100k m ≥ 37500",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/Rules/Retirement2026.lean#L91"
+    },
+    {
+      "name": "cnav_surcote_one_year_exact_5pct",
+      "kind": "theorem",
+      "group": "Rules",
+      "categoryFr": "France 2026 (CGI / CSS / LPF)",
+      "categoryEn": "France 2026 (CGI / CSS / LPF)",
+      "module": "Retirement2026",
+      "file": "Rules/Retirement2026.lean",
+      "line": 99,
+      "doc": "Theorem 7: Working 1 full extra year past age 64 with full quarters (4 surcote quarters) boosts CNAV pension by exactly +5.0% (+€1,201/yr at PASS ceiling).",
+      "signature": "theorem cnav_surcote_one_year_exact_5pct : cnavAnnualPension 48060 172 0 4 = 25231 ∧ cnavAnnualPension 48060 172 0 4 - cnavAnnualPension 48060 172 0 0 = 1201",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/Rules/Retirement2026.lean#L99"
     },
     {
       "name": "rgdu_zero_at_or_above_3_smic",

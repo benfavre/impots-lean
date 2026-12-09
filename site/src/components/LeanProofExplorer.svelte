@@ -1,25 +1,65 @@
 <script lang="ts">
-  import allProofs from '../data/all_lean_proofs.json';
+  import { onMount } from 'svelte';
   import type { Locale } from '../i18n/translations';
+
+  export interface LeanTheoremItem {
+    name: string;
+    kind: string;
+    module: string;
+    file: string;
+    line: number;
+    group: string;
+    categoryFr: string;
+    categoryEn: string;
+    doc: string;
+    signature: string;
+    url: string;
+  }
+
+  export interface LeanProofsSummary {
+    totalTheorems: number;
+    sorryCount: number;
+    leanToolchain: string;
+    groupCounts: Record<string, number>;
+    previewTheorems: LeanTheoremItem[];
+  }
 
   interface Props {
     lang?: Locale;
+    initialSummary: LeanProofsSummary;
   }
-  let { lang = 'fr' }: Props = $props();
+  let { lang = 'fr', initialSummary }: Props = $props();
 
   const L = (fr: string, en: string, de: string, es: string) =>
     lang === 'en' ? en : lang === 'de' ? de : lang === 'es' ? es : fr;
 
+  let theorems = $state<LeanTheoremItem[]>(initialSummary.previewTheorems);
+  let loadedFull = $state<boolean>(false);
   let groupFilter = $state<string>('ALL');
   let moduleFilter = $state<string>('ALL');
   let search = $state<string>('');
   let visibleLimit = $state<number>(60);
 
-  const uniqueModules = Array.from(new Set(allProofs.theorems.map((t) => t.module))).sort();
+  onMount(async () => {
+    try {
+      const res = await fetch('/api/all-proofs.json');
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.theorems)) {
+          theorems = data.theorems;
+          loadedFull = true;
+        }
+      }
+    } catch {
+      // Keep SSR preview theorems on offline/fetch failure
+    }
+  });
+
+  let uniqueModules = $derived(Array.from(new Set(theorems.map((t) => t.module))).sort());
 
   let filtered = $derived.by(() => {
     const q = search.trim().toLowerCase();
-    return allProofs.theorems.filter((t) => {
+    return theorems.filter((t) => {
       if (groupFilter !== 'ALL' && t.group !== groupFilter) return false;
       if (moduleFilter !== 'ALL' && t.module !== moduleFilter) return false;
       if (q) {
@@ -43,22 +83,22 @@
   <div class="lp-kpis">
     <div class="lp-kpi">
       <span>{L('Théorèmes & lemmes vérifiés', 'Verified Theorems & Lemmas', 'Verifizierte Theoreme', 'Teoremas verificados')}</span>
-      <strong>{allProofs.totalTheorems}</strong>
-      <em>{allProofs.leanToolchain} · 100&#8239;% {L('noyau formel', 'kernel-checked', 'formal geprüft', 'verificación formal')}</em>
+      <strong>{initialSummary.totalTheorems}</strong>
+      <em>{initialSummary.leanToolchain} · 100&#8239;% {L('noyau formel', 'kernel-checked', 'formal geprüft', 'verificación formal')}</em>
     </div>
     <div class="lp-kpi">
       <span>{L('Axiomes / sorry restants', 'Remaining sorry / Axioms', 'Verbleibende sorry', 'sorry restantes')}</span>
-      <strong class="is-good">{allProofs.sorryCount}</strong>
+      <strong class="is-good">{initialSummary.sorryCount}</strong>
       <em>{L('Zéro trou de preuve', 'Zero unproven gaps', 'Keine Beweislücken', 'Cero lagunas')}</em>
     </div>
     <div class="lp-kpi">
-      <span>{L('Règles France 2026 (23 domaines)', 'France 2026 Rules (23 domains)', 'Frankreich 2026 Regeln', 'Reglas Francia 2026')}</span>
-      <strong>{allProofs.groupCounts.Rules ?? 0}</strong>
+      <span>{L('Règles France 2026 (24 domaines)', 'France 2026 Rules (24 domains)', 'Frankreich 2026 Regeln', 'Reglas Francia 2026')}</span>
+      <strong>{initialSummary.groupCounts.Rules ?? 0}</strong>
       <em>CGI · CSS · LPF · LFSS 2026</em>
     </div>
     <div class="lp-kpi">
       <span>{L('Monde (100 pays) & Traités (15)', 'World (100 countries) & Treaties', 'Welt (100 Länder) & DBA', 'Mundo (100 países) y Convenios')}</span>
-      <strong>{allProofs.groupCounts.World ?? 0}</strong>
+      <strong>{initialSummary.groupCounts.World ?? 0}</strong>
       <em>UE-27 · OCDE · G20 · Pilier 2</em>
     </div>
   </div>
@@ -68,16 +108,16 @@
     <div class="lp-controls">
       <div class="lp-pills">
         <button type="button" class="pill {groupFilter === 'ALL' ? 'active' : ''}" onclick={() => setGroup('ALL')}>
-          {L('Tous', 'All', 'Alle', 'Todos')} ({allProofs.totalTheorems})
+          {L('Tous', 'All', 'Alle', 'Todos')} ({initialSummary.totalTheorems})
         </button>
         <button type="button" class="pill {groupFilter === 'Rules' ? 'active' : ''}" onclick={() => setGroup('Rules')}>
-          🇫🇷 France 2026 ({allProofs.groupCounts.Rules ?? 0})
+          🇫🇷 France 2026 ({initialSummary.groupCounts.Rules ?? 0})
         </button>
         <button type="button" class="pill {groupFilter === 'World' ? 'active' : ''}" onclick={() => setGroup('World')}>
-          🌍 {L('Monde & Traités', 'World & Treaties', 'Welt & DBA', 'Mundo y Convenios')} ({allProofs.groupCounts.World ?? 0})
+          🌍 {L('Monde & Traités', 'World & Treaties', 'Welt & DBA', 'Mundo y Convenios')} ({initialSummary.groupCounts.World ?? 0})
         </button>
         <button type="button" class="pill {groupFilter === 'Checks' ? 'active' : ''}" onclick={() => setGroup('Checks')}>
-          🔍 {L('Anomalies Corpus', 'Corpus Defects', 'Corpus-Fehler', 'Anomalías Corpus')} ({allProofs.groupCounts.Checks ?? 0})
+          🔍 {L('Anomalies Corpus', 'Corpus Defects', 'Corpus-Fehler', 'Anomalías Corpus')} ({initialSummary.groupCounts.Checks ?? 0})
         </button>
       </div>
 

@@ -24,6 +24,7 @@ import ImpotsLean.Rules.BSPCEAGA
 import ImpotsLean.Rules.CFE
 import ImpotsLean.Rules.SalaireBrutNet
 import ImpotsLean.Rules.NichesFiscales
+import ImpotsLean.Rules.Retirement2026
 import ImpotsLean.Checks.CorpusVerification
 import ImpotsLean.Checks.DefectProofs
 import ImpotsLean.Linter.PLFLinter

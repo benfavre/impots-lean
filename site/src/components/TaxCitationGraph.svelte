@@ -1,22 +1,62 @@
 <script lang="ts">
-  import graphData from '../data/citation_graph.json';
+  import { onMount } from 'svelte';
   import { fmtNum, localePath, type Locale } from '../i18n/translations';
+
+  export interface GraphBrokenEdge {
+    target: string;
+    kind: string;
+    fix?: string;
+    law?: string;
+  }
+
+  export interface GraphNode {
+    id: string;
+    article: string;
+    inCount: number;
+    outCount: number;
+    brokenCount: number;
+    inSample: string[];
+    outSample: string[];
+    broken: GraphBrokenEdge[];
+  }
+
+  export interface GraphInitialSummary {
+    totalNodesInCorpus: number;
+    totalEdgesInCorpus: number;
+    indexedNodes: number;
+    totalBroken: number;
+    initialNode: GraphNode;
+  }
 
   interface Props {
     lang?: Locale;
+    initialSummary: GraphInitialSummary;
   }
-  let { lang = 'fr' }: Props = $props();
+  let { lang = 'fr', initialSummary }: Props = $props();
 
   const L = (fr: string, en: string, de: string, es: string) =>
     lang === 'en' ? en : lang === 'de' ? de : lang === 'es' ? es : fr;
 
-  type GraphNode = (typeof graphData.nodes)[number];
-
-  const nodeMap = new Map<string, GraphNode>(graphData.nodes.map((n) => [n.id, n]));
-
-  let selectedId = $state<string>('CGI:197');
+  let nodes = $state<GraphNode[]>([initialSummary.initialNode]);
+  let selectedId = $state<string>(initialSummary.initialNode.id);
   let search = $state<string>('');
   let onlyBroken = $state<boolean>(false);
+
+  onMount(async () => {
+    try {
+      const res = await fetch('/api/citation-graph.json');
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.nodes) && data.nodes.length > 0) {
+          nodes = data.nodes;
+        }
+      }
+    } catch {
+      // Keep SSR initial node if offline
+    }
+  });
+
+  let nodeMap = $derived(new Map<string, GraphNode>(nodes.map((n) => [n.id, n])));
 
   const QUICK_HUBS = [
     'CGI:197',
@@ -31,11 +71,11 @@
     'CGI:793',
   ];
 
-  let activeNode = $derived(nodeMap.get(selectedId) ?? graphData.nodes[0]);
+  let activeNode = $derived(nodeMap.get(selectedId) ?? nodes[0]);
 
   let filteredNodes = $derived.by(() => {
     const q = search.trim().toLowerCase();
-    return graphData.nodes
+    return nodes
       .filter((n) => {
         if (onlyBroken && n.brokenCount === 0) return false;
         if (q && !n.id.toLowerCase().includes(q) && !n.article.toLowerCase().includes(q)) return false;
@@ -97,22 +137,22 @@
   <div class="cg-kpis">
     <div class="cg-kpi">
       <span>{L('Articles reliés dans le graphe', 'Connected Articles in Graph', 'Verknüpfte Artikel', 'Artículos conectados')}</span>
-      <strong>{fmtNum(graphData.totalNodesInCorpus, lang)}</strong>
+      <strong>{fmtNum(initialSummary.totalNodesInCorpus, lang)}</strong>
       <em>7 {L('codes fiscaux officiels', 'official French tax codes', 'Steuergesetzbücher', 'códigos fiscales')}</em>
     </div>
     <div class="cg-kpi">
       <span>{L('Renvois opératoires vérifiés (Lean 4)', 'Verified Operative Cross-Refs', 'Verifizierte Querverweise', 'Referencias verificadas')}</span>
-      <strong>{fmtNum(graphData.totalEdgesInCorpus, lang)}</strong>
+      <strong>{fmtNum(initialSummary.totalEdgesInCorpus, lang)}</strong>
       <em>CrossRefs.lean · 100&#8239;% {L('compilé', 'compiled', 'kompiliert', 'compilado')}</em>
     </div>
     <div class="cg-kpi">
       <span>{L('Renvois cassés / abrogés tracés', 'Broken / Repealed Refs Traced', 'Defekte Verweise', 'Referencias rotas')}</span>
-      <strong class="is-alert">{Object.values(graphData.defectCounts).reduce((a, b) => a + b, 0)}</strong>
+      <strong class="is-alert">{initialSummary.totalBroken}</strong>
       <em>{L('En rouge pointillé dans le graphe', 'Highlighted in dashed red', 'Rot gestrichelt markiert', 'En rojo punteado')}</em>
     </div>
     <div class="cg-kpi">
       <span>{L('Hubs majeurs explorables', 'Indexed Major Hubs', 'Indizierte Hubs', 'Nodos explorables')}</span>
-      <strong>{graphData.indexedNodes}</strong>
+      <strong>{initialSummary.indexedNodes}</strong>
       <em>{L('Cliquez un nœud pour pivoter', 'Click any node to pivot', 'Klicken zum Navigieren', 'Haz clic para navegar')}</em>
     </div>
   </div>

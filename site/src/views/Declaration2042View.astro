@@ -1,0 +1,74 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Form2042Assistant from '../components/Form2042Assistant.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Assistant Déclaration d’Impôts 2026 (Formulaire 2042) — Cases 1AJ, 2OP, 6NS, 7DB, 7UD, 3AN',
+    metaDesc: 'Préparez votre déclaration de revenus 2026 (Formulaire 2042 / 2042 RICI / 2042 C) 100 % localement : cases exactes impots.gouv.fr, arbitrage automatique de la case 2OP (PFU 31,4 % vs Barème), PER 6NS, crédits 7DB/7GA et fiche imprimable.',
+    trust: 'Formulaire DGFiP 2042 / 2042 RICI / 2042 C · Arbitrage automatique case 2OP · 100 % local',
+    h1: 'Assistant Déclaration 2042 (case par case)',
+    lead: 'Ne laissez plus d’argent sur la table sur impots.gouv.fr : convertissez vos revenus, votre PER, vos dons et vos crédits d’impôt en numéros de cases exacts (1AJ, 2DC, 2OP, 6NS, 7DB, 7UD, 3AN) et imprimez votre aide-mémoire.',
+    ctaCockpit: 'Mon bilan complet (/cockpit) →',
+    ctaPaie: 'Radiographie Fiche de Paie →',
+  },
+  en: {
+    title: '2026 French Tax Return Assistant (Formulaire 2042) — Official Box Codes 1AJ, 2OP, 6NS, 7DB, 3AN',
+    metaDesc: 'Prepare your 2026 French income tax return (Form 2042 / 2042 RICI / 2042 C) 100% locally: exact DGFiP box codes, automatic box 2OP PFU vs Scale check, PER 6NS, 50% tax credits & printable checklist.',
+    trust: 'Official DGFiP Form 2042 / 2042 RICI / 2042 C · Automatic Box 2OP optimization · 100% local',
+    h1: 'French Tax Return 2042 Assistant (Box by Box)',
+    lead: 'Map your 2026 salary, dividends, PER contributions, home help, charity gifts, and crypto gains straight into the exact official impots.gouv.fr box numbers — with automatic Box 2OP optimization.',
+    ctaCockpit: 'My 2026 Cockpit →',
+    ctaPaie: '2026 Payslip X-Ray →',
+  },
+  de: {
+    title: 'Steuererklärung Frankreich 2026 (Formular 2042) — Exakte Felder 1AJ, 2OP, 6NS, 7DB, 3AN',
+    metaDesc: 'Bereiten Sie Ihre französische Steuererklärung 2026 lokal vor: offizielle DGFiP-Felder 1AJ, 2DC, 2OP (PFU vs. Tarif), PER 6NS, Gutschriften 7DB/7GA.',
+    trust: 'Formular DGFiP 2042 / 2042 RICI · Automatische 2OP-Prüfung · 100 % lokal',
+    h1: 'Assistent für die französische Steuererklärung 2042',
+    lead: 'Ordnen Sie Gehalt, Dividenden, PER, Spenden und Krypto direkt den exakten Feldern auf impots.gouv.fr zu.',
+    ctaCockpit: 'Mein Cockpit 2026 →',
+    ctaPaie: 'Gehaltsabrechnung 2026 →',
+  },
+  es: {
+    title: 'Asistente Declaración de la Renta Francia 2026 (Formulario 2042) — Casillas 1AJ, 2OP, 6NS, 7DB',
+    metaDesc: 'Prepara tu declaración francesa 2026 localmente: códigos oficiales 1AJ, 2DC, 2OP (PFU vs Escala), PER 6NS, créditos 7DB/7GA y lista imprimible.',
+    trust: 'Formulario DGFiP 2042 / 2042 RICI · Optimización automática casilla 2OP · 100 % local',
+    h1: 'Asistente Formulario 2042 (casilla por casilla)',
+    lead: 'Convierte tus ingresos, PER, donaciones y cripto en las casillas exactas de impots.gouv.fr e imprime tu guía.',
+    ctaCockpit: 'Mi Cockpit 2026 →',
+    ctaPaie: 'Radiografía Nómina 2026 →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="f2-hero">
+    <div class="f2-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="f2-actions">
+      <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{copy.ctaCockpit}</a>
+      <a href={localePath(lang, '/fiche-de-paie')} class="btn btn-ghost">{copy.ctaPaie}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <Form2042Assistant lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .f2-hero { padding: 24px 26px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .f2-trust { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; color: var(--text-soft); margin-bottom: 8px; }
+  .f2-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .f2-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .f2-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

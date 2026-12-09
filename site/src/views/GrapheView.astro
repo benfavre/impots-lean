@@ -1,10 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import TaxCitationGraph from '../components/TaxCitationGraph.svelte';
+import graphData from '../data/citation_graph.json';
 import { localePath, type Locale } from '../i18n/translations';
 
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
+
+const initialGraphSummary = {
+  totalNodesInCorpus: graphData.totalNodesInCorpus,
+  totalEdgesInCorpus: graphData.totalEdgesInCorpus,
+  indexedNodes: graphData.indexedNodes,
+  totalBroken: Object.values(graphData.defectCounts).reduce((a, b) => a + b, 0),
+  initialNode: graphData.nodes.find((n) => n.id === 'CGI:197') ?? graphData.nodes[0],
+};
 
 const copy = {
   fr: {
@@ -61,7 +70,7 @@ const copy = {
   </header>
 
   <div style="margin-top:18px;">
-    <TaxCitationGraph lang={lang} client:load />
+    <TaxCitationGraph lang={lang} initialSummary={initialGraphSummary} client:load />
   </div>
 </Layout>
 

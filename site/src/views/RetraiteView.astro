@@ -1,0 +1,74 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RetirementSimulator from '../components/RetirementSimulator.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Simulateur Retraite 2026 & Falaise CSG Retraités — CNAV, Agirc-Arrco, PASS 48 060 € & Plan PER/PEA',
+    metaDesc: 'Calculez votre pension CNAV (25 meilleures années, 172 trimestres, décote/surcote) + Agirc-Arrco, mesurez votre distance exacte aux 4 falaises CSG Retraités 2026 (+774 €, +620 €, +510 € prouvés en Lean 4) et chiffrez votre effort PER/PEA.',
+    trust: 'Prouvé en Lean 4 (Retirement2026.lean · 7 théorèmes, 0 sorry) · CSS Art. L136-8 III · PASS 2026 = 48 060 €',
+    h1: 'Simulateur Retraite 2026 & Falaise CSG Retraités',
+    lead: 'Estimez votre pension CNAV + Agirc-Arrco, détectez si vous êtes proche des 3 falaises brutales de CSG Retraités (où +1 € de RFR peut coûter jusqu’à +774 €/an d’un coup) et calculez l’effort d’épargne PER/PEA nécessaire.',
+    ctaParcours: 'Trajectoire PEA / PER 20 ans →',
+    ctaProofs: 'Preuves Lean 4 →',
+  },
+  en: {
+    title: '2026 French Pension & CSG Cliff Simulator — CNAV, Agirc-Arrco, €48,060 PASS & PER/PEA Gap Plan',
+    metaDesc: 'Simulate your French CNAV basic pension (25 best years, 172 quarters, décote/surcote) + Agirc-Arrco points, detect the 4-tier CSG Retraités cliff (+€774, +€620, +€510 proven in Lean 4), and size your PER/PEA savings target.',
+    trust: 'Lean 4 Verified (Retirement2026.lean · 7 theorems, 0 sorry) · CSS Art. L136-8 III · 2026 PASS = €48,060',
+    h1: '2026 French Pension & CSG Retraités Cliff Simulator',
+    lead: 'Model your CNAV + Agirc-Arrco pension, check your exact euro distance to the 3 abrupt CSG pensioner cliffs (where +€1 of RFR can instantly trigger +€774/yr in social levies), and size your PER/PEA savings gap.',
+    ctaParcours: '20-Year PEA / PER Compounding →',
+    ctaProofs: 'Lean 4 Proofs →',
+  },
+  de: {
+    title: 'Renten- & CSG-Klippen-Rechner Frankreich 2026 — CNAV, Agirc-Arrco, PASS 48.060 €',
+    metaDesc: 'Berechnen Sie Ihre französische CNAV- & Agirc-Arrco-Rente, prüfen Sie den exakten Abstand zu den 4 CSG-Rentnerklippen (+774 €, +620 €, +510 € in Lean 4 bewiesen) und planen Sie Ihren PER/PEA-Sparplan.',
+    trust: 'Lean 4 verifiziert (Retirement2026.lean · 7 Theoreme) · PASS 2026 = 48.060 €',
+    h1: 'Rentenrechner 2026 & CSG-Rentnerklippe',
+    lead: 'Simulieren Sie CNAV + Agirc-Arrco, messen Sie Ihren Abstand zu den 3 abrupten CSG-Klippen und berechnen Sie Ihre monatliche PER/PEA-Sparrate.',
+    ctaParcours: '20-Jahre PEA / PER →',
+    ctaProofs: 'Lean-4-Beweise →',
+  },
+  es: {
+    title: 'Simulador Pensión Francia 2026 y Acantilado CSG Jubilados — CNAV, Agirc-Arrco y PER/PEA',
+    metaDesc: 'Calcula tu pensión francesa CNAV + Agirc-Arrco, mide la distancia exacta a los 4 tramos CSG Jubilados 2026 (+774 €, +620 €, +510 € probados en Lean 4) y dimensiona tu ahorro PER/PEA.',
+    trust: 'Verificado en Lean 4 (Retirement2026.lean · 7 teoremas) · PASS 2026 = 48.060 €',
+    h1: 'Simulador Pensión 2026 y Acantilado CSG Jubilados',
+    lead: 'Estima tu pensión CNAV + Agirc-Arrco, comprueba tu cercanía a los 3 saltos bruscos de CSG y calcula cuánto ahorrar al mes en PER/PEA.',
+    ctaParcours: 'Trayectoria PEA / PER 20 años →',
+    ctaProofs: 'Pruebas Lean 4 →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="ret-hero">
+    <div class="ret-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="ret-actions">
+      <a href={localePath(lang, '/parcours')} class="btn btn-primary">{copy.ctaParcours}</a>
+      <a href={localePath(lang, '/preuves')} class="btn btn-ghost">{copy.ctaProofs}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <RetirementSimulator lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .ret-hero { padding: 24px 26px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .ret-trust { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8rem; font-weight: 600; color: var(--text-soft); margin-bottom: 8px; }
+  .ret-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .ret-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .ret-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

@@ -62,7 +62,17 @@ const copy = {
   </header>
 
   <div style="margin-top:18px;">
-    <LeanProofExplorer lang={lang} client:load />
+    <LeanProofExplorer
+      lang={lang}
+      initialSummary={{
+        totalTheorems: allProofs.totalTheorems,
+        sorryCount: allProofs.sorryCount,
+        leanToolchain: allProofs.leanToolchain,
+        groupCounts: allProofs.groupCounts,
+        previewTheorems: allProofs.theorems.slice(0, 12),
+      }}
+      client:load
+    />
   </div>
 
   <script

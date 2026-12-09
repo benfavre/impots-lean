@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ExpatriationSimulator from '../components/ExpatriationSimulator.svelte';
+import BestCountryRanker from '../components/BestCountryRanker.svelte';
 import { localePath, type Locale } from '../i18n/translations';
 import worldLeanProofs from '../data/world_lean_proofs.json';
 
@@ -56,7 +57,10 @@ const copy = {
     <h1>{copy.h1}</h1>
     <p class="lead">{copy.lead}</p>
     <div class="exp-actions">
-      <a href={localePath(lang, '/monde')} class="btn btn-primary">{copy.ctaMonde}</a>
+      <a href="#ranker" class="btn btn-primary">
+        {lang === 'en' ? 'Rank All 100 Countries for My Profile ↓' : lang === 'de' ? '100-Länder-Ranking für mein Profil ↓' : lang === 'es' ? 'Ranking 100 países para mi perfil ↓' : 'Classer les 100 pays selon mon profil ↓'}
+      </a>
+      <a href={localePath(lang, '/monde')} class="btn btn-ghost">{copy.ctaMonde}</a>
       <a href={localePath(lang, '/traites')} class="btn btn-ghost">
         {lang === 'en' ? 'Bilateral Treaties (15) →' : lang === 'de' ? 'DBA-Matrix (15) →' : lang === 'es' ? 'Convenios (15) →' : 'Conventions bilatérales (15) →'}
       </a>
@@ -69,6 +73,7 @@ const copy = {
 
   <div style="margin-top:18px;">
     <ExpatriationSimulator lang={lang} client:load />
+    <BestCountryRanker lang={lang} client:load />
   </div>
 </Layout>
 
