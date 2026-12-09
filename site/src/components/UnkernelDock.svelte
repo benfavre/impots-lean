@@ -41,6 +41,7 @@
   import { parseShareFragment, decryptShareFragment, type SharedDossierPayload } from '../lib/encryptedShare';
   import type { SocialCardSpec } from '../lib/socialCard';
   import ShareCardModal from './ShareCardModal.svelte';
+  import SidepanelOnboarding, { type PresetKind } from './SidepanelOnboarding.svelte';
   import DockResultCard, { type RichCalcKind, type RichCalcRun } from './DockResultCard.svelte';
   import ov from '../data/overview.json';
 
@@ -317,98 +318,23 @@
   const WIDTH_STORAGE_KEY = 'impots-unkernel-dock-width-v1';
   const CONSOLE_OPEN_KEY = 'impots-unkernel-console-open-v1';
   const CONSOLE_H_KEY = 'impots-unkernel-console-h-v1';
-  const MISSIONS_STORAGE_KEY = 'impots-gamify-missions-v1';
+  const ONBOARDED_KEY = 'impots-sidepanel-onboarded-v1';
 
-  type MissionId = 'aides' | 'optimize' | 'succession' | 'edit' | 'pdf' | 'vault';
+  let showOnboarding = $state(false);
 
-  interface MissionDef {
-    id: MissionId;
-    xp: number;
-    label: string;
-    badge: string;
-  }
-
-  let missionsOpen = $state(false);
-  let completedMissions = $state<MissionId[]>([]);
-  let xpToast = $state<string | null>(null);
-  let xpToastTimer: ReturnType<typeof setTimeout> | null = null;
-
-  const missionDefs = $derived<MissionDef[]>(
-    lang === 'en'
-      ? [
-          { id: 'aides', xp: 15, label: 'Claim 2026 Aides', badge: 'Aides' },
-          { id: 'optimize', xp: 15, label: 'Find Tax Savings', badge: 'Optimizer' },
-          { id: 'succession', xp: 15, label: 'Simulate Inheritance', badge: 'Art. 669' },
-          { id: 'edit', xp: 20, label: 'Customize Family / Assets', badge: 'Custom' },
-          { id: 'pdf', xp: 15, label: 'Export A4 PDF Dossier', badge: 'PDF A4' },
-          { id: 'vault', xp: 20, label: 'Seal PQ Vault / Boot Linux', badge: 'PQ / Linux' },
-        ]
-      : lang === 'de'
-        ? [
-            { id: 'aides', xp: 15, label: 'Förderungen 2026 prüfen', badge: 'Förderung' },
-            { id: 'optimize', xp: 15, label: 'Steuerersparnis finden', badge: 'Optimierer' },
-            { id: 'succession', xp: 15, label: 'Erbschaft simulieren', badge: 'Art. 669' },
-            { id: 'edit', xp: 20, label: 'Familie / Vermögen anpassen', badge: 'Profil' },
-            { id: 'pdf', xp: 15, label: 'PDF-Dossier exportieren', badge: 'PDF A4' },
-            { id: 'vault', xp: 20, label: 'PQ-Tresor / Linux starten', badge: 'PQ / Linux' },
-          ]
-        : lang === 'es'
-          ? [
-              { id: 'aides', xp: 15, label: 'Descubrir ayudas 2026', badge: 'Ayudas' },
-              { id: 'optimize', xp: 15, label: 'Detectar ahorros fiscales', badge: 'Optimizador' },
-              { id: 'succession', xp: 15, label: 'Simular sucesiones', badge: 'Art. 669' },
-              { id: 'edit', xp: 20, label: 'Editar familia / bienes', badge: 'A medida' },
-              { id: 'pdf', xp: 15, label: 'Exportar dossier PDF', badge: 'PDF A4' },
-              { id: 'vault', xp: 20, label: 'Sellar bóveda PQ / Linux', badge: 'PQ / Linux' },
-            ]
-          : [
-              { id: 'aides', xp: 15, label: 'Débloquer mes aides 2026', badge: 'Aides' },
-              { id: 'optimize', xp: 15, label: 'Détecter mes économies IR', badge: 'Optimiseur' },
-              { id: 'succession', xp: 15, label: 'Simuler succession & Art. 669', badge: 'Art. 669' },
-              { id: 'edit', xp: 20, label: 'Personnaliser famille / biens', badge: 'Sur-mesure' },
-              { id: 'pdf', xp: 15, label: 'Exporter mon dossier PDF', badge: 'Dossier PDF' },
-              { id: 'vault', xp: 20, label: 'Sceller Coffre PQ ou Linux 7.x', badge: 'PQ / Linux' },
-            ],
-  );
-
-  function completeMission(id: MissionId) {
-    if (completedMissions.includes(id)) return;
-    completedMissions = [...completedMissions, id];
+  function finishOnboarding(opts?: { preset?: PresetKind; openProfile?: boolean }) {
+    showOnboarding = false;
     try {
-      window.sessionStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(completedMissions));
+      window.localStorage.setItem(ONBOARDED_KEY, '1');
     } catch {}
-    const def = missionDefs.find((m) => m.id === id);
-    if (def) {
-      xpToast = `✓ +${def.xp} XP · ${def.label}`;
-      if (xpToastTimer) clearTimeout(xpToastTimer);
-      xpToastTimer = setTimeout(() => { xpToast = null; }, 2600);
-    }
-  }
-
-  function launchMission(id: MissionId) {
-    switch (id) {
-      case 'aides':
-        activeTab = 'calc';
-        runProfileAction('aides');
-        break;
-      case 'optimize':
-        activeTab = 'calc';
-        runProfileAction('optimize');
-        break;
-      case 'succession':
-        activeTab = 'calc';
-        runProfileAction('succession');
-        break;
-      case 'edit':
-        activeTab = 'profile';
-        break;
-      case 'pdf':
-        handleDownloadPdf();
-        break;
-      case 'vault':
-        if (session) completeMission('vault');
-        else window.location.href = localePath(lang, '/profile');
-        break;
+    if (opts?.preset) {
+      applyProfilePreset(opts.preset);
+      activeTab = 'calc';
+    } else if (opts?.openProfile) {
+      activeTab = 'profile';
+    } else {
+      activeTab = 'calc';
+      if (!activeResult && draft) runProfileAction('profile');
     }
   }
 
@@ -496,24 +422,6 @@
   let optSummary = $derived.by(() => (draft ? computeTaxOptimizations(draft) : null));
   let aidesSummary = $derived.by(() => (draft ? computeClaimableAides2026(draft) : null));
 
-  let totalXp = $derived(
-    missionDefs.reduce((acc, m) => acc + (completedMissions.includes(m.id) ? m.xp : 0), 0),
-  );
-  let masteryRank = $derived.by(() => {
-    const xp = totalXp;
-    if (lang === 'en') {
-      if (xp >= 95) return { lvl: 5, name: 'PQ Sovereign' };
-      if (xp >= 75) return { lvl: 4, name: 'CGI Master' };
-      if (xp >= 50) return { lvl: 3, name: 'Wealth Architect' };
-      if (xp >= 25) return { lvl: 2, name: 'Tax Strategist' };
-      return { lvl: 1, name: 'Explorer' };
-    }
-    if (xp >= 95) return { lvl: 5, name: 'Souverain PQ' };
-    if (xp >= 75) return { lvl: 4, name: 'Maître CGI' };
-    if (xp >= 50) return { lvl: 3, name: 'Architecte' };
-    if (xp >= 25) return { lvl: 2, name: 'Stratège' };
-    return { lvl: 1, name: 'Explorateur' };
-  });
   let totalEurosUnlocked = $derived(
     (optSummary?.totalCombinedSavings ?? 0) + (aidesSummary?.totalAnnualEligibleEuros ?? 0),
   );
@@ -991,7 +899,6 @@
       bootMs = Math.round(performance.now() - t0);
       vmState = 'wasm';
       bootPhase = '';
-      completeMission('vault');
       appendLog(`[unkernel.dev] Linux 7.x booted in ${bootMs} ms — ${probe.stdout.trim()}`);
       appendLog('[9p] mounted /impots/profile.json (RAM-only, air-gapped)');
     } catch (err: any) {
@@ -1131,15 +1038,12 @@
     const sal = synth?.sal;
     switch (key) {
       case 'aides':
-        completeMission('aides');
         executeCommand('impots-calc aides', 'aides', 'aides');
         break;
       case 'optimize':
-        completeMission('optimize');
         executeCommand('impots-calc optimize', 'optimize', 'optimize');
         break;
       case 'succession':
-        completeMission('succession');
         executeCommand('impots-calc succession', 'succession', 'succession');
         break;
       case 'profile':
@@ -1189,7 +1093,6 @@
 
   function onDraftEdited(domainCmd?: string) {
     if (!draft) return;
-    completeMission('edit');
     syncDerivedProfileTotals(draft);
     dirty = true;
     draft.updatedAt = new Date().toISOString();
@@ -1480,14 +1383,12 @@
 
   function handleDownloadPdf() {
     if (!draft) return;
-    completeMission('pdf');
     downloadFiscalDossierPdf({ profile: draft, vault: session?.vault ?? lockedVault, lang });
     appendLog(`[pdf] generated binary PDF-1.4 dossier (${draft.label}) — 0 bytes sent to server ✓`);
   }
 
   function handlePrintDossier() {
     if (!draft) return;
-    completeMission('pdf');
     appendLog(`[print] formatting A4 editorial dossier + SVG charts for print/PDF…`);
     printFiscalDossier({
       profile: draft,
@@ -1590,27 +1491,31 @@
       if (Number.isFinite(savedConsoleH) && savedConsoleH >= 110 && savedConsoleH <= 540) {
         consoleHeight = savedConsoleH;
       }
-      const savedMissions = window.sessionStorage.getItem(MISSIONS_STORAGE_KEY);
-      if (savedMissions) {
-        const parsed = JSON.parse(savedMissions);
-        if (Array.isArray(parsed)) completedMissions = parsed as MissionId[];
+      const alreadyOnboarded = window.localStorage.getItem(ONBOARDED_KEY) === '1';
+      const hasShareHash = window.location.hash.startsWith('#share=');
+      const hasGuest = Boolean(getGuestDraft());
+      if (!standalone && !alreadyOnboarded && !hasShareHash && !hasGuest) {
+        showOnboarding = true;
       }
     } catch {}
 
-    loadVaultFromIDB().then((v) => { lockedVault = v; }).catch(() => {});
+    loadVaultFromIDB().then((v) => {
+      lockedVault = v;
+      if (v) showOnboarding = false;
+    }).catch(() => {});
 
     unsubSession = subscribeUnlockedSession((s) => {
       const wasLocked = !session;
       session = s;
       if (s) {
         lockedVault = s.vault;
+        showOnboarding = false;
         if (!draft || !dirty) {
           draft = normalizeProfile(s.profile);
         }
         sync9pProfile(draft);
         if (wasLocked) {
           showQuickUnlock = false;
-          completeMission('vault');
           appendLog(`[session] PQ Profile "${s.profile.label}" mounted in RAM (FP ${s.keys.fingerprintHex.slice(0, 12)}…)`);
           setTimeout(() => {
             if (!activeResult && draft) runProfileAction('profile');
@@ -1636,7 +1541,6 @@
   onDestroy(() => {
     unsubSession?.();
     if (autoRunTimer) clearTimeout(autoRunTimer);
-    if (xpToastTimer) clearTimeout(xpToastTimer);
     if (execFlashTimer) clearTimeout(execFlashTimer);
     if (typeof window !== 'undefined') {
       window.removeEventListener('impots:dock-open', onExternalDockOpen);
@@ -1753,6 +1657,15 @@
               /cockpit ↗
             </a>
           {/if}
+          <button
+            type="button"
+            class="uk-icon-btn {showOnboarding ? 'is-active' : ''}"
+            onclick={() => { showOnboarding = !showOnboarding; }}
+            title={lang === 'en' ? 'Quick guide' : 'Guide de démarrage'}
+            aria-label={lang === 'en' ? 'Quick guide' : 'Guide de démarrage'}
+          >
+            ?
+          </button>
           <button type="button" class="uk-pill-btn" onclick={() => openShareModal('card')} title={lang === 'en' ? 'Share PNG card or encrypted link' : 'Partager carte PNG ou lien chiffré'}>
             {lang === 'en' ? 'Share' : lang === 'de' ? 'Teilen' : lang === 'es' ? 'Compartir' : 'Partager'}
           </button>
@@ -1802,6 +1715,9 @@
         </div>
       </div>
 
+      {#if showOnboarding}
+        <SidepanelOnboarding {lang} onFinish={finishOnboarding} />
+      {:else}
       <!-- Clean Segmented Workspace Tabs -->
       <div class="uk-tabs-bar">
         <div class="uk-tabs" role="tablist">
@@ -1866,8 +1782,8 @@
         </div>
       {/if}
 
-      <!-- Profile Situation Summary + Interactive Mastery & Savings Strip -->
-      <div class="uk-gamify">
+      <!-- Clean 1-Line Profile Situation Summary Strip (no gamification) -->
+      <div class="uk-context-strip">
         <div class="uk-context-line">
           <span class="uk-context-facts">
             <strong>{fmtEur(draft.salaireBrutAnnuel, lang, 0)}</strong> brut · {sitLabel}
@@ -1882,33 +1798,6 @@
             +{fmtEur(totalEurosUnlocked, lang, 0)} {t.potentialLabel} →
           </button>
         </div>
-
-        <div class="uk-gamify-row">
-          <button type="button" class="uk-rank-btn" onclick={() => { missionsOpen = !missionsOpen; }} aria-expanded={missionsOpen}>
-            <span class="uk-rank-pill">Niv.{masteryRank.lvl} · {masteryRank.name}</span>
-            <span class="uk-xp-num">{totalXp}/100 XP</span>
-            <span class="uk-mission-cnt">{completedMissions.length}/{missionDefs.length} {t.missionsLabel} {missionsOpen ? '▴' : '▾'}</span>
-          </button>
-          <div class="uk-xp-track" role="progressbar" aria-valuenow={totalXp} aria-valuemin={0} aria-valuemax={100}>
-            <div class="uk-xp-fill" style={`width:${Math.max(6, totalXp)}%;`}></div>
-          </div>
-        </div>
-
-        {#if xpToast}
-          <div class="uk-xp-toast" role="status">{xpToast}</div>
-        {/if}
-        {#if missionsOpen}
-          <div class="uk-missions-box">
-            {#each missionDefs as m}
-              {@const done = completedMissions.includes(m.id)}
-              <button type="button" class="uk-mission-item {done ? 'is-done' : ''}" onclick={() => launchMission(m.id)}>
-                <span class="uk-mission-check">{done ? '✓' : '○'}</span>
-                <span class="uk-mission-lbl">{m.label}</span>
-                <span class="uk-mission-xp">+{m.xp} XP</span>
-              </button>
-            {/each}
-          </div>
-        {/if}
       </div>
 
       <!-- Main Workspace Shell (1-col vertical in compose/sidepanel; 2-col split in fullscreen or standalone /cockpit) -->
@@ -2716,6 +2605,7 @@
       </div>
       </div>
       </div>
+      {/if}
     </aside>
 {/if}
 
@@ -2891,8 +2781,8 @@
   .uk-dock-standalone .uk-tabs-bar {
     padding: 0 18px;
   }
-  .uk-dock-standalone .uk-gamify {
-    padding: 10px 18px;
+  .uk-dock-standalone .uk-context-strip {
+    padding: 9px 18px;
   }
   .uk-editorial-vignette {
     margin: auto 0 0;
@@ -3228,14 +3118,11 @@
     color: #060913;
   }
 
-  /* Profile Context + Gamified Mastery Strip */
-  .uk-gamify {
-    padding: 10px 14px;
+  /* Clean 1-Line Profile Context Strip */
+  .uk-context-strip {
+    padding: 9px 14px;
     border-bottom: 1px solid var(--border);
     background: var(--surface-2);
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
     flex-shrink: 0;
   }
   .uk-context-line {
@@ -3256,53 +3143,6 @@
     color: var(--text);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-  }
-  .uk-gamify-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .uk-rank-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    padding: 3px 8px 3px 4px;
-    border-radius: 5px;
-    cursor: pointer;
-    font-family: var(--sans);
-    min-width: 0;
-    flex-shrink: 0;
-    transition: border-color 0.14s ease;
-  }
-  .uk-rank-btn:hover { border-color: var(--blue); }
-  .uk-rank-pill {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(0, 0, 145, 0.08);
-    color: var(--blue);
-    white-space: nowrap;
-  }
-  :global([data-theme="dark"]) .uk-rank-pill {
-    background: rgba(96, 165, 250, 0.16);
-  }
-  .uk-xp-num {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text);
-    white-space: nowrap;
-  }
-  .uk-mission-cnt {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    color: var(--text-soft);
-    white-space: nowrap;
   }
   .uk-euros-chip {
     font-family: var(--mono);
@@ -3332,80 +3172,6 @@
     border-color: var(--blue);
     color: #060913;
   }
-  .uk-xp-track {
-    flex: 1;
-    height: 4px;
-    border-radius: 99px;
-    background: var(--border);
-    overflow: hidden;
-    min-width: 48px;
-  }
-  .uk-xp-fill {
-    height: 100%;
-    border-radius: 99px;
-    background: var(--blue);
-    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .uk-xp-toast {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 2.5px solid var(--blue);
-    border-radius: 4px;
-    padding: 5px 9px;
-  }
-  .uk-missions-box {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-    padding-top: 4px;
-  }
-  .uk-mission-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 8px;
-    border-radius: 5px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    cursor: pointer;
-    text-align: left;
-    font-family: var(--sans);
-    font-size: 11px;
-    transition: border-color 0.14s ease, background 0.14s ease;
-  }
-  .uk-mission-item:hover { border-color: var(--blue); }
-  .uk-mission-item.is-done {
-    border-color: rgba(5, 150, 105, 0.35);
-    background: rgba(5, 150, 105, 0.07);
-  }
-  .uk-mission-check {
-    font-family: var(--mono);
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-    flex-shrink: 0;
-  }
-  .uk-mission-item.is-done .uk-mission-check { color: var(--green); }
-  .uk-mission-lbl {
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .uk-mission-xp {
-    font-family: var(--mono);
-    font-size: 10px;
-    font-weight: 600;
-    color: var(--blue);
-    flex-shrink: 0;
-  }
-  .uk-mission-item.is-done .uk-mission-xp { color: var(--green); }
 
   /* Main scrollable workspace — pure editorial canvas */
   .uk-body {
@@ -4658,9 +4424,8 @@
       padding: 5px 8px;
       font-size: 0.73rem;
     }
-    .uk-gamify {
-      padding: 9px 12px;
-      gap: 7px;
+    .uk-context-strip {
+      padding: 8px 12px;
     }
     .uk-context-line {
       flex-wrap: wrap;
@@ -4672,13 +4437,6 @@
     .uk-euros-chip {
       font-size: 10.5px;
       padding: 3px 7px;
-    }
-    .uk-gamify-row {
-      flex-wrap: wrap;
-      gap: 6px 8px;
-    }
-    .uk-missions-box {
-      grid-template-columns: 1fr;
     }
     .uk-body {
       padding: 10px 12px;
