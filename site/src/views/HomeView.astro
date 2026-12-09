@@ -55,132 +55,240 @@ const fmtPct = (v: number, l: Locale) => (l === 'en' ? `${v}%` : `${String(v).re
 
 const ui = {
   fr: {
-    stat1Title: 'Articles vérifiés Lean 4',
-    stat1Sub: `${fmtNum(ov.total_articles, 'fr')} / ${fmtNum(ov.total_articles, 'fr')} articles · 7 codes`,
-    stat2Title: 'Renvois croisés classifiés',
-    stat2Sub: 'CGI 99,92\u202f% · Annexe I 100\u202f%',
-    stat3Title: 'Simulateurs 2026',
-    stat3Sub: `~${fmtPct(ov.fiscal_revenue_coverage_pct, 'fr')} des recettes fiscales`,
-    stat4Title: 'Théorèmes noyau Lean 4',
-    stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'fr')} tests (0 écart)`,
-    detailsTitle: 'Couverture des 7 codes fiscaux & 10 articles pivots',
-    detailsMeta: `${fmtNum(ov.total_articles, 'fr')} articles · ${fmtPct(ov.crossrefs_classified_pct, 'fr')} renvois`,
-    termTheorems: 'théorèmes noyau compilés (0 err)',
-    termComment: '# fuzzing différentiel & audit des renvois',
-    termExact: 'exacts (0,0¢)',
-    termRefs: 'renvois',
-    termDefects: `${ov.unicode_typos} « İ » turcs · ${ov.dangling_repealed_total} abrogés · ${ov.cliffs_2027} falaises`,
-    simSection: 'Simulateurs fiscaux 2026 les plus demandés',
+    heroTrust: 'Gratuit · Sans compte · 0 donnée envoyée · Barèmes officiels 2026 vérifiés',
+    ctaPrimary: 'Faire mon bilan 2026',
+    shortcutsLabel: 'Accès direct\u202f:',
+    artCaption: `${fmtNum(ov.total_articles, 'fr')} articles officiels · ${ov.lean_proofs_total} preuves Lean 4 · 0 écart`,
+    pillarsTitle: 'Que pouvez-vous faire sur impots.dev\u202f?',
+    pillars: [
+      {
+        num: '01',
+        title: 'Obtenir mon bilan fiscal & mes aides',
+        body: 'Renseignez votre situation en 1 minute pour estimer votre impôt 2026, repérer vos 12 aides publiques (CAF, DGFiP, ANAH), trouver des économies légales et exporter un PDF.',
+        cta: 'Ouvrir mon bilan 2026 →',
+        href: localePath('fr', '/cockpit'),
+      },
+      {
+        num: '02',
+        title: 'Simuler un impôt ou un achat précis',
+        body: '23 calculateurs gratuits et exacts au centime : salaire brut/net, frais de notaire, location meublée LMNP, dirigeant SASU/EURL, IFI, crypto et droits de succession.',
+        cta: `Voir les ${ov.tax_domains} simulateurs →`,
+        href: localePath('fr', '/cliffs'),
+      },
+      {
+        num: '03',
+        title: 'Vérifier les erreurs dans la loi',
+        body: 'Pour juristes, élus et curieux : audit ouvert des 7 codes fiscaux en Lean 4, renvois abrogés, doctrine BOFiP et vérificateur d’amendements du Sénat.',
+        cta: 'Explorer l’audit légal →',
+        href: localePath('fr', '/bugs'),
+      },
+    ],
+    statsAria: 'Chiffres clés de fiabilité et confidentialité',
+    stats: [
+      { num: String(ov.tax_domains), title: 'Simulateurs 2026', sub: 'Salaire, IR, Notaire, IFI, Succession, SASU…' },
+      { num: '12', title: 'Aides 2026 vérifiées', sub: 'CAF, crédits d’impôt, ANAH, LEP, Énergie' },
+      { num: '0', title: 'Donnée envoyée', sub: 'Calculs 100\u202f% locaux dans votre navigateur' },
+      { num: fmtPct(100, 'fr'), title: 'Fidèle à la loi 2026', sub: `${fmtNum(ov.total_articles, 'fr')} articles · ${ov.lean_proofs_total} preuves Lean 4` },
+    ],
+    simSection: 'Simulateurs 2026 les plus utilisés',
     simAll: `Voir les ${ov.tax_domains} simulateurs →`,
     simOpen: 'Ouvrir le simulateur →',
     sims: [
-      { id: 'SALAIRE' as SimDomain, badge: 'CSS L241-13 · RGDU\u00a026', metric: '+1\u202f313\u202f€', color: 'var(--red)', title: 'Salaire Brut → Net & Superbrut', desc: 'Convertisseur brut/net/après IR et falaise employeur RGDU de +1\u202f313\u202f€ à 3 × SMIC (65\u202f629\u202f€).' },
-      { id: 'CDHR' as SimDomain, badge: 'CGI Art.\u00a0224 · LFSS\u00a026', metric: '101,1\u202f%', color: 'var(--red)', title: 'CDHR 20 % & Hauts Revenus', desc: 'Visualisez le plateau confiscatoire de 101,1\u202f% (82,5\u202f% + 18,6\u202f% PS) entre 298\u202fk€ et 330\u202fk€.' },
-      { id: 'DMTO' as SimDomain, badge: 'LF 2025/2026', metric: '5,00\u202f%', color: 'var(--blue)', title: 'Frais de Notaire & DMTO', desc: 'Comparez ancien 5,00\u202f% / 4,50\u202f%, primo-accédant et neuf VEFA 0,715\u202f%.' },
-      { id: 'DIR' as SimDomain, badge: 'SASU / EURL', metric: '10\u202f%\u00a0cap', color: 'var(--blue)', title: 'Dirigeant : Salaire vs Dividendes', desc: 'Arbitrage net en poche SASU / EURL et seuil TNS de 10\u202f% du capital.' },
+      { id: 'SALAIRE' as SimDomain, metric: '+1\u202f313\u202f€', color: 'var(--red)', title: 'Salaire Brut → Net & Coût employeur', desc: 'Convertissez votre salaire brut en net avant/après impôt et visualisez le saut de coût employeur à 3 × SMIC (65\u202f629\u202f€).' },
+      { id: 'DMTO' as SimDomain, metric: '5,00\u202f%', color: 'var(--blue)', title: 'Frais de Notaire (Achat immobilier)', desc: 'Estimez vos frais d’acquisition 2026 : ancien (5,00\u202f% / 4,50\u202f%), primo-accédant ou neuf VEFA (0,715\u202f%).' },
+      { id: 'DIR' as SimDomain, metric: '10\u202f%\u00a0cap', color: 'var(--blue)', title: 'Dirigeant\u202f: Salaire ou Dividendes\u202f?', desc: 'Comparez ce qui reste réellement en poche en SASU ou EURL, y compris le seuil de 10\u202f% du capital social.' },
+      { id: 'CDHR' as SimDomain, metric: '101,1\u202f%', color: 'var(--red)', title: 'Hauts Revenus : Contribution CDHR 20 %', desc: 'Visualisez la zone où le taux marginal combiné dépasse 100\u202f% entre 298\u202fk€ et 330\u202fk€ de revenus.' },
     ],
-    tsCardTag: 'CGI Art. 1679 · Découverte',
-    tsCardTitle: 'Saut de +571,75 € sur la Taxe sur les Salaires',
-    tsCardBody: 'À 1 200 € brut, la taxe due est 0 €. À 1 201 € (+1 €), la décote s’évalue à 571,75 € net (+57 175 % de taux marginal instantané).',
+    shortcuts: [
+      { label: 'Salaire brut → net', href: simPagePath('SALAIRE', 'fr') },
+      { label: 'Impôt sur le revenu', href: simPagePath('IR', 'fr') },
+      { label: 'Mes aides 2026', href: localePath('fr', '/cockpit') },
+      { label: 'Frais de notaire', href: simPagePath('DMTO', 'fr') },
+      { label: 'Succession', href: simPagePath('SUCC', 'fr') },
+      { label: 'SASU vs EURL', href: simPagePath('DIR', 'fr') },
+    ],
+    detailsTitle: 'Pour les juristes & chercheurs : couverture des 7 codes fiscaux & 10 articles pivots',
+    detailsMeta: `${fmtNum(ov.total_articles, 'fr')} articles · ${fmtPct(ov.crossrefs_classified_pct, 'fr')} renvois`,
+    methodLink: 'Lire la méthodologie et les preuves Lean 4 →',
     colVerified: 'Refs vérifiées',
     colModules: 'Modules',
-    allBugs: 'Explorer les 240+ anomalies →',
   },
   en: {
-    stat1Title: 'Lean 4 Verified Articles',
-    stat1Sub: `${fmtNum(ov.total_articles, 'en')} / ${fmtNum(ov.total_articles, 'en')} articles · 7 codes`,
-    stat2Title: 'Cross-References Verified',
-    stat2Sub: 'CGI 99.92% · Annexe I 100%',
-    stat3Title: '2026 Tax Simulators',
-    stat3Sub: `~${fmtPct(ov.fiscal_revenue_coverage_pct, 'en')} of French tax revenue`,
-    stat4Title: 'Lean 4 Kernel Theorems',
-    stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'en')} fuzz tests (0 err)`,
-    detailsTitle: '7 Tax Codes Coverage & Top 10 Legal Hubs',
-    detailsMeta: `${fmtNum(ov.total_articles, 'en')} articles · ${fmtPct(ov.crossrefs_classified_pct, 'en')} refs`,
-    termTheorems: 'kernel theorems compiled (0 err)',
-    termComment: '# differential fuzzing & cross-ref audit',
-    termExact: 'exact (0.0¢)',
-    termRefs: 'refs',
-    termDefects: `${ov.unicode_typos} Turkish İ · ${ov.dangling_repealed_total} repealed · ${ov.cliffs_2027} cliffs`,
-    simSection: 'Featured 2026 French Tax Simulators',
+    heroTrust: 'Free · No account · Zero data uploaded · Verified 2026 French tax tables',
+    ctaPrimary: 'Start my 2026 assessment',
+    shortcutsLabel: 'Quick jump:',
+    artCaption: `${fmtNum(ov.total_articles, 'en')} official articles · ${ov.lean_proofs_total} Lean 4 proofs · 0 discrepancies`,
+    pillarsTitle: 'What can you do on impots.dev?',
+    pillars: [
+      {
+        num: '01',
+        title: 'Get my 2026 tax & benefits summary',
+        body: 'Enter your situation in 1 minute to estimate your 2026 income tax, uncover 12 public benefits (CAF, DGFiP, ANAH), spot legal tax savings, and export a PDF report.',
+        cta: 'Open my 2026 assessment →',
+        href: localePath('en', '/cockpit'),
+      },
+      {
+        num: '02',
+        title: 'Simulate a specific tax or threshold',
+        body: '23 free cent-accurate calculators: gross-to-net salary, notary fees, furnished rental (LMNP), SASU/EURL founder pay, wealth tax (IFI), crypto, and inheritance.',
+        cta: `Open all ${ov.tax_domains} simulators →`,
+        href: localePath('en', '/cliffs'),
+      },
+      {
+        num: '03',
+        title: 'Inspect errors in French tax law',
+        body: 'For lawyers, journalists, and researchers: open-source Lean 4 audit of all 7 tax codes, broken repealed citations, BOFiP doctrine audit, and Senate bill linter.',
+        cta: 'Explore the legal audit →',
+        href: localePath('en', '/bugs'),
+      },
+    ],
+    statsAria: 'Key accuracy and privacy figures',
+    stats: [
+      { num: String(ov.tax_domains), title: '2026 Tax Simulators', sub: 'Salary, IR, Notary, IFI, Inheritance, SASU…' },
+      { num: '12', title: 'Public Benefits Checked', sub: 'CAF, tax credits, ANAH, LEP, energy voucher' },
+      { num: '0', title: 'Data Sent to Servers', sub: '100% computed locally in your browser' },
+      { num: fmtPct(100, 'en'), title: 'Matched to 2026 Law', sub: `${fmtNum(ov.total_articles, 'en')} articles · ${ov.lean_proofs_total} Lean 4 proofs` },
+    ],
+    simSection: 'Most-used 2026 French tax simulators',
     simAll: `Open all ${ov.tax_domains} simulators →`,
     simOpen: 'Launch simulator →',
     sims: [
-      { id: 'SALAIRE' as SimDomain, badge: 'CSS L241-13 · RGDU\u00a026', metric: '+€1,313', color: 'var(--red)', title: 'Gross → Net & Employer Cost', desc: 'Convert gross to net after IR & Superbrut with the proven +€1,313 RGDU cliff at €65,629.' },
-      { id: 'CDHR' as SimDomain, badge: 'CGI Art.\u00a0224 · LFSS\u00a026', metric: '101.1%', color: 'var(--red)', title: 'CDHR 20% Minimum Tax', desc: 'Scrub the kernel-proven 101.1% confiscatory plateau (82.5% + 18.6% PS) from €298k to €330k.' },
-      { id: 'DMTO' as SimDomain, badge: 'LF 2025/2026', metric: '5.00%', color: 'var(--blue)', title: 'Notary Fees & DMTO 2026', desc: 'Compare 5.00% vs 4.50% resale transfer taxes against 0.715% VEFA new builds.' },
-      { id: 'DIR' as SimDomain, badge: 'SASU / EURL', metric: '10%\u00a0cap', color: 'var(--blue)', title: 'Founder: SASU vs EURL', desc: 'Net-in-pocket salary vs dividend comparison & 10% share-capital cliff.' },
+      { id: 'SALAIRE' as SimDomain, metric: '+€1,313', color: 'var(--red)', title: 'Gross → Net Salary & Employer Cost', desc: 'Convert gross salary to net before/after income tax and see the +€1,313 employer cost jump at 3× SMIC (€65,629).' },
+      { id: 'DMTO' as SimDomain, metric: '5.00%', color: 'var(--blue)', title: 'Notary Fees (Property Purchase)', desc: 'Estimate 2026 French closing costs: existing homes (5.00% / 4.50%), first-time buyers, or new builds (0.715%).' },
+      { id: 'DIR' as SimDomain, metric: '10%\u00a0cap', color: 'var(--blue)', title: 'Founder: Salary vs Dividends', desc: 'Compare actual net take-home pay in SASU vs EURL, including the 10% share-capital dividend threshold.' },
+      { id: 'CDHR' as SimDomain, metric: '101.1%', color: 'var(--red)', title: 'High-Income Minimum Tax (CDHR 20%)', desc: 'Inspect the band between €298k and €330k where the combined marginal rate exceeds 100%.' },
     ],
-    tsCardTag: 'CGI Art. 1679 · Discovery',
-    tsCardTitle: '+€571.75 Payroll Tax Entry Cliff',
-    tsCardBody: 'At €1,200 gross Taxe sur les Salaires, net tax is €0. At €1,201 (+€1), the statutory décote jumps straight to €571.75 (+57,175% jump).',
+    shortcuts: [
+      { label: 'Gross → net salary', href: simPagePath('SALAIRE', 'en') },
+      { label: 'Income tax', href: simPagePath('IR', 'en') },
+      { label: '2026 benefits', href: localePath('en', '/cockpit') },
+      { label: 'Notary fees', href: simPagePath('DMTO', 'en') },
+      { label: 'Inheritance', href: simPagePath('SUCC', 'en') },
+      { label: 'SASU vs EURL', href: simPagePath('DIR', 'en') },
+    ],
+    detailsTitle: 'For lawyers & researchers: all 7 tax codes coverage & top 10 legal hubs',
+    detailsMeta: `${fmtNum(ov.total_articles, 'en')} articles · ${fmtPct(ov.crossrefs_classified_pct, 'en')} refs`,
+    methodLink: 'Read methodology & Lean 4 proofs →',
     colVerified: 'Refs verified',
     colModules: 'Modules',
-    allBugs: 'Explore all 240+ defects →',
   },
   de: {
-    stat1Title: 'Lean-4-geprüfte Artikel',
-    stat1Sub: `${fmtNum(ov.total_articles, 'de')} / ${fmtNum(ov.total_articles, 'de')} Artikel · 7 Bücher`,
-    stat2Title: 'Verifizierte Querverweise',
-    stat2Sub: 'CGI 99,92\u202f% · Annexe I 100\u202f%',
-    stat3Title: 'Steuersimulatoren 2026',
-    stat3Sub: `~${fmtPct(ov.fiscal_revenue_coverage_pct, 'de')} des Steueraufkommens`,
-    stat4Title: 'Lean-4-Kernel-Theoreme',
-    stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'de')} Fuzz-Tests`,
-    detailsTitle: 'Abdeckung der 7 Steuergesetzbücher & 10 Schlüsselartikel',
-    detailsMeta: `${fmtNum(ov.total_articles, 'de')} Artikel · ${fmtPct(ov.crossrefs_classified_pct, 'de')} Verweise`,
-    termTheorems: 'Kernel-Theoreme kompiliert (0 Err)',
-    termComment: '# differentielles Fuzzing & Verweis-Audit',
-    termExact: 'exakt (0,0¢)',
-    termRefs: 'Verweise',
-    termDefects: `${ov.unicode_typos} türk. İ · ${ov.dangling_repealed_total} aufgehoben · ${ov.cliffs_2027} Klippen`,
-    simSection: 'Beliebte Steuersimulatoren 2026',
+    heroTrust: 'Kostenlos · Ohne Konto · 0 Bytes an Server · Geprüfte Steuertarife 2026',
+    ctaPrimary: 'Meine Steuerbilanz 2026 starten',
+    shortcutsLabel: 'Direktzugriff:',
+    artCaption: `${fmtNum(ov.total_articles, 'de')} offizielle Artikel · ${ov.lean_proofs_total} Lean-4-Beweise · 0 Abweichungen`,
+    pillarsTitle: 'Was können Sie auf impots.dev tun?',
+    pillars: [
+      {
+        num: '01',
+        title: 'Meine Steuer- & Hilfen-Bilanz 2026',
+        body: 'In 1 Minute berechnen Sie Einkommensteuer 2026, prüfen 12 staatliche Hilfen (CAF, DGFiP, ANAH), finden legale Einsparungen und exportieren ein PDF.',
+        cta: 'Meine Bilanz 2026 öffnen →',
+        href: localePath('de', '/cockpit'),
+      },
+      {
+        num: '02',
+        title: 'Einzelne Steuer oder Schwelle simulieren',
+        body: '23 kostenlose, centgenaue Rechner: Brutto/Netto-Gehalt, Notarkosten, möblierte Vermietung (LMNP), SASU/EURL, IFI, Krypto und Erbschaftsteuer.',
+        cta: `Alle ${ov.tax_domains} Simulatoren →`,
+        href: localePath('de', '/cliffs'),
+      },
+      {
+        num: '03',
+        title: 'Fehler im französischen Steuerrecht prüfen',
+        body: 'Für Juristen und Forschende: Open-Source-Lean-4-Audit aller 7 Steuergesetzbücher, tote Verweise, BOFiP-Prüfung und Senats-Antragsprüfer.',
+        cta: 'Rechts-Audit ansehen →',
+        href: localePath('de', '/bugs'),
+      },
+    ],
+    statsAria: 'Kennzahlen zu Genauigkeit und Datenschutz',
+    stats: [
+      { num: String(ov.tax_domains), title: 'Steuersimulatoren 2026', sub: 'Gehalt, ESt, Notar, IFI, Erbschaft, SASU…' },
+      { num: '12', title: 'Geprüfte Hilfen 2026', sub: 'CAF, Steuergutschriften, ANAH, LEP, Energie' },
+      { num: '0', title: 'Daten an Server', sub: '100\u202f% lokal in Ihrem Browser berechnet' },
+      { num: fmtPct(100, 'de'), title: 'Treu zum Gesetz 2026', sub: `${fmtNum(ov.total_articles, 'de')} Artikel · ${ov.lean_proofs_total} Lean-4-Beweise` },
+    ],
+    simSection: 'Meistgenutzte Steuersimulatoren 2026',
     simAll: `Alle ${ov.tax_domains} Simulatoren →`,
     simOpen: 'Simulator öffnen →',
     sims: [
-      { id: 'SALAIRE' as SimDomain, badge: 'CSS L241-13 · RGDU\u00a026', metric: '+1.313\u202f€', color: 'var(--red)', title: 'Brutto → Netto & Arbeitgeber', desc: 'Brutto-Netto-Rechner inkl. bewiesener +1.313-€-RGDU-Klippe bei 3 × SMIC (65.629\u202f€).' },
-      { id: 'CDHR' as SimDomain, badge: 'CGI Art.\u00a0224 · LFSS\u00a026', metric: '101,1\u202f%', color: 'var(--red)', title: 'CDHR 20 % Mindeststeuer', desc: 'Erkunden Sie das bewiesene 101,1\u202f%-Grenzsteuerplateau (82,5\u202f% + 18,6\u202f% PS, 298k–330k\u202f€).' },
-      { id: 'DMTO' as SimDomain, badge: 'LF 2025/2026', metric: '5,00\u202f%', color: 'var(--blue)', title: 'Notarkosten & DMTO 2026', desc: 'Vergleich 5,00\u202f% / 4,50\u202f% Bestand vs. 0,715\u202f% Neubau (VEFA).' },
-      { id: 'DIR' as SimDomain, badge: 'SASU / EURL', metric: '10\u202f%\u00a0Cap', color: 'var(--blue)', title: 'Gründer: SASU vs. EURL', desc: 'Netto-Vergleich Gehalt vs. Dividende inkl. 10\u202f%-Stammkapital-Falle.' },
+      { id: 'SALAIRE' as SimDomain, metric: '+1.313\u202f€', color: 'var(--red)', title: 'Brutto → Netto & Arbeitgeberkosten', desc: 'Rechnen Sie Brutto in Netto vor/nach Steuer um und sehen Sie den +1.313-€-Sprung bei 3× SMIC (65.629\u202f€).' },
+      { id: 'DMTO' as SimDomain, metric: '5,00\u202f%', color: 'var(--blue)', title: 'Notarkosten (Immobilienkauf)', desc: 'Berechnen Sie die Kaufnebenkosten 2026: Bestand (5,00\u202f% / 4,50\u202f%), Erstkäufer oder Neubau VEFA (0,715\u202f%).' },
+      { id: 'DIR' as SimDomain, metric: '10\u202f%\u00a0Cap', color: 'var(--blue)', title: 'Gründer: Gehalt oder Dividende?', desc: 'Vergleichen Sie das echte Netto in SASU vs. EURL inklusive der 10\u202f%-Stammkapitalschwelle.' },
+      { id: 'CDHR' as SimDomain, metric: '101,1\u202f%', color: 'var(--red)', title: 'Spitzenverdiener: Mindeststeuer CDHR 20 %', desc: 'Erkunden Sie die Zone zwischen 298k\u202f€ und 330k\u202f€, in der der Grenzsteuersatz 100\u202f% überschreitet.' },
     ],
-    tsCardTag: 'CGI Art. 1679 · Entdeckt',
-    tsCardTitle: '+571,75 € Sprung bei der Lohnsummensteuer',
-    tsCardBody: 'Bei 1.200 € Brutto-Steuer sind 0 € fällig. Bei 1.201 € (+1 €) springt die Steuer sofort auf 571,75 € (+57.175 % Grenzrate).',
+    shortcuts: [
+      { label: 'Brutto → Netto', href: simPagePath('SALAIRE', 'de') },
+      { label: 'Einkommensteuer', href: simPagePath('IR', 'de') },
+      { label: 'Hilfen 2026', href: localePath('de', '/cockpit') },
+      { label: 'Notarkosten', href: simPagePath('DMTO', 'de') },
+      { label: 'Erbschaftsteuer', href: simPagePath('SUCC', 'de') },
+      { label: 'SASU vs. EURL', href: simPagePath('DIR', 'de') },
+    ],
+    detailsTitle: 'Für Juristen & Forschende: 7 Steuergesetzbücher & 10 Schlüsselartikel',
+    detailsMeta: `${fmtNum(ov.total_articles, 'de')} Artikel · ${fmtPct(ov.crossrefs_classified_pct, 'de')} Verweise`,
+    methodLink: 'Methodik & Lean-4-Beweise lesen →',
     colVerified: 'Verweise geprüft',
     colModules: 'Module',
-    allBugs: 'Alle 240+ Fehler ansehen →',
   },
   es: {
-    stat1Title: 'Artículos verificados Lean 4',
-    stat1Sub: `${fmtNum(ov.total_articles, 'es')} / ${fmtNum(ov.total_articles, 'es')} artículos · 7 códigos`,
-    stat2Title: 'Referencias verificadas',
-    stat2Sub: 'CGI 99,92\u202f% · Anexo I 100\u202f%',
-    stat3Title: 'Simuladores 2026',
-    stat3Sub: `~${fmtPct(ov.fiscal_revenue_coverage_pct, 'es')} de ingresos fiscales`,
-    stat4Title: 'Teoremas Lean 4',
-    stat4Sub: `0 sorry · ${fmtNum(ov.fuzz_total_cases, 'es')} pruebas (0 err)`,
-    detailsTitle: 'Cobertura de los 7 códigos fiscales y 10 artículos clave',
-    detailsMeta: `${fmtNum(ov.total_articles, 'es')} artículos · ${fmtPct(ov.crossrefs_classified_pct, 'es')} refs`,
-    termTheorems: 'teoremas compilados (0 err)',
-    termComment: '# fuzzing diferencial y auditoría de referencias',
-    termExact: 'exactos (0,0¢)',
-    termRefs: 'refs',
-    termDefects: `${ov.unicode_typos} « İ » turcas · ${ov.dangling_repealed_total} derogados · ${ov.cliffs_2027} expiraciones`,
-    simSection: 'Simuladores fiscales 2026 destacados',
+    heroTrust: 'Gratis · Sin cuenta · 0 datos enviados · Baremos oficiales 2026 verificados',
+    ctaPrimary: 'Hacer mi balance 2026',
+    shortcutsLabel: 'Acceso rápido:',
+    artCaption: `${fmtNum(ov.total_articles, 'es')} artículos oficiales · ${ov.lean_proofs_total} pruebas Lean 4 · 0 errores`,
+    pillarsTitle: '¿Qué puedes hacer en impots.dev?',
+    pillars: [
+      {
+        num: '01',
+        title: 'Obtener mi balance fiscal y ayudas 2026',
+        body: 'Indica tu situación en 1 minuto para calcular tu impuesto 2026, descubrir 12 ayudas públicas (CAF, DGFiP, ANAH), optimizar tu ahorro y exportar un PDF.',
+        cta: 'Abrir mi balance 2026 →',
+        href: localePath('es', '/cockpit'),
+      },
+      {
+        num: '02',
+        title: 'Simular un impuesto o umbral concreto',
+        body: '23 calculadoras gratuitas exactas al céntimo: salario bruto/neto, gastos de notaría, alquiler amueblado LMNP, SASU/EURL, IFI, cripto y sucesiones.',
+        cta: `Ver los ${ov.tax_domains} simuladores →`,
+        href: localePath('es', '/cliffs'),
+      },
+      {
+        num: '03',
+        title: 'Comprobar errores en la ley fiscal',
+        body: 'Para juristas e investigadores: auditoría abierta de los 7 códigos fiscales en Lean 4, referencias derogadas, doctrina BOFiP y linter del Senado.',
+        cta: 'Explorar auditoría legal →',
+        href: localePath('es', '/bugs'),
+      },
+    ],
+    statsAria: 'Cifras clave de fiabilidad y privacidad',
+    stats: [
+      { num: String(ov.tax_domains), title: 'Simuladores 2026', sub: 'Salario, IR, Notaría, IFI, Sucesiones, SASU…' },
+      { num: '12', title: 'Ayudas 2026 revisadas', sub: 'CAF, créditos fiscales, ANAH, LEP, Energía' },
+      { num: '0', title: 'Datos enviados', sub: '100\u202f% calculado localmente en tu navegador' },
+      { num: fmtPct(100, 'es'), title: 'Fiel a la ley 2026', sub: `${fmtNum(ov.total_articles, 'es')} artículos · ${ov.lean_proofs_total} pruebas Lean 4` },
+    ],
+    simSection: 'Simuladores 2026 más utilizados',
     simAll: `Ver los ${ov.tax_domains} simuladores →`,
     simOpen: 'Abrir simulador →',
     sims: [
-      { id: 'SALAIRE' as SimDomain, badge: 'CSS L241-13 · RGDU\u00a026', metric: '+1\u202f313\u202f€', color: 'var(--red)', title: 'Salario Bruto → Neto y RGDU', desc: 'Conversor bruto/neto/IR y salto de +1\u202f313\u202f€ en el coste empresa al cruzar 65\u202f629\u202f€.' },
-      { id: 'CDHR' as SimDomain, badge: 'CGI Art.\u00a0224 · LFSS\u00a026', metric: '101,1\u202f%', color: 'var(--red)', title: 'CDHR 20 % y Altos Ingresos', desc: 'Explora la meseta confiscatoria del 101,1\u202f% (82,5\u202f% + 18,6\u202f% PS) entre 298\u202fk€ y 330\u202fk€.' },
-      { id: 'DMTO' as SimDomain, badge: 'LF 2025/2026', metric: '5,00\u202f%', color: 'var(--blue)', title: 'Gastos de Notaría y DMTO', desc: 'Compara 5,00\u202f% / 4,50\u202f% segunda mano frente a 0,715\u202f% obra nueva VEFA.' },
-      { id: 'DIR' as SimDomain, badge: 'SASU / EURL', metric: '10\u202f%\u00a0cap.', color: 'var(--blue)', title: 'Fundador: SASU vs EURL', desc: 'Comparativa salario vs dividendos y umbral del 10\u202f% de capital.' },
+      { id: 'SALAIRE' as SimDomain, metric: '+1\u202f313\u202f€', color: 'var(--red)', title: 'Salario Bruto → Neto y Coste Empresa', desc: 'Convierte tu salario bruto en neto antes/después de impuestos y observa el salto de +1\u202f313\u202f€ al cruzar 3× SMIC.' },
+      { id: 'DMTO' as SimDomain, metric: '5,00\u202f%', color: 'var(--blue)', title: 'Gastos de Notaría (Compra vivienda)', desc: 'Calcula los costes de compra 2026: segunda mano (5,00\u202f% / 4,50\u202f%), primer comprador u obra nueva VEFA (0,715\u202f%).' },
+      { id: 'DIR' as SimDomain, metric: '10\u202f%\u00a0cap.', color: 'var(--blue)', title: 'Fundador: ¿Salario o Dividendos?', desc: 'Compara el neto real en bolsillo entre SASU y EURL, incluido el umbral del 10\u202f% del capital social.' },
+      { id: 'CDHR' as SimDomain, metric: '101,1\u202f%', color: 'var(--red)', title: 'Altos Ingresos: Contribución CDHR 20 %', desc: 'Explora la franja entre 298\u202fk€ y 330\u202fk€ donde el tipo marginal combinado supera el 100\u202f%.' },
     ],
-    tsCardTag: 'CGI Art. 1679 · Hallazgo',
-    tsCardTitle: 'Salto de +571,75 € en la Taxe sur les Salaires',
-    tsCardBody: 'Con 1 200 € brutos se pagan 0 €. Con 1 201 € (+1 €), el impuesto salta de golpe a 571,75 € (+57 175 % marginal).',
+    shortcuts: [
+      { label: 'Salario bruto → neto', href: simPagePath('SALAIRE', 'es') },
+      { label: 'Impuesto renta', href: simPagePath('IR', 'es') },
+      { label: 'Mis ayudas 2026', href: localePath('es', '/cockpit') },
+      { label: 'Gastos notaría', href: simPagePath('DMTO', 'es') },
+      { label: 'Sucesiones', href: simPagePath('SUCC', 'es') },
+      { label: 'SASU vs EURL', href: simPagePath('DIR', 'es') },
+    ],
+    detailsTitle: 'Para juristas e investigadores: 7 códigos fiscales y 10 artículos clave',
+    detailsMeta: `${fmtNum(ov.total_articles, 'es')} artículos · ${fmtPct(ov.crossrefs_classified_pct, 'es')} refs`,
+    methodLink: 'Leer metodología y pruebas Lean 4 →',
     colVerified: 'Refs verificadas',
     colModules: 'Módulos',
-    allBugs: 'Explorar los 240+ fallos →',
   },
 }[lang];
 
@@ -188,113 +296,121 @@ const formatExpiry = (dateFin: string) => (dateFin >= '2200-01-01' ? tr.indefini
 
 const pqHome = {
   fr: {
-    eyebrow: 'Zéro-connaissance · Passkey / FIDO2 · ML-KEM-1024 · unkernel.dev',
-    title: 'Votre profil fiscal 2026, chiffré Post-Quantique sur votre appareil',
-    sub: 'Saisissez votre situation une seule fois : aucune donnée ne touche un serveur. Chiffrement hybride NIST FIPS 203/204 dans le navigateur et montage RAM-only dans notre noyau Linux 7.x unkernel.dev.',
-    ctaPrimary: 'Créer mon profil chiffré →',
-    ctaSandbox: 'Tester la sandbox unkernel.dev →',
+    title: '100 % privé : vos chiffres ne quittent jamais votre appareil',
+    sub: 'Pas de compte à créer, aucune base de données distante et zéro traceur. Votre situation est chiffrée dans votre navigateur et s’efface quand vous le décidez.',
+    ctaPrimary: 'Ouvrir mon bilan 2026 →',
+    ctaSecondary: 'Configurer mon coffre local →',
     steps: [
-      { num: '01', meta: 'Passkey · FIDO2 PRF', title: 'Déverrouillage matériel', body: 'Votre Passkey navigateur (Touch ID, Windows Hello, iCloud, 1Password) ou clé USB dérive localement votre clé maîtresse.' },
-      { num: '02', meta: 'ML-KEM-1024 + X25519', title: 'Encapsulation hybride', body: 'Chaque sauvegarde crée une nouvelle capsule post-quantique FIPS 203 (1 568 o) combinée à X25519 via HKDF-SHA-512.' },
-      { num: '03', meta: 'AES-256-GCM · ML-DSA-87', title: 'Chiffrement & signature', body: 'Votre profil est chiffré en AES-256-GCM puis scellé par une signature ML-DSA-87 vérifiée avant tout déchiffrement.' },
-      { num: '04', meta: 'IndexedDB · unkernel.dev', title: 'Stockage local & air-gap', body: 'Seul le texte chiffré reste local (.impots-pq.json exportable) ; dans unkernel.dev, /impots/profile.json vit uniquement en RAM.' },
+      { num: '01', title: 'Sans compte ni mot de passe', meta: 'Passkey · Touch ID / Windows Hello' },
+      { num: '02', title: 'Chiffré sur votre appareil', meta: 'ML-KEM-1024 + AES-256-GCM' },
+      { num: '03', title: 'Signé & infalsifiable', meta: 'Signature ML-DSA-87 vérifiée' },
+      { num: '04', title: 'Sauvegarde locale & PDF', meta: 'IndexedDB · Export .json & PDF' },
     ],
   },
   en: {
-    eyebrow: 'Zero-Knowledge · Passkey / FIDO2 · ML-KEM-1024 · unkernel.dev',
-    title: 'Your 2026 tax profile, Post-Quantum encrypted on your device',
-    sub: 'Enter your fiscal data once: zero bytes ever leave your browser. Hybrid NIST FIPS 203/204 encryption paired with a RAM-only mount inside our air-gapped unkernel.dev Linux 7.x sandbox.',
-    ctaPrimary: 'Create my encrypted profile →',
-    ctaSandbox: 'Open unkernel.dev sandbox →',
+    title: '100% private: your numbers never leave your device',
+    sub: 'No account to create, no remote database, and zero trackers. Your fiscal profile is encrypted inside your browser and erased whenever you choose.',
+    ctaPrimary: 'Open my 2026 assessment →',
+    ctaSecondary: 'Set up my local vault →',
     steps: [
-      { num: '01', meta: 'Passkey · FIDO2 PRF', title: 'Hardware Unlock', body: 'Your Browser Passkey (Touch ID, Windows Hello, iCloud, 1Password) or USB key derives your master KEK locally.' },
-      { num: '02', meta: 'ML-KEM-1024 + X25519', title: 'Hybrid PQ Encapsulation', body: 'Every save mints a fresh FIPS 203 ML-KEM-1024 capsule (1,568 B) combined with ephemeral X25519 via HKDF-SHA-512.' },
-      { num: '03', meta: 'AES-256-GCM · ML-DSA-87', title: 'Authenticated Seal', body: 'Your profile JSON is encrypted with AES-256-GCM and signed with ML-DSA-87 verified before decryption.' },
-      { num: '04', meta: 'IndexedDB · unkernel.dev', title: 'Local Vault & Air-Gap', body: 'Only ciphertext touches IndexedDB (portable .impots-pq.json); inside unkernel.dev, /impots/profile.json stays strictly in RAM.' },
+      { num: '01', title: 'No account or password', meta: 'Passkey · Touch ID / Windows Hello' },
+      { num: '02', title: 'Encrypted on your device', meta: 'ML-KEM-1024 + AES-256-GCM' },
+      { num: '03', title: 'Signed & tamper-proof', meta: 'Verified ML-DSA-87 signature' },
+      { num: '04', title: 'Local save & PDF export', meta: 'IndexedDB · .json & PDF export' },
     ],
   },
   de: {
-    eyebrow: 'Zero-Knowledge · Passkey / FIDO2 · ML-KEM-1024 · unkernel.dev',
-    title: 'Ihr Steuerprofil 2026, lokal Post-Quanten-verschlüsselt',
-    sub: 'Geben Sie Ihre Daten einmal ein: 0 Bytes verlassen Ihren Browser. Hybride NIST-FIPS-203/204-Verschlüsselung und RAM-only-Mount in unserer unkernel.dev Linux-7.x-Sandbox.',
-    ctaPrimary: 'Verschlüsseltes Profil erstellen →',
-    ctaSandbox: 'unkernel.dev Sandbox öffnen →',
+    title: '100 % privat: Ihre Zahlen verlassen niemals Ihr Gerät',
+    sub: 'Kein Benutzerkonto, keine externe Datenbank und null Tracker. Ihr Profil wird direkt im Browser verschlüsselt und lässt sich jederzeit löschen.',
+    ctaPrimary: 'Meine Bilanz 2026 öffnen →',
+    ctaSecondary: 'Lokalen Tresor einrichten →',
     steps: [
-      { num: '01', meta: 'Passkey · FIDO2 PRF', title: 'Hardware-Entsperrung', body: 'Ihre Browser-Passkey oder Ihr USB-Schlüssel leitet die Master-KEK lokal ohne Server ab.' },
-      { num: '02', meta: 'ML-KEM-1024 + X25519', title: 'Hybride PQ-Kapselung', body: 'Jedes Speichern erzeugt eine neue FIPS-203-Kapsel (1.568 B) kombiniert mit X25519 über HKDF-SHA-512.' },
-      { num: '03', meta: 'AES-256-GCM · ML-DSA-87', title: 'Versiegelung & Signatur', body: 'Ihr Profil wird per AES-256-GCM verschlüsselt und vor jeder Entschlüsselung per ML-DSA-87 geprüft.' },
-      { num: '04', meta: 'IndexedDB · unkernel.dev', title: 'Lokal & Air-Gap', body: 'Nur Geheimtext liegt lokal (.impots-pq.json); in unkernel.dev existiert /impots/profile.json nur im RAM.' },
+      { num: '01', title: 'Ohne Konto oder Passwort', meta: 'Passkey · Touch ID / Windows Hello' },
+      { num: '02', title: 'Lokal auf dem Gerät verschlüsselt', meta: 'ML-KEM-1024 + AES-256-GCM' },
+      { num: '03', title: 'Signiert & fälschungssicher', meta: 'Geprüfte ML-DSA-87-Signatur' },
+      { num: '04', title: 'Lokales Backup & PDF', meta: 'IndexedDB · .json & PDF-Export' },
     ],
   },
   es: {
-    eyebrow: 'Cero conocimiento · Passkey / FIDO2 · ML-KEM-1024 · unkernel.dev',
-    title: 'Tu perfil fiscal 2026, cifrado Post-Cuántico en tu dispositivo',
-    sub: 'Introduce tus datos una sola vez: 0 bytes salen de tu navegador. Cifrado híbrido NIST FIPS 203/204 y montaje solo en RAM dentro de nuestra sandbox Linux 7.x unkernel.dev.',
-    ctaPrimary: 'Crear mi perfil cifrado →',
-    ctaSandbox: 'Abrir sandbox unkernel.dev →',
+    title: '100 % privado: tus cifras nunca salen de tu dispositivo',
+    sub: 'Sin cuenta que crear, sin base de datos remota y cero rastreadores. Tu perfil se cifra en tu navegador y se borra cuando tú decidas.',
+    ctaPrimary: 'Abrir mi balance 2026 →',
+    ctaSecondary: 'Configurar mi bóveda local →',
     steps: [
-      { num: '01', meta: 'Passkey · FIDO2 PRF', title: 'Desbloqueo hardware', body: 'Tu Passkey del navegador (Touch ID, Windows Hello, iCloud, 1Password) o llave USB deriva la clave maestra localmente.' },
-      { num: '02', meta: 'ML-KEM-1024 + X25519', title: 'Encapsulación híbrida', body: 'Cada guardado crea una cápsula post-cuántica FIPS 203 (1 568 B) combinada con X25519 vía HKDF-SHA-512.' },
-      { num: '03', meta: 'AES-256-GCM · ML-DSA-87', title: 'Sellado y firma', body: 'Tu perfil se cifra en AES-256-GCM y se firma con ML-DSA-87 verificado antes de descifrar.' },
-      { num: '04', meta: 'IndexedDB · unkernel.dev', title: 'Local y air-gap', body: 'Solo el texto cifrado se guarda localmente (.impots-pq.json); en unkernel.dev, /impots/profile.json vive solo en RAM.' },
+      { num: '01', title: 'Sin cuenta ni contraseña', meta: 'Passkey · Touch ID / Windows Hello' },
+      { num: '02', title: 'Cifrado en tu dispositivo', meta: 'ML-KEM-1024 + AES-256-GCM' },
+      { num: '03', title: 'Firmado e inalterable', meta: 'Firma ML-DSA-87 verificada' },
+      { num: '04', title: 'Copia local y PDF', meta: 'IndexedDB · Exportar .json y PDF' },
     ],
   },
 }[lang];
 ---
 
 <Layout title={t.title} lang={lang} description={t.metaDesc}>
-  <!-- 1. Calm Editorial Hero (unobstructed copy column + dedicated right engraving column) -->
+  <!-- 1. Clear Citizen-First Editorial Hero -->
   <section class="hero-shell hero-shell-clean">
     <div class="hero-copy">
       <div class="hero-proof-line">
         <span class="status-dot dot-green" aria-hidden="true"></span>
-        <span>Lean {ov.lean_version} · {ov.lean_proofs_total} {ui.termTheorems} · 0 sorry · {fmtNum(ov.fuzz_total_cases, lang)} {ui.termExact}</span>
+        <span>{ui.heroTrust}</span>
       </div>
       <h1>{t.h1}</h1>
       <p class="lead">{t.lead}</p>
       <div class="hero-cta-row">
-        <a href={localePath(lang, '/cliffs')} class="btn btn-primary">{t.ctaCliffs} →</a>
-        <a href={localePath(lang, '/bugs')} class="btn btn-ghost">{t.ctaBugs}</a>
-        <a href={localePath(lang, '/plf')} class="hero-inline-link">{t.ctaPlf} →</a>
+        <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{ui.ctaPrimary} →</a>
+        <a href={localePath(lang, '/cliffs')} class="btn btn-ghost">{t.ctaCliffs}</a>
+        <a href={localePath(lang, '/bugs')} class="hero-inline-link">{t.ctaBugs} →</a>
+      </div>
+      <div class="hero-shortcuts" aria-label={ui.shortcutsLabel}>
+        <span class="hero-shortcuts-lbl">{ui.shortcutsLabel}</span>
+        {ui.shortcuts.map((sc) => (
+          <a href={sc.href} class="hero-chip">{sc.label}</a>
+        ))}
       </div>
     </div>
-    <figure class="hero-art-col" aria-hidden="true">
+    <figure class="hero-art-col">
       <img
         class="hero-art-plate"
         src="/art/hero-architecture.webp"
         alt=""
+        aria-hidden="true"
         width="1400"
         height="781"
         decoding="async"
       />
+      <figcaption class="hero-art-cap">{ui.artCaption}</figcaption>
     </figure>
   </section>
 
-  <!-- 2. Unified 4-Column Hairline Stat Strip -->
-  <section class="stat-strip" aria-label="Verification metrics">
-    <div class="stat-cell">
-      <div class="stat-num">{fmtPct(100, lang)}</div>
-      <div class="stat-title">{ui.stat1Title}</div>
-      <div class="stat-sub">{ui.stat1Sub}</div>
-    </div>
-    <div class="stat-cell">
-      <div class="stat-num">{fmtPct(ov.crossrefs_classified_pct, lang)}</div>
-      <div class="stat-title">{ui.stat2Title}</div>
-      <div class="stat-sub">{ui.stat2Sub}</div>
-    </div>
-    <div class="stat-cell">
-      <div class="stat-num">{ov.tax_domains}</div>
-      <div class="stat-title">{ui.stat3Title}</div>
-      <div class="stat-sub">{ui.stat3Sub}</div>
-    </div>
-    <div class="stat-cell">
-      <div class="stat-num">{ov.lean_proofs_total}</div>
-      <div class="stat-title">{ui.stat4Title}</div>
-      <div class="stat-sub">{ui.stat4Sub}</div>
+  <!-- 2. 3-Pillar Orientation: What You Can Do Here -->
+  <section class="home-pillars-wrap" aria-labelledby="home-pillars-heading">
+    <h2 id="home-pillars-heading" class="home-pillars-heading">{ui.pillarsTitle}</h2>
+    <div class="home-pillars">
+      {ui.pillars.map((p) => (
+        <a href={p.href} class="pillar-card">
+          <div class="pillar-top">
+            <span class="pillar-num">{p.num}</span>
+            <h3>{p.title}</h3>
+          </div>
+          <p>{p.body}</p>
+          <span class="pillar-cta">{p.cta}</span>
+        </a>
+      ))}
     </div>
   </section>
 
-  <!-- 3. Featured Interactive Simulators Quick-Launch -->
+  <!-- 3. Unified 4-Column Plain-Language Trust Strip -->
+  <section class="stat-strip" aria-label={ui.statsAria}>
+    {ui.stats.map((s) => (
+      <div class="stat-cell">
+        <div class="stat-num">{s.num}</div>
+        <div class="stat-title">{s.title}</div>
+        <div class="stat-sub">{s.sub}</div>
+      </div>
+    ))}
+  </section>
+
+  <!-- 4. Featured Interactive Simulators Quick-Launch -->
   <div class="section-head">
     <h2>{ui.simSection}</h2>
     <a href={localePath(lang, '/cliffs')} class="section-link">{ui.simAll}</a>
@@ -312,13 +428,16 @@ const pqHome = {
     ))}
   </section>
 
-  <!-- 4. Zero-Knowledge Post-Quantum Profile & unkernel.dev Visual Explainer (Compact) -->
+  <!-- 5. Humanized Privacy & Local Vault Explainer -->
   <section class="home-pq-band" aria-labelledby="home-pq-title">
     <div class="home-pq-head">
-      <h2 id="home-pq-title">{pqHome.title}</h2>
+      <div class="home-pq-copy">
+        <h2 id="home-pq-title">{pqHome.title}</h2>
+        <p class="home-pq-sub">{pqHome.sub}</p>
+      </div>
       <div class="home-pq-actions">
-        <a href={localePath(lang, '/profile')} class="btn btn-primary">{pqHome.ctaPrimary}</a>
-        <a href={localePath(lang, '/sandbox')} class="btn btn-ghost">{pqHome.ctaSandbox}</a>
+        <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{pqHome.ctaPrimary}</a>
+        <a href={localePath(lang, '/profile')} class="btn btn-ghost">{pqHome.ctaSecondary}</a>
       </div>
     </div>
 
@@ -346,7 +465,7 @@ const pqHome = {
     </div>
   </section>
 
-  <!-- 5. Collapsible 7-Code Verification Matrix & Top Legal Hubs -->
+  <!-- 6. Collapsible 7-Code Verification Matrix & Top Legal Hubs (for legal & formal verification readers) -->
   <details class="home-details">
     <summary>
       <span class="home-details-title">{ui.detailsTitle}</span>
@@ -355,7 +474,10 @@ const pqHome = {
         <span class="home-details-caret" aria-hidden="true">▾</span>
       </span>
     </summary>
-    <section class="editorial-split-2" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+    <div class="home-details-method-bar">
+      <a href={localePath(lang, '/methodology')} class="section-link">{ui.methodLink}</a>
+    </div>
+    <section class="editorial-split-2" style="margin-top:12px; padding-top:16px; border-top:1px solid var(--border);">
       <div>
         <h3 style="margin-top:0;">{t.codesTitle}</h3>
         <div class="table-wrap">
@@ -434,10 +556,10 @@ const pqHome = {
 <style>
   .hero-shell-clean {
     display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.85fr);
+    grid-template-columns: minmax(0, 1.48fr) minmax(240px, 0.82fr);
     align-items: center;
     gap: 28px;
-    padding: 38px 36px 34px;
+    padding: 36px 36px 32px;
     background: var(--surface);
     container-type: inline-size;
   }
@@ -447,33 +569,78 @@ const pqHome = {
     min-width: 0;
   }
   .hero-copy h1 {
-    line-height: 1.1;
-    margin-bottom: 16px;
+    line-height: 1.09;
+    margin-bottom: 14px;
+    max-width: 19ch;
   }
   .hero-copy .lead {
     max-width: 56ch;
     color: var(--text-soft);
-    line-height: 1.64;
+    line-height: 1.62;
   }
   .hero-proof-line {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    font-weight: 500;
+    font-size: 0.82rem;
+    font-weight: 600;
     color: var(--text-soft);
     margin-bottom: 14px;
     line-height: 1.4;
   }
+  .hero-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .hero-shortcuts-lbl {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  .hero-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.25;
+    transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+  }
+  .hero-chip:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+    background: var(--surface);
+    text-decoration: none;
+  }
   .hero-art-col {
     margin: 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 10px;
     min-width: 0;
+  }
+  .hero-art-plate {
     pointer-events: none;
     user-select: none;
+  }
+  .hero-art-cap {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.4;
   }
   @container (max-width: 780px) {
     .hero-shell-clean {
@@ -486,12 +653,108 @@ const pqHome = {
   @media (max-width: 960px) {
     .hero-shell-clean {
       grid-template-columns: 1fr;
-      padding: 26px 22px;
+      padding: 26px 22px 24px;
+    }
+    .hero-copy h1 {
+      max-width: none;
     }
     .hero-art-col {
       display: none;
     }
   }
+  @media (max-width: 640px) {
+    .hero-shell-clean {
+      padding: 22px 16px 20px;
+    }
+    .hero-shortcuts {
+      margin-top: 16px;
+      padding-top: 14px;
+    }
+    .hero-shortcuts-lbl {
+      width: 100%;
+      margin-bottom: 2px;
+    }
+    .hero-chip {
+      padding: 7px 11px;
+      font-size: 0.82rem;
+    }
+  }
+
+  /* 3-Pillar Orientation Row */
+  .home-pillars-wrap {
+    margin-top: 28px;
+    container-type: inline-size;
+  }
+  .home-pillars-heading {
+    margin: 0 0 14px;
+    font-size: var(--text-xl);
+  }
+  .home-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @container (max-width: 720px) {
+    .home-pillars {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 900px) {
+    .home-pillars {
+      grid-template-columns: 1fr;
+    }
+  }
+  .pillar-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px 20px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    transition: border-color 0.16s ease, transform 0.16s ease;
+  }
+  .pillar-card:hover {
+    border-color: var(--blue);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+  .pillar-top {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .pillar-num {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: 0.04em;
+  }
+  .pillar-card h3 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--text);
+  }
+  .pillar-card p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.56;
+    color: var(--text-soft);
+    flex: 1;
+  }
+  .pillar-cta {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  /* Privacy / Local Vault Band */
   .home-pq-band {
     margin-top: 44px;
     padding-top: 28px;
@@ -500,13 +763,24 @@ const pqHome = {
   .home-pq-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 14px 20px;
-    margin-bottom: 16px;
+    gap: 14px 24px;
+    margin-bottom: 18px;
+  }
+  .home-pq-copy {
+    min-width: 0;
+    flex: 1 1 380px;
   }
   .home-pq-head h2 {
+    margin: 0 0 6px;
+  }
+  .home-pq-sub {
     margin: 0;
+    max-width: 62ch;
+    font-size: 0.94rem;
+    line-height: 1.56;
+    color: var(--text-soft);
   }
   .home-pq-actions {
     display: flex;
@@ -586,7 +860,7 @@ const pqHome = {
   }
   .pq-step-copy span {
     font-family: var(--mono);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--text-soft);
     line-height: 1.35;
   }
@@ -627,6 +901,9 @@ const pqHome = {
     font-size: 0.78rem;
     color: var(--text-soft);
     white-space: nowrap;
+  }
+  .home-details-method-bar {
+    margin-top: 12px;
   }
   @media (max-width: 640px) {
     .home-details-meta { display: none; }
