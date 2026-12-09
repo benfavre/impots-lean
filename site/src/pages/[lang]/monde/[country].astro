@@ -1,0 +1,25 @@
+---
+import CountryDetailView from '../../../views/CountryDetailView.astro';
+import { LOCALES, type Locale } from '../../../i18n/translations';
+import { getAllCountryPaths } from '../../../lib/countrySlugs';
+import type { WorldCountry } from '../../../lib/worldCompare';
+
+export function getStaticPaths() {
+  const paths: { params: { lang: Locale; country: string }; props: { country: WorldCountry } }[] = [];
+  for (const lang of LOCALES.filter((l) => l !== 'fr')) {
+    for (const { slug, country } of getAllCountryPaths(lang)) {
+      paths.push({
+        params: { lang, country: slug },
+        props: { country },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props { country: WorldCountry; }
+const { lang } = Astro.params as { lang: Locale };
+const { country } = Astro.props;
+---
+
+<CountryDetailView lang={lang} country={country} />

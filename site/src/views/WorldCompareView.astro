@@ -58,7 +58,8 @@ const copy = {
       <h1>{copy.h1}</h1>
       <p class="lead">{copy.lead}</p>
       <div class="wd-hero-actions">
-        <a href={localePath(lang, '/reperes')} class="btn btn-primary">{copy.ctaReperes}</a>
+        <a href={localePath(lang, '/expatriation')} class="btn btn-primary">{lang === 'en' ? 'Expatriation & Commuter Simulator →' : 'Simulateur Expatriation & Frontalier →'}</a>
+        <a href={localePath(lang, '/reperes')} class="btn btn-ghost">{copy.ctaReperes}</a>
         <a href={localePath(lang, '/cockpit')} class="btn btn-ghost">{copy.ctaCockpit}</a>
       </div>
     </div>

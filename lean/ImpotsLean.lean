@@ -34,4 +34,7 @@ import ImpotsLean.World.StatutoryTraps
 import ImpotsLean.World.CrossBorderTreaties
 import ImpotsLean.World.EuropeanTraps
 import ImpotsLean.World.CorporateAndConsumption
+import ImpotsLean.World.EstateAndWealth
+import ImpotsLean.World.CapitalAndCrypto
+import ImpotsLean.World.BenefitCliffs
 import ImpotsLean.World.Registry

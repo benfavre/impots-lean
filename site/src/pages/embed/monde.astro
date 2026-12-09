@@ -1,0 +1,59 @@
+---
+import '../../styles/global.css';
+import WorldTaxGlobe from '../../components/WorldTaxGlobe.svelte';
+---
+
+<!doctype html>
+<html lang="fr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>impots.dev — Globe fiscal 3D (Embed)</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+      }
+      .emb-wrap {
+        padding: 10px;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+      .emb-foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+        font-size: 0.74rem;
+        color: var(--muted);
+      }
+      .emb-foot a {
+        color: var(--blue);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .emb-foot a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <div class="emb-wrap">
+      <WorldTaxGlobe
+        lang="fr"
+        grossEur={60000}
+        selectedIso3={['FRA', 'DEU', 'CHE', 'ESP', 'USA']}
+        onToggleCompare={() => {}}
+        client:load
+      />
+      <footer class="emb-foot">
+        <span>Globe fiscal 3D · 80 pays vérifiés en Lean 4 · 211 pays (Banque Mondiale)</span>
+        <a href="https://impots.dev/monde/" target="_blank" rel="noopener noreferrer">Ouvrir sur impots.dev/monde →</a>
+      </footer>
+    </div>
+  </body>
+</html>

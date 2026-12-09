@@ -1,0 +1,17 @@
+---
+import CountryDetailView from '../../views/CountryDetailView.astro';
+import { getAllCountryPaths } from '../../lib/countrySlugs';
+import type { WorldCountry } from '../../lib/worldCompare';
+
+export function getStaticPaths() {
+  return getAllCountryPaths('fr').map(({ slug, country }) => ({
+    params: { country: slug },
+    props: { country },
+  }));
+}
+
+interface Props { country: WorldCountry; }
+const { country } = Astro.props;
+---
+
+<CountryDetailView lang="fr" country={country} />

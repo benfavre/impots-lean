@@ -196,6 +196,13 @@ const allPagesNav: NavItem[] = [
   { route: '/simulateurs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
   { route: '/reperes', label: extraNav.reperes, desc: extraNav.reperesDesc },
   { route: '/monde', label: extraNav.monde, desc: extraNav.mondeDesc },
+  {
+    route: '/expatriation',
+    label: lang === 'en' ? 'Expatriation & Commuter' : 'Expatriation & Frontalier',
+    desc: lang === 'en'
+      ? 'Compare France vs 79 countries (salary, crypto, wealth, Exit Tax, estate)'
+      : 'Salaire, crypto, patrimoine, Exit Tax & successions (80 pays)',
+  },
   { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
   ...auditSubNav,
 ];

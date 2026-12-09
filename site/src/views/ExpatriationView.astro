@@ -1,0 +1,88 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ExpatriationSimulator from '../components/ExpatriationSimulator.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+import worldLeanProofs from '../data/world_lean_proofs.json';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Simulateur Expatriation & Frontalier 2026 (80 pays) — Salaire, Crypto, IFI, Exit Tax & Successions',
+    metaDesc: 'Comparez Rester en France vs Expatriation ou statut Frontalier (Suisse, Luxembourg, Allemagne, Singapour, Dubaï, Portugal…) : net en poche, PPA, plus-values crypto/actions, Exit Tax CGI 167 bis et droits de succession.',
+    trust: `${worldLeanProofs.countryCount} pays prouvés en Lean 4 · Conventions OCDE Art. 23B · Exit Tax CGI 167 bis · 100 % local`,
+    h1: 'Simulateur Expatriation & Frontalier',
+    lead: 'Calculez l’impact global d’une expatriation ou d’un emploi frontalier (Genève, Luxembourg, Monaco, Allemagne…) sur votre salaire net, pouvoir d’achat PPA, plus-values actions & crypto, impôt sur la fortune, Exit Tax française et droits de succession.',
+    ctaMonde: 'Globe 3D & 211 pays →',
+    ctaProofs: 'Voir les 101 preuves Lean 4 →',
+  },
+  en: {
+    title: '2026 Expatriation & Cross-Border Commuter Simulator (80 Countries) — Net Pay, Crypto, Exit Tax & Estate',
+    metaDesc: 'Compare staying in France vs relocating or cross-border commuting (Switzerland, Luxembourg, Germany, Singapore, Dubai, UK, US): net pay, PPP, equity & crypto CGT, wealth tax, France Exit Tax, and inheritance tax.',
+    trust: `${worldLeanProofs.countryCount} Lean 4 verified countries · OECD Art. 23B treaties · Exit Tax CGI 167 bis · 100% local`,
+    h1: 'Expatriation & Cross-Border Simulator',
+    lead: 'Model the complete financial impact of relocating abroad or commuting across the French border (Geneva, Luxembourg, Monaco, Germany): net salary, PPP purchasing power, equity & crypto gains, wealth tax, French Exit Tax, and estate tax.',
+    ctaMonde: '3D Globe & 211 countries →',
+    ctaProofs: 'View all 101 Lean 4 proofs →',
+  },
+  de: {
+    title: 'Auswanderungs- & Grenzgänger-Rechner 2026 (80 Länder) — Netto, Krypto, Exit Tax & Erbschaft',
+    metaDesc: 'Vergleichen Sie Frankreich mit Auswanderung oder Grenzgängerstatus (Schweiz, Luxemburg, Deutschland, Singapur, Dubai): Nettogehalt, KKP, Krypto/Aktien, Vermögensteuer und Erbschaftsteuer.',
+    trust: `${worldLeanProofs.countryCount} Lean-4-Länder · OECD Art. 23B · Exit Tax · 100 % lokal`,
+    h1: 'Auswanderungs- & Grenzgänger-Rechner',
+    lead: 'Berechnen Sie die Gesamtwirkung einer Auswanderung oder Grenzgängertätigkeit auf Nettogehalt, Kaufkraft (KKP), Kapital- und Kryptogewinne, Vermögensteuer, Exit Tax und Erbschaftsteuer.',
+    ctaMonde: '3D-Globus & 211 Länder →',
+    ctaProofs: 'Alle 101 Lean-4-Beweise →',
+  },
+  es: {
+    title: 'Simulador Expatriación y Transfronterizo 2026 (80 países) — Salario, Cripto, Exit Tax y Sucesiones',
+    metaDesc: 'Compara quedarte en Francia frente a expatriación o trabajador transfronterizo (Suiza, Luxemburgo, Alemania, Singapur, Dubái): salario neto, PPA, cripto/acciones, patrimonio, Exit Tax y sucesiones.',
+    trust: `${worldLeanProofs.countryCount} países verificados en Lean 4 · OCDE Art. 23B · 100 % local`,
+    h1: 'Simulador Expatriación y Transfronterizo',
+    lead: 'Calcula el impacto integral de expatriarte o trabajar como transfronterizo en tu salario neto, poder adquisitivo PPA, plusvalías de acciones y cripto, impuesto sobre el patrimonio, Exit Tax y sucesiones.',
+    ctaMonde: 'Globo 3D y 211 países →',
+    ctaProofs: 'Ver las 101 pruebas Lean 4 →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="exp-hero">
+    <div class="exp-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="exp-actions">
+      <a href={localePath(lang, '/monde')} class="btn btn-primary">{copy.ctaMonde}</a>
+      <a href={`${localePath(lang, '/monde')}#proofs`} class="btn btn-ghost">{copy.ctaProofs}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <ExpatriationSimulator lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .exp-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .exp-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .exp-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .exp-hero .lead { margin: 0; max-width: 66ch; color: var(--text-soft); line-height: 1.56; }
+  .exp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

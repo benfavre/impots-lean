@@ -53,7 +53,7 @@ describe('European & World Tax, Salary & Inequality Engine (211 Countries)', () 
     expect(worldLeanProofs.oecdCount).toBe(38);
     expect(worldLeanProofs.g20Count).toBe(19);
     expect(worldLeanProofs.gccCount).toBe(6);
-    expect(worldLeanProofs.theoremCount).toBeGreaterThanOrEqual(80);
+    expect(worldLeanProofs.theoremCount).toBeGreaterThanOrEqual(100);
     const leanIsoSet = new Set(worldLeanProofs.countries.map((c) => c.iso3));
     for (const c of DETAILED_COUNTRIES) {
       expect(leanIsoSet.has(c.iso3)).toBe(true);

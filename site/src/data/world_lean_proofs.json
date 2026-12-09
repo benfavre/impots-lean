@@ -6,8 +6,8 @@
   "oecdCount": 38,
   "g20Count": 19,
   "gccCount": 6,
-  "theoremCount": 84,
-  "moduleCount": 8,
+  "theoremCount": 101,
+  "moduleCount": 11,
   "repoBaseUrl": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World",
   "institutionalSources": [
     {
@@ -331,6 +331,66 @@
       "titleEn": "Global Flat-Tax Club (8 nations): exact linear proportionality proven ∀ x ∈ ℕ",
       "descFr": "Prouvé pour tout revenu x ∈ ℕ sur 8 États (Hongrie 15 %, Roumanie 10 %, Bulgarie 10 %, Ukraine 23 %, Kazakhstan 10 %, Géorgie 20 %, Moldavie 12 %, Macédoine du Nord 10 %).",
       "descEn": "Proven universally for all x ∈ ℕ across 8 flat-tax nations (Hungary 15%, Romania 10%, Bulgaria 10%, Ukraine 23%, Kazakhstan 10%, Georgia 20%, Moldova 12%, North Macedonia 10%)."
+    },
+    {
+      "id": "de-crypto-365-cliff",
+      "iso3": "DEU",
+      "iso2": "DE",
+      "theorem": "de_crypto_day365_vs_day366_cliff_42k",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CapitalAndCrypto.lean#L60",
+      "law": "EStG §23 Abs. 1 Nr. 2 (Spekulationsfrist)",
+      "lawUrl": "https://www.gesetze-im-internet.de/estg/__32a.html",
+      "badgeFr": "Falaise Crypto 1 jour (−42 k€)",
+      "badgeEn": "1-Day Crypto Cliff (−€42k)",
+      "titleFr": "Allemagne Crypto : vendre à J+365 au lieu de J+366 coûte 42 000 € d’impôt sur 100 k€",
+      "titleEn": "Germany Crypto: selling on Day 365 vs Day 366 costs €42,000 in tax on a €100k gain",
+      "descFr": "Prouvé universellement (∀ g, holdDays > 365 → tax = 0) : au-delà d’un an de détention, les plus-values crypto privées tombent à 0 % en Allemagne (contre 31,4 % en France quelle que soit la durée).",
+      "descEn": "Proven universally (∀ g, holdDays > 365 → tax = 0): holding private crypto past 1 year drops German tax strictly to 0% (vs 31.4% flat PFU in France regardless of holding duration)."
+    },
+    {
+      "id": "nl-box3-zero-gain",
+      "iso3": "NLD",
+      "iso2": "NL",
+      "theorem": "nl_box3_taxes_zero_realized_gain",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CapitalAndCrypto.lean#L85",
+      "law": "Wet IB 2001 Box 3 (Rendement forfaitaire)",
+      "lawUrl": "https://wetten.overheid.nl/BWBR0011353",
+      "badgeFr": "Box 3 sur 0 € de gain",
+      "badgeEn": "Box 3 on €0 Profit",
+      "titleFr": "Pays-Bas Box 3 : > 9 500 €/an d’impôt sur 500 k€ placés même avec 0 € de gain réalisé",
+      "titleEn": "Netherlands Box 3: > €9,500/yr tax on a €500k portfolio even with €0 realized gain",
+      "descFr": "Prouvé dans Lean 4 : l’imposition sur rendement fictif (36 % × 6,04 %) frappe la valeur du portefeuille indépendamment du profit réel, contrairement au PFU français (0 € si 0 € réalisé).",
+      "descEn": "Proven in Lean 4: notional return taxation (36% × 6.04%) taxes portfolio value even in a 0%-gain year, unlike realization-based capital gains tax."
+    },
+    {
+      "id": "estate-500k-gap",
+      "iso3": "FRA",
+      "iso2": "FR",
+      "theorem": "estate_500k_fr_vs_de_vs_zero",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EstateAndWealth.lean#L80",
+      "law": "CGI Art. 777/779 vs ErbStG §16 vs Suède/Portugal",
+      "lawUrl": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053542636",
+      "badgeFr": "Successions : écart ×7",
+      "badgeEn": "Inheritance: 7× Gap",
+      "titleFr": "Succession 500 k€ (1 enfant) : > 78 000 € en France vs 11 000 € en Allemagne vs 0 € en Suède/Portugal",
+      "titleEn": "€500k Estate (1 child): > €78,000 in France vs €11,000 in Germany vs €0 in Sweden/Portugal",
+      "descFr": "Prouvé formellement : l’abattement allemand de 400 k€ par enfant (contre 100 k€ en France) divise les droits par 7 à 500 k€, tandis que 10 économies majeures (Suède, Autriche, Portugal, Norvège, Singapour, Émirats…) prélèvent 0 €.",
+      "descEn": "Formally proven: Germany's €400k child allowance (vs €100k in France) cuts inheritance tax 7× at €500k, while 10 major economies (Sweden, Austria, Portugal, Norway, Singapore, UAE…) levy €0."
+    },
+    {
+      "id": "uk-100k-childcare-cliff",
+      "iso3": "GBR",
+      "iso2": "GB",
+      "theorem": "uk_100k_childcare_hard_cliff",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BenefitCliffs.lean#L64",
+      "law": "UK Funded Childcare & ITEPA 2003 s.681B",
+      "lawUrl": "https://www.legislation.gov.uk/ukpga/2007/3/contents",
+      "badgeFr": "Falaise £7 500 pour +£1",
+      "badgeEn": "£7,500 Cliff on +£1",
+      "titleFr": "Royaume-Uni : +£1 à £100 000 détruit £7 500 d’aides garde d’enfants (+ HICBC 58 % à £60k–£80k)",
+      "titleEn": "UK Childcare Cliff: +£1 past £100,000 destroys £7,500 in funded hours (+ 58% HICBC at £60k–£80k)",
+      "descFr": "Au-delà du piège marginal de 60 %, franchir £100 000 d’un seul pound supprime instantanément les aides garde d’enfants (~£7 500/an). Entre £60k et £80k, le HICBC porte déjà le taux marginal à > 57 % pour 3 enfants.",
+      "descEn": "On top of the 60% Personal Allowance trap, crossing £100,000 by £1 instantly forfeits ~£7,500/yr in childcare funding, while HICBC pushes 3-child families past 57% marginal tax at £60k–£80k."
     }
   ],
   "countries": [
@@ -1537,6 +1597,60 @@
   ],
   "theorems": [
     {
+      "name": "uk_hicbc_3children_exceeds_top_rate",
+      "file": "BenefitCliffs.lean",
+      "line": 37,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BenefitCliffs.lean#L37"
+    },
+    {
+      "name": "uk_hicbc_zero_below_60k",
+      "file": "BenefitCliffs.lean",
+      "line": 46,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BenefitCliffs.lean#L46"
+    },
+    {
+      "name": "uk_100k_childcare_hard_cliff",
+      "file": "BenefitCliffs.lean",
+      "line": 64,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BenefitCliffs.lean#L64"
+    },
+    {
+      "name": "de_crypto_zero_after_1_year",
+      "file": "CapitalAndCrypto.lean",
+      "line": 55,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CapitalAndCrypto.lean#L55"
+    },
+    {
+      "name": "de_crypto_day365_vs_day366_cliff_42k",
+      "file": "CapitalAndCrypto.lean",
+      "line": 60,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CapitalAndCrypto.lean#L60"
+    },
+    {
+      "name": "de_crypto_1000_freigrenze_cliff",
+      "file": "CapitalAndCrypto.lean",
+      "line": 68,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CapitalAndCrypto.lean#L68"
+    },
+    {
+      "name": "lu_zero_cgt_after_6_months",
+      "file": "CapitalAndCrypto.lean",
+      "line": 76,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CapitalAndCrypto.lean#L76"
+    },
+    {
+      "name": "nl_box3_taxes_zero_realized_gain",
+      "file": "CapitalAndCrypto.lean",
+      "line": 85,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CapitalAndCrypto.lean#L85"
+    },
+    {
+      "name": "fr_pfu_31400_vs_zero_cgt_at_100k",
+      "file": "CapitalAndCrypto.lean",
+      "line": 93,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CapitalAndCrypto.lean#L93"
+    },
+    {
       "name": "bracketSlice_mono",
       "file": "Core.lean",
       "line": 131,
@@ -1817,6 +1931,54 @@
       "file": "EUModels.lean",
       "line": 277,
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EUModels.lean#L277"
+    },
+    {
+      "name": "de_zero_estate_tax_up_to_400k",
+      "file": "EstateAndWealth.lean",
+      "line": 71,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EstateAndWealth.lean#L71"
+    },
+    {
+      "name": "estate_500k_fr_vs_de_vs_zero",
+      "file": "EstateAndWealth.lean",
+      "line": 80,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EstateAndWealth.lean#L80"
+    },
+    {
+      "name": "fr_concubin_60pct_trap_at_500k",
+      "file": "EstateAndWealth.lean",
+      "line": 90,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EstateAndWealth.lean#L90"
+    },
+    {
+      "name": "us_federal_estate_zero_below_13990k",
+      "file": "EstateAndWealth.lean",
+      "line": 97,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EstateAndWealth.lean#L97"
+    },
+    {
+      "name": "uk_iht_zero_below_325k",
+      "file": "EstateAndWealth.lean",
+      "line": 105,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EstateAndWealth.lean#L105"
+    },
+    {
+      "name": "uk_iht_marginal_40pct_above_325k",
+      "file": "EstateAndWealth.lean",
+      "line": 111,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EstateAndWealth.lean#L111"
+    },
+    {
+      "name": "fr_exit_tax_zero_below_thresholds",
+      "file": "EstateAndWealth.lean",
+      "line": 135,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EstateAndWealth.lean#L135"
+    },
+    {
+      "name": "no_wealth_tax_hits_financial_wealth_at_2m",
+      "file": "EstateAndWealth.lean",
+      "line": 157,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/EstateAndWealth.lean#L157"
     },
     {
       "name": "nl_heffingskorting_taper_4382bps_marginal",

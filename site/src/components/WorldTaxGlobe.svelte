@@ -8,6 +8,7 @@
     simulateCountrySalary,
     type WorldCountry,
   } from '../lib/worldCompare';
+  import { countryPagePath } from '../lib/countrySlugs';
   import worldLeanProofs from '../data/world_lean_proofs.json';
 
   interface GlobeGeoCountry {
@@ -20,6 +21,12 @@
     scale: number;
     count: number;
     countries: GlobeGeoCountry[];
+  }
+  interface WorldHistoryFile {
+    years: number[];
+    gdp: Record<string, (number | null)[]>;
+    gini: Record<string, (number | null)[]>;
+    tax: Record<string, (number | null)[]>;
   }
 
   interface Props {
@@ -52,6 +59,48 @@
   let autoSpin = $state(false);
   let geoLoaded = $state(false);
   let geoCount = $state(0);
+
+  // HistoGlobe-style 2000–2024 historical time slider
+  let historyData = $state<WorldHistoryFile | null>(null);
+  let yearIdx = $state(5); // default latest (2024)
+  let playingYears = $state(false);
+  let yearTimer: ReturnType<typeof setInterval> | null = null;
+  const HISTORY_YEARS = [2000, 2005, 2010, 2015, 2020, 2024];
+  const isHistoricalLens = $derived(lens === 'gdp' || lens === 'gini' || lens === 'tax');
+  const activeYear = $derived(HISTORY_YEARS[yearIdx] ?? 2024);
+
+  function togglePlayYears() {
+    if (playingYears) {
+      playingYears = false;
+      if (yearTimer) { clearInterval(yearTimer); yearTimer = null; }
+      return;
+    }
+    if (!isHistoricalLens) lens = 'gdp';
+    playingYears = true;
+    if (yearIdx >= HISTORY_YEARS.length - 1) yearIdx = 0;
+    yearTimer = setInterval(() => {
+      if (yearIdx >= HISTORY_YEARS.length - 1) {
+        yearIdx = 0;
+      } else {
+        yearIdx = yearIdx + 1;
+      }
+      needsRedraw = true;
+    }, 1100);
+  }
+
+  function getHistVal(metric: 'gdp' | 'gini' | 'tax', iso: string): number | undefined {
+    if (historyData && yearIdx < HISTORY_YEARS.length - 1) {
+      const arr = historyData[metric][iso];
+      if (arr && arr[yearIdx] !== null && arr[yearIdx] !== undefined) {
+        return arr[yearIdx] as number;
+      }
+    }
+    const c = COUNTRY_BY_ISO3[iso];
+    if (!c) return undefined;
+    if (metric === 'gdp') return c.gdpPpp;
+    if (metric === 'gini') return c.gini;
+    return c.tax?.totalTaxGdp ?? c.wbTaxGdp;
+  }
 
   let canvasEl: HTMLCanvasElement | undefined;
   let stageEl: HTMLDivElement | undefined;
@@ -113,6 +162,8 @@
     void hoveredIso;
     void grossEur;
     void selectedIso3;
+    void yearIdx;
+    void historyData;
     needsRedraw = true;
   });
 
@@ -147,7 +198,7 @@
     }
 
     if (lens === 'tax') {
-      const val = c.tax?.totalTaxGdp ?? c.wbTaxGdp;
+      const val = getHistVal('tax', iso);
       if (val === undefined) return '#1c283b';
       const t = (val - 8) / 38;
       if (t < 0.5) return lerpColor([148, 197, 255], [37, 99, 235], t * 2);
@@ -155,15 +206,17 @@
     }
 
     if (lens === 'gini') {
-      if (c.gini === undefined) return '#1c283b';
-      const t = (c.gini - 24) / 32;
+      const gv = getHistVal('gini', iso);
+      if (gv === undefined) return '#1c283b';
+      const t = (gv - 24) / 32;
       if (t < 0.5) return lerpColor([16, 185, 129], [245, 158, 11], t * 2);
       return lerpColor([245, 158, 11], [220, 38, 38], (t - 0.5) * 2);
     }
 
     // gdp (PPP $)
-    if (!c.gdpPpp) return '#1c283b';
-    const t = Math.log10(Math.max(1000, c.gdpPpp) / 2000) / Math.log10(95000 / 2000);
+    const gdp = getHistVal('gdp', iso);
+    if (!gdp) return '#1c283b';
+    const t = Math.log10(Math.max(1000, gdp) / 2000) / Math.log10(95000 / 2000);
     if (t < 0.5) return lerpColor([51, 65, 85], [14, 165, 233], t * 2);
     return lerpColor([14, 165, 233], [250, 204, 21], (t - 0.5) * 2);
   }
@@ -549,7 +602,13 @@
 
   onMount(async () => {
     try {
-      const res = await fetch('/data/world_globe_geo.json');
+      const [res, hRes] = await Promise.all([
+        fetch('/data/world_globe_geo.json'),
+        fetch('/data/world_history.json').catch(() => null),
+      ]);
+      if (hRes && hRes.ok) {
+        historyData = await hRes.json();
+      }
       if (res.ok) {
         const data: GlobeGeoFile = await res.json();
         const scale = data.scale || 10;
@@ -595,6 +654,7 @@
 
   onDestroy(() => {
     if (rafId) cancelAnimationFrame(rafId);
+    if (yearTimer) clearInterval(yearTimer);
   });
 
   let activeCountry = $derived(COUNTRY_BY_ISO3[activeIso] ?? COUNTRY_BY_ISO3.FRA);
@@ -661,6 +721,25 @@
           onclick={() => { autoSpin = !autoSpin; needsRedraw = true; }}
         >↻</button>
       </div>
+
+      <!-- HistoGlobe-style 2000–2024 Time Slider Overlay -->
+      {#if isHistoricalLens}
+        <div class="wg-timeline">
+          <button type="button" class="wg-play-btn" onclick={togglePlayYears} aria-label={playingYears ? 'Pause' : 'Play'}>
+            {playingYears ? '⏸' : '▶'}
+          </button>
+          <span class="wg-yr-badge">{activeYear}</span>
+          <input
+            type="range"
+            min="0"
+            max={HISTORY_YEARS.length - 1}
+            step="1"
+            bind:value={yearIdx}
+            aria-label={L('Année historique (2000–2024)', 'Historical year (2000–2024)')}
+          />
+          <span class="wg-yr-end">2000–2024</span>
+        </div>
+      {/if}
 
       <!-- Legend overlay -->
       <div class="wg-legend">
@@ -782,6 +861,9 @@
           >
             {inComp ? L('✓ Dans la comparaison', '✓ In comparison') : L('+ Ajouter à la comparaison', '+ Add to comparison')}
           </button>
+          <a href={countryPagePath(activeCountry, lang)} class="btn btn-ghost wg-act-btn">
+            {L(`Fiche complète ${getCountryName(activeCountry, lang)} →`, `Full ${getCountryName(activeCountry, lang)} dossier →`)}
+          </a>
         {/if}
         {#if activeLean && onOpenProofs}
           <button type="button" class="btn btn-ghost wg-act-btn" onclick={onOpenProofs}>
@@ -945,6 +1027,49 @@
     font-size: 0.68rem;
     color: #e2e8f0;
     pointer-events: none;
+  }
+  .wg-timeline {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: rgba(6, 12, 24, 0.86);
+    border: 1px solid rgba(255, 196, 92, 0.35);
+    color: #f8fafc;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+  }
+  .wg-play-btn {
+    border: none;
+    background: #ffc45c;
+    color: #050a14;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wg-yr-badge {
+    font-weight: 700;
+    color: #ffc45c;
+    min-width: 34px;
+  }
+  .wg-timeline input[type='range'] {
+    width: 96px;
+    accent-color: #ffc45c;
+    cursor: pointer;
+  }
+  .wg-yr-end {
+    font-size: 0.64rem;
+    color: #94a3b8;
   }
   .wg-leg-item { display: inline-flex; align-items: center; gap: 5px; }
   .wg-leg-item i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; }

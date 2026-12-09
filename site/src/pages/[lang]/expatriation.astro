@@ -1,0 +1,12 @@
+---
+import ExpatriationView from '../../views/ExpatriationView.astro';
+import { LOCALES, type Locale } from '../../i18n/translations';
+
+export function getStaticPaths() {
+  return LOCALES.filter((l) => l !== 'fr').map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Locale };
+---
+
+<ExpatriationView lang={lang} />

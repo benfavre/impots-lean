@@ -1,0 +1,61 @@
+{
+  "apiVersion": "1.0",
+  "license": "MIT (impots.dev)",
+  "law": "LOI n° 2026-103 du 19 février 2026 (LFI 2026) & LFSS 2026",
+  "leanToolchain": "leanprover/lean4:v4.33.1",
+  "irBrackets2026": [
+    {
+      "fromEur": 0,
+      "toEur": 11600,
+      "ratePct": 0
+    },
+    {
+      "fromEur": 11600,
+      "toEur": 29579,
+      "ratePct": 11
+    },
+    {
+      "fromEur": 29579,
+      "toEur": 84577,
+      "ratePct": 30
+    },
+    {
+      "fromEur": 84577,
+      "toEur": 181917,
+      "ratePct": 41
+    },
+    {
+      "fromEur": 181917,
+      "toEur": null,
+      "ratePct": 45
+    }
+  ],
+  "keyThresholds2026": {
+    "pfuRatePct": 31.4,
+    "rgdu3SmicCliffEur": 65629,
+    "ifiEntryThresholdEur": 1300000,
+    "exitTaxPortfolioThresholdEur": 800000,
+    "directChildEstateAllowanceEur": 100000,
+    "cdhrSingleThresholdEur": 250000,
+    "cdhrCoupleThresholdEur": 500000
+  },
+  "inseeBenchmarksMonthlyNetEqtpEur": {
+    "D1": 1460,
+    "D2": 1650,
+    "D3": 1840,
+    "D4": 2030,
+    "median_D5": 2240,
+    "mean": 2780,
+    "D6": 2480,
+    "D7": 2790,
+    "D8": 3240,
+    "D9": 4360,
+    "P95": 5650,
+    "P99": 10450
+  },
+  "inseeLivingStandardThresholdsMonthlyUcEur": {
+    "poverty60Pct": 1288,
+    "median": 2147,
+    "wealthy2xMedian": 4294
+  }
+}

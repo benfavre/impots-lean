@@ -1,0 +1,379 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { fmtEur, fmtNum, localePath, type Locale } from '../i18n/translations';
+import {
+  COUNTRY_BY_ISO3,
+  DETAILED_COUNTRIES,
+  countryFlag,
+  getCountryName,
+  simulateCountrySalary,
+  type WorldCountry,
+} from '../lib/worldCompare';
+import { countryPagePath } from '../lib/countrySlugs';
+import { calcCountryEstateTaxOneChild, calcCountryWealthTax } from '../lib/expatriationEngine';
+import worldLeanProofs from '../data/world_lean_proofs.json';
+
+interface Props {
+  lang: Locale;
+  country: WorldCountry;
+}
+const { lang, country } = Astro.props;
+const isEn = lang === 'en';
+const L = (fr: string, en: string) => (isEn ? en : fr);
+
+const name = getCountryName(country, lang);
+const flag = countryFlag(country.iso2);
+const fra = COUNTRY_BY_ISO3.FRA;
+const leanEntry = worldLeanProofs.countries.find((c) => c.iso3 === country.iso3);
+const countryTraps = worldLeanProofs.featuredTraps.filter((t) => t.iso3 === country.iso3);
+
+const SALARIES = [35000, 60000, 100000, 180000];
+const rows = SALARIES.map((gross) => ({
+  gross,
+  target: simulateCountrySalary(country, gross),
+  france: simulateCountrySalary(fra, gross),
+}));
+
+const estate500kTarget = calcCountryEstateTaxOneChild(country.iso3, 500000);
+const estate500kFr = calcCountryEstateTaxOneChild('FRA', 500000);
+const wealth1m = calcCountryWealthTax(country.iso3, 500000, 500000);
+const pillarTwoTopUp = country.tax && country.tax.cit < 15 ? Number((15 - country.tax.cit).toFixed(1)) : 0;
+
+// Related peer countries (same region or EU/OECD peers)
+const peers = DETAILED_COUNTRIES.filter(
+  (c) => c.iso3 !== country.iso3 && (c.region === country.region || (country.eu27 && c.eu27)),
+).slice(0, 8);
+
+const title = isEn
+  ? `${name} Tax & Salary Guide 2026 vs France — Lean 4 Verified`
+  : `Fiscalité & Salaire ${name} 2026 vs France — Vérifié en Lean 4`;
+const metaDesc = isEn
+  ? `Net take-home salary, tax wedge, VAT (${country.tax?.vat}%), corporate tax (${country.tax?.cit}%), capital gains (${country.tax?.cgt}%), purchasing power (PPP), and Lean 4 formal proofs for ${name} vs France.`
+  : `Salaire net en poche, coin fiscal, TVA (${country.tax?.vat} %), IS (${country.tax?.cit} %), plus-values (${country.tax?.cgt} %), pouvoir d’achat PPA et preuves formelles Lean 4 : ${name} comparé à la France.`;
+---
+
+<Layout title={title} lang={lang} description={metaDesc}>
+  <nav class="cd-crumb" aria-label="Breadcrumb">
+    <a href={localePath(lang, '/')}>{L('Accueil', 'Home')}</a> /
+    <a href={localePath(lang, '/monde')}>{L('Monde', 'World')}</a> /
+    <span>{name}</span>
+  </nav>
+
+  <header class="cd-hero">
+    <div class="cd-hero-top">
+      <span class="cd-flag" aria-hidden="true">{flag}</span>
+      <div>
+        <div class="cd-badges">
+          {country.eu27 && <span class="cd-badge is-blue">{L('UE-27', 'EU-27')}</span>}
+          {country.oecd && <span class="cd-badge">{L('OCDE', 'OECD')}</span>}
+          {leanEntry && (
+            <a href={leanEntry.url} target="_blank" rel="noopener noreferrer" class="cd-badge is-green">
+              Lean 4 ✓ · 0 sorry ↗
+            </a>
+          )}
+        </div>
+        <h1>{L(`Fiscalité & salaires : ${name} (2026)`, `${name} Tax & Salary Dossier (2026)`)}</h1>
+      </div>
+    </div>
+
+    <p class="cd-lead">
+      {isEn ? country.tax?.noteEn : country.tax?.noteFr}
+      {leanEntry && (
+        <> · <a href={leanEntry.officialUrl} target="_blank" rel="noopener noreferrer">{leanEntry.officialLabel} ↗</a></>
+      )}
+    </p>
+
+    <div class="cd-hero-actions">
+      {country.iso3 !== 'FRA' && (
+        <a href={`${localePath(lang, '/expatriation')}?to=${country.iso3}`} class="btn btn-primary">
+          {L(`Simuler une expatriation vers ${name} →`, `Simulate relocating to ${name} →`)}
+        </a>
+      )}
+      <a href={localePath(lang, '/monde')} class="btn btn-ghost">
+        {L('Globe 3D & comparateur (80 pays)', '3D Globe & 80-country comparator')}
+      </a>
+      <a href={`${localePath(lang, '/monde')}#proofs`} class="btn btn-ghost">
+        {L(`Preuves Lean 4 (${worldLeanProofs.theoremCount})`, `Lean 4 Proofs (${worldLeanProofs.theoremCount})`)}
+      </a>
+    </div>
+  </header>
+
+  <!-- Key Tax & Macro Pillars -->
+  <section class="cd-kpi-grid" aria-label={L('Indicateurs clés', 'Key indicators')}>
+    <div class="cd-kpi">
+      <span>{L('TVA standard', 'Standard VAT / GST')}</span>
+      <strong>{country.tax?.vat}&#8239;%</strong>
+      <em>{country.eu27 ? L('Conforme Directive UE ≥ 15 %', 'EU Directive ≥ 15% verified') : L('Taux légal standard', 'Statutory standard rate')}</em>
+    </div>
+    <div class="cd-kpi">
+      <span>{L('Impôt sur les sociétés (IS)', 'Corporate Tax (CIT)')}</span>
+      <strong>{country.tax?.cit}&#8239;%</strong>
+      <em>
+        {pillarTwoTopUp > 0
+          ? L(`Pilier 2 OCDE : +${pillarTwoTopUp} pts QDMTT (> 750 M€)`, `OECD Pillar Two: +${pillarTwoTopUp} pts QDMTT`)
+          : L('≥ 15 % (conforme Pilier 2 OCDE)', '≥ 15% (Pillar Two compliant)')}
+      </em>
+    </div>
+    <div class="cd-kpi">
+      <span>{L('Plus-values actions', 'Equity Capital Gains')}</span>
+      <strong>{country.tax?.cgt}&#8239;%</strong>
+      <em>{country.tax?.cgt === 0 ? L('Exonération privée long terme', 'Private long-term exemption') : L('Taux forfaitaire / de référence', 'Headline / reference rate')}</em>
+    </div>
+    <div class="cd-kpi">
+      <span>{L('Salaire net médian local', 'Local Median Net Wage')}</span>
+      <strong>{fmtEur(country.tax?.medNetMo ?? 0, lang, 0)}/m</strong>
+      <em>{L('Base temps plein indicative', 'Indicative full-time basis')}</em>
+    </div>
+    <div class="cd-kpi">
+      <span>{L('PIB / habitant (PPA)', 'GDP / capita (PPP)')}</span>
+      <strong>{country.gdpPpp ? `$${fmtNum(country.gdpPpp, lang)}` : '—'}</strong>
+      <em>{L('Banque Mondiale (API v2)', 'World Bank (API v2)')}</em>
+    </div>
+    <div class="cd-kpi">
+      <span>{L('Inégalités (Gini) · Esp. vie', 'Inequality (Gini) · Life exp.')}</span>
+      <strong>{country.gini != null ? country.gini.toFixed(1) : '—'} · {country.lifeExp != null ? `${country.lifeExp.toFixed(1)} a` : '—'}</strong>
+      <em>{L('Indice Gini (0 = égalité parfaite)', 'Gini index (0 = perfect equality)')}</em>
+    </div>
+  </section>
+
+  <!-- 4-Salary France vs Country Comparison Table -->
+  <section class="cd-section">
+    <h2>{L(`Salaire brut → net : ${name} comparé à la France`, `Gross → Net Salary: ${name} vs France`)}</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{L('Salaire brut / an', 'Annual Gross')}</th>
+            <th class="num">{flag} {L('Net / mois', 'Net / mo')}</th>
+            <th class="num">{L('Équiv. PPA France', 'FR PPP Equiv.')}</th>
+            <th class="num">{L('Coin fiscal', 'Tax Wedge')}</th>
+            <th class="num">{L('Superbrut', 'Employer Cost')}</th>
+            {country.iso3 !== 'FRA' && <th class="num">{L('Écart net vs France', 'Net Delta vs FR')}</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const delta = r.target.netMonthlyEur - r.france.netMonthlyEur;
+            return (
+              <tr>
+                <td><strong>{fmtEur(r.gross, lang, 0)}</strong></td>
+                <td class="num"><strong>{fmtEur(r.target.netMonthlyEur, lang, 0)}</strong></td>
+                <td class="num" style="color:var(--blue); font-weight:600;">{fmtEur(r.target.netMonthlyPppFrEur, lang, 0)}</td>
+                <td class="num">{r.target.taxWedgePct.toFixed(1)}&#8239;%</td>
+                <td class="num">{fmtEur(r.target.superbrutEur, lang, 0)}</td>
+                {country.iso3 !== 'FRA' && (
+                  <td class={`num ${delta >= 0 ? 'is-good' : 'is-alert'}`}>
+                    <strong>{delta >= 0 ? '+' : '−'}{fmtEur(Math.abs(delta), lang, 0)}/m</strong>
+                  </td>
+                )}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Wealth & Inheritance Benchmark -->
+  <section class="cd-section">
+    <h2>{L('Patrimoine & Droits de succession (1 enfant)', 'Wealth & Inheritance Tax (1 Child)')}</h2>
+    <div class="cd-split">
+      <div class="cd-box">
+        <span>{L('Succession directe sur 500 000 € (1 enfant)', 'Direct-line estate tax on €500,000 (1 child)')}</span>
+        <strong>{fmtEur(estate500kTarget, lang, 0)}</strong>
+        <p>
+          {country.iso3 !== 'FRA'
+            ? L(`Contre ${fmtEur(estate500kFr, lang, 0)} en France (CGI Art. 777/779).`, `Compared to ${fmtEur(estate500kFr, lang, 0)} in France (CGI Art. 777/779).`)
+            : L('Abattement légal de 100 000 € par parent et par enfant, renouvelable tous les 15 ans.', '€100,000 statutory allowance per parent per child, renewable every 15 years.')}
+        </p>
+      </div>
+      <div class="cd-box">
+        <span>{L('Impôt annuel sur 1 M€ de patrimoine (50 % immo / 50 % actions)', 'Annual wealth tax on €1M (50% real estate / 50% stocks)')}</span>
+        <strong>{fmtEur(wealth1m, lang, 0)}/an</strong>
+        <p>
+          {wealth1m === 0
+            ? L('Aucun impôt annuel général sur la fortune à ce niveau.', 'No general annual net wealth tax at this level.')
+            : L('Impôt patrimonial / rendement forfaitaire annuel estimé.', 'Estimated annual net wealth / notional yield tax.')}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formal Lean 4 Verification & Official Primary Source -->
+  {leanEntry && (
+    <section class="cd-section">
+      <h2>{L('Preuves formelles Lean 4 & Texte officiel', 'Lean 4 Formal Proofs & Official Statute')}</h2>
+      <div class="cd-lean-box">
+        <div>
+          <span class="cd-lean-ok">✓ 0 sorry · {worldLeanProofs.leanToolchain}</span>
+          <h3>{leanEntry.statutorySource}</h3>
+          <p>
+            {L(
+              `Modèle compilé dans ${leanEntry.file} (ligne ${leanEntry.line}) : barème bien formé, monotonie universelle de l’IR (∀ x ≤ y), borne marginale ≤ taux max${leanEntry.hasSsCap ? `, et taux marginal SS = 0 % au-delà du plafond de ${fmtEur(leanEntry.ssCapEur, lang, 0)}` : ''}.`,
+              `Compiled in ${leanEntry.file} (line ${leanEntry.line}): well-formed brackets, universal PIT monotonicity (∀ x ≤ y), marginal ceiling ≤ top bracket${leanEntry.hasSsCap ? `, and 0% marginal SS above ${fmtEur(leanEntry.ssCapEur, lang, 0)}` : ''}.`,
+            )}
+          </p>
+        </div>
+        <div class="cd-lean-links">
+          <a href={leanEntry.url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            {L(`Code Lean 4 (${leanEntry.file}:${leanEntry.line}) ↗`, `Lean 4 Source (${leanEntry.file}:${leanEntry.line}) ↗`)}
+          </a>
+          <a href={leanEntry.officialUrl} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+            {leanEntry.officialLabel} ↗
+          </a>
+        </div>
+      </div>
+
+      {countryTraps.length > 0 && (
+        <div class="cd-traps">
+          {countryTraps.map((t) => (
+            <article class="cd-trap-item">
+              <div class="cd-trap-top">
+                <span class="cd-badge is-blue">{isEn ? t.badgeEn : t.badgeFr}</span>
+                <code>theorem {t.theorem}</code>
+              </div>
+              <h4>{isEn ? t.titleEn : t.titleFr}</h4>
+              <p>{isEn ? t.descEn : t.descFr}</p>
+              <a href={t.url} target="_blank" rel="noopener noreferrer">{L('Vérifier la preuve sur GitHub ↗', 'Inspect proof on GitHub ↗')}</a>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  )}
+
+  <!-- Peer / Neighboring Country Links -->
+  <section class="cd-section">
+    <h2>{L('Comparer avec d’autres économies', 'Compare with Peer Economies')}</h2>
+    <div class="cd-peers">
+      {peers.map((p) => (
+        <a href={countryPagePath(p, lang)} class="cd-peer-link">
+          <span>{countryFlag(p.iso2)} {getCountryName(p, lang)}</span>
+          <em>TVA {p.tax?.vat}% · IS {p.tax?.cit}%</em>
+        </a>
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .cd-crumb { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+  .cd-crumb a { color: var(--text-soft); text-decoration: none; }
+  .cd-crumb a:hover { color: var(--blue); text-decoration: underline; }
+
+  .cd-hero {
+    padding: 22px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .cd-hero-top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+  .cd-flag { font-size: 2.6rem; line-height: 1; }
+  .cd-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .cd-badge {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    color: var(--text-soft);
+    text-decoration: none;
+  }
+  .cd-badge.is-blue { background: rgba(0, 0, 145, 0.08); color: var(--blue); }
+  .cd-badge.is-green { background: rgba(15, 107, 75, 0.12); color: var(--green); }
+  .cd-hero h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2.05rem); line-height: 1.15; }
+  .cd-lead { margin: 0 0 14px; color: var(--text-soft); line-height: 1.55; max-width: 72ch; }
+  .cd-lead a { color: var(--blue); font-weight: 600; text-decoration: none; }
+  .cd-lead a:hover { text-decoration: underline; }
+  .cd-hero-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .cd-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .cd-kpi {
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .cd-kpi span { display: block; font-size: 0.74rem; color: var(--muted); margin-bottom: 4px; }
+  .cd-kpi strong { display: block; font-family: var(--serif); font-size: 1.38rem; color: var(--text); }
+  .cd-kpi em { display: block; font-style: normal; font-size: 0.72rem; color: var(--text-soft); margin-top: 3px; }
+
+  .cd-section { margin-top: 24px; }
+  .cd-section h2 { margin: 0 0 12px; font-size: 1.25rem; }
+
+  .is-good { color: var(--green); }
+  .is-alert { color: var(--red); }
+
+  .cd-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .cd-box {
+    padding: 15px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .cd-box span { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+  .cd-box strong { display: block; font-family: var(--serif); font-size: 1.45rem; color: var(--text); margin-bottom: 5px; }
+  .cd-box p { margin: 0; font-size: 0.8rem; color: var(--text-soft); line-height: 1.45; }
+
+  .cd-lean-box {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
+    border: 1px solid rgba(15, 107, 75, 0.28);
+    border-radius: 8px;
+    background: rgba(15, 107, 75, 0.04);
+  }
+  .cd-lean-ok {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+  .cd-lean-box h3 { margin: 0 0 6px; font-size: 1rem; }
+  .cd-lean-box p { margin: 0; max-width: 64ch; font-size: 0.82rem; color: var(--text-soft); line-height: 1.48; }
+  .cd-lean-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .cd-traps { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 12px; }
+  .cd-trap-item {
+    padding: 14px 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cd-trap-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+  .cd-trap-top code { font-family: var(--mono); font-size: 0.7rem; color: var(--blue); }
+  .cd-trap-item h4 { margin: 0; font-size: 0.92rem; }
+  .cd-trap-item p { margin: 0; font-size: 0.8rem; color: var(--text-soft); line-height: 1.45; }
+  .cd-trap-item a { font-family: var(--mono); font-size: 0.74rem; color: var(--blue); text-decoration: none; font-weight: 600; }
+  .cd-trap-item a:hover { text-decoration: underline; }
+
+  .cd-peers { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px; }
+  .cd-peer-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .cd-peer-link:hover { border-color: var(--blue); text-decoration: none; }
+  .cd-peer-link span { font-size: 0.84rem; font-weight: 600; }
+  .cd-peer-link em { font-style: normal; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+</style>

@@ -1,0 +1,64 @@
+name: Verify Lean 4 Proofs, Tests & Site Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly Monday 06:00 UTC verification run
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  lean-verify:
+    name: Lean 4 Formal Verification (0 sorry)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4 toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build & verify all Lean 4 proofs
+        working-directory: lean
+        run: |
+          lake build
+          echo "Checking for sorry in ImpotsLean/World/..."
+          if grep -rn '\bsorry\b' ImpotsLean/World/ | grep -v 'zero `sorry`'; then
+            echo "ERROR: Found sorry in Lean 4 World proofs!"
+            exit 1
+          fi
+          echo "Verified 0 sorrys!"
+
+  site-verify:
+    name: Typecheck, Unit Tests & Astro Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install site dependencies
+        working-directory: site
+        run: bun install --frozen-lockfile
+
+      - name: Verify exported Lean proof & public API JSON consistency
+        run: |
+          python3 scripts/export_world_lean_proofs.py
+          python3 scripts/export_public_api.py
+
+      - name: Run astro check, bun test & production build
+        working-directory: site
+        run: |
+          npx astro check
+          bun test
+          npm run build

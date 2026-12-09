@@ -16,6 +16,8 @@
   import type { SocialCardSpec } from '../lib/socialCard';
   import ShareCardModal from './ShareCardModal.svelte';
   import WorldTaxGlobe from './WorldTaxGlobe.svelte';
+  import ExpatriationSimulator from './ExpatriationSimulator.svelte';
+  import { countryPagePath } from '../lib/countrySlugs';
   import worldLeanProofs from '../data/world_lean_proofs.json';
 
   interface Props {
@@ -23,7 +25,17 @@
   }
   let { lang = 'fr' }: Props = $props();
 
-  let activeTab = $state<'compare' | 'world' | 'rankings' | 'proofs'>('compare');
+  let activeTab = $state<'compare' | 'expat' | 'world' | 'rankings' | 'proofs'>('compare');
+  let embedCopied = $state(false);
+  const embedSnippet = `<iframe src="https://impots.dev/embed/monde/" width="100%" height="580" frameborder="0" loading="lazy" title="Globe fiscal 3D — impots.dev"></iframe>`;
+
+  async function copyEmbedCode() {
+    try {
+      await navigator.clipboard.writeText(embedSnippet);
+      embedCopied = true;
+      setTimeout(() => { embedCopied = false; }, 2200);
+    } catch {}
+  }
   let proofScope = $state<'all' | 'eu27' | 'world'>('all');
   let proofQuery = $state('');
 
@@ -222,6 +234,9 @@
       <button type="button" role="tab" aria-selected={activeTab === 'compare'} class="wd-tab {activeTab === 'compare' ? 'is-active' : ''}" onclick={() => (activeTab = 'compare')}>
         {L(`Salaire & Impôts (${DETAILED_COUNTRIES.length} pays)`, `Salary & Taxes (${DETAILED_COUNTRIES.length} countries)`)}
       </button>
+      <button type="button" role="tab" aria-selected={activeTab === 'expat'} class="wd-tab {activeTab === 'expat' ? 'is-active' : ''}" onclick={() => (activeTab = 'expat')}>
+        {L('Expatriation & Frontalier', 'Expatriation & Commuter')}
+      </button>
       <button type="button" role="tab" aria-selected={activeTab === 'world'} class="wd-tab {activeTab === 'world' ? 'is-active' : ''}" onclick={() => (activeTab = 'world')}>
         {L(`Tous les pays (${WORLD_BENCHMARKS_META.totalCountries})`, `All Countries (${WORLD_BENCHMARKS_META.totalCountries})`)}
       </button>
@@ -311,7 +326,9 @@
               <div class="wd-c-name">
                 <span class="wd-flag" aria-hidden="true">{countryFlag(sim.country.iso2)}</span>
                 <div>
-                  <strong>{getCountryName(sim.country, lang)}</strong>
+                  <a href={countryPagePath(sim.country, lang)} class="wd-card-title-link">
+                    <strong>{getCountryName(sim.country, lang)}</strong>
+                  </a>
                   <span class="wd-c-subline">
                     {sim.country.eu27 ? L('UE-27', 'EU-27') : sim.country.oecd ? L('OCDE', 'OECD') : L('Monde', 'World')}
                     {#if LEAN_BY_ISO3[sim.country.iso3]}
@@ -422,7 +439,9 @@
               {@const picked = selectedIso3.includes(s.country.iso3)}
               <tr class={s.country.iso3 === 'FRA' ? 'is-hi-row' : ''}>
                 <td>
-                  <strong>{countryFlag(s.country.iso2)} {getCountryName(s.country, lang)}</strong>
+                  <a href={countryPagePath(s.country, lang)} class="wd-tbl-link">
+                    <strong>{countryFlag(s.country.iso2)} {getCountryName(s.country, lang)}</strong>
+                  </a>
                   {#if s.country.eu27}<span class="wd-mini-tag">{L('UE', 'EU')}</span>{/if}
                 </td>
                 <td class="num"><strong>{fmtEur(s.netMonthlyEur, lang, 0)}</strong></td>
@@ -442,6 +461,10 @@
         </table>
       </div>
     </div>
+
+  {:else if activeTab === 'expat'}
+    <!-- TAB 2: EXPATRIATION, CAPITAL, WEALTH & FRONTALIER SIMULATOR -->
+    <ExpatriationSimulator {lang} />
 
   {:else if activeTab === 'world'}
     <!-- TAB 2: ALL 211 WORLD COUNTRIES (LIVE WORLD BANK OPEN DATA) -->
@@ -755,7 +778,7 @@
 
       <!-- Institutional & Legal Primary Sources -->
       <div class="wd-subhead">
-        <h3>{L('Sources primaires internationales & textes officiels', 'Primary Institutional & Statutory Sources')}</h3>
+        <h3>{L('Sources primaires internationales & API Open Data', 'Primary Institutional Sources & Open-Data API')}</h3>
       </div>
       <div class="wd-src-grid">
         {#each worldLeanProofs.institutionalSources as src}
@@ -764,6 +787,24 @@
             <span>{isEn ? src.scopeEn : src.scopeFr}</span>
           </a>
         {/each}
+      </div>
+
+      <!-- Public Open-Data API & Embeddable Widget Bar -->
+      <div class="wd-api-bar">
+        <div class="wd-api-links">
+          <strong>{L('API Open Data (JSON · CORS *) :', 'Open-Data API (JSON · CORS *):')}</strong>
+          <a href="/api/world-summary.json" target="_blank" rel="noopener noreferrer">/api/world-summary.json</a>
+          <a href="/api/lean-proofs.json" target="_blank" rel="noopener noreferrer">/api/lean-proofs.json</a>
+          <a href="/api/france-2026.json" target="_blank" rel="noopener noreferrer">/api/france-2026.json</a>
+        </div>
+        <div class="wd-api-embed">
+          <a href="/embed/monde/" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="font-size:0.75rem; padding:5px 10px;">
+            {L('Aperçu Widget Embed ↗', 'Preview Embed Widget ↗')}
+          </a>
+          <button type="button" class="btn btn-primary" style="font-size:0.75rem; padding:5px 10px;" onclick={copyEmbedCode}>
+            {embedCopied ? L('✓ Code <iframe> copié !', '✓ <iframe> copied!') : L('Copier l’iframe Globe 3D', 'Copy 3D Globe <iframe>')}
+          </button>
+        </div>
       </div>
     </div>
   {/if}
@@ -1422,6 +1463,38 @@
   .wd-src-card:hover { border-color: var(--blue); text-decoration: none; }
   .wd-src-card strong { font-size: 0.82rem; color: var(--blue); }
   .wd-src-card span { font-size: 0.75rem; color: var(--text-soft); line-height: 1.4; }
+  .wd-card-title-link, .wd-tbl-link { color: inherit; text-decoration: none; }
+  .wd-card-title-link:hover, .wd-tbl-link:hover { color: var(--blue); text-decoration: underline; }
+  .wd-api-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .wd-api-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.76rem;
+  }
+  .wd-api-links a {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--blue);
+    text-decoration: none;
+  }
+  .wd-api-links a:hover { border-color: var(--blue); }
+  .wd-api-embed { display: flex; flex-wrap: wrap; gap: 6px; }
   .wd-trap-card h4 { margin: 0; font-size: 0.92rem; line-height: 1.32; color: var(--text); }
   .wd-trap-card p { margin: 0; font-size: 0.81rem; line-height: 1.48; color: var(--text-soft); flex: 1; }
   .wd-trap-link {
