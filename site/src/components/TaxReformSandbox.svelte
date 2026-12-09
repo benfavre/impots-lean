@@ -108,7 +108,7 @@
   // Mode B: Custom French 2026 schedule calculation
   function calcCustomFrenchSalary(gross: number) {
     const base = calcSalaireBrutNet2026(gross, true, false, 'celib');
-    const netImposable = Math.max(0, Math.round(base.netImposableEuros));
+    const netImposable = Math.max(0, Math.round(base.netAvantIREuros));
     const fraisPro = Math.min(14426, Math.max(495, Math.floor(netImposable * 0.1)));
     const rni = Math.max(0, netImposable - fraisPro);
 

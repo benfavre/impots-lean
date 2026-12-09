@@ -1,0 +1,87 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TaxCitationGraph from '../components/TaxCitationGraph.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Graphe Interactif des 7 Codes Fiscaux (6 235 articles & 13 050 renvois vérifiés en Lean 4)',
+    metaDesc: 'Explorez visuellement les 13 050 renvois opératoires entre les 7 codes fiscaux français (CGI, LPF, CIBS, Annexes) vérifiés en Lean 4 : articles citants, cités et renvois abrogés/cassés en rouge.',
+    trust: '6 235 articles · 13 050 renvois vérifiés (CrossRefs.lean) · Renvois cassés mis en évidence · API /api/citation-graph.json',
+    h1: 'Graphe de citations des 7 codes fiscaux',
+    lead: 'Naviguez interactivement dans la toile juridique du CGI, du LPF et du CIBS : sélectionnez n’importe quel article pivot (CGI 197, 224, 167 bis, 1640…) pour visualiser ses dépendances entrantes, sortantes et ses renvois cassés ou abrogés.',
+    ctaBugs: 'Catalogue complet des anomalies →',
+    ctaApi: 'API JSON (/api/citation-graph.json) ↗',
+  },
+  en: {
+    title: 'Interactive 7-Code French Tax Law Citation Graph (6,235 Articles & 13,050 Lean 4 Verified Cross-Refs)',
+    metaDesc: 'Visually explore 13,050 verified cross-references across all 7 French tax codes (CGI, LPF, CIBS, Annexes): inbound citing articles, outbound dependencies, and broken/repealed citations highlighted in red.',
+    trust: '6,235 articles · 13,050 verified cross-refs (CrossRefs.lean) · Broken links highlighted · /api/citation-graph.json',
+    h1: 'Interactive 7-Code French Tax Citation Graph',
+    lead: 'Navigate the live dependency network of French tax law (CGI, LPF, CIBS): click any article hub to inspect inbound/outbound legal citations and trace dead or repealed references in red.',
+    ctaBugs: 'Full Legal Defect Catalog →',
+    ctaApi: 'JSON API (/api/citation-graph.json) ↗',
+  },
+  de: {
+    title: 'Interaktiver Zitationsgraph der 7 französischen Steuergesetzbücher (13.050 Verweise in Lean 4)',
+    metaDesc: 'Erkunden Sie visuell 13.050 formell geprüfte Querverweise über alle 7 französischen Steuergesetzbücher (CGI, LPF, CIBS) inkl. defekter Verweise.',
+    trust: '6.235 Artikel · 13.050 Querverweise (Lean 4) · API /api/citation-graph.json',
+    h1: 'Zitationsgraph der 7 Steuergesetzbücher',
+    lead: 'Navigieren Sie durch das Verweisnetz des französischen Steuerrechts und entdecken Sie eingehende, ausgehende und aufgehobene Gesetzesverweise.',
+    ctaBugs: 'Fehlerkatalog ansehen →',
+    ctaApi: 'JSON-API (/api/citation-graph.json) ↗',
+  },
+  es: {
+    title: 'Grafo Interactivo de los 7 Códigos Fiscales Franceses (13.050 referencias verificadas en Lean 4)',
+    metaDesc: 'Explora visualmente 13.050 referencias cruzadas verificadas en Lean 4 entre los 7 códigos fiscales franceses (CGI, LPF, CIBS), destacando enlaces rotos o derogados.',
+    trust: '6.235 artículos · 13.050 referencias (Lean 4) · API /api/citation-graph.json',
+    h1: 'Grafo de citas de los 7 códigos fiscales',
+    lead: 'Explora la red de dependencias del derecho fiscal francés: haz clic en cualquier artículo para ver quién lo cita, a qué remite y qué referencias están rotas.',
+    ctaBugs: 'Catálogo de anomalías →',
+    ctaApi: 'API JSON (/api/citation-graph.json) ↗',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="gr-hero">
+    <div class="gr-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="gr-actions">
+      <a href={localePath(lang, '/bugs')} class="btn btn-primary">{copy.ctaBugs}</a>
+      <a href="/api/citation-graph.json" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{copy.ctaApi}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <TaxCitationGraph lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .gr-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .gr-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .gr-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .gr-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .gr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

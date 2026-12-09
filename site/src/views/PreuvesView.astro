@@ -64,6 +64,21 @@ const copy = {
   <div style="margin-top:18px;">
     <LeanProofExplorer lang={lang} client:load />
   </div>
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Dataset',
+      name: `impots.dev Formal Lean 4 Tax Proofs (${allProofs.totalTheorems} Theorems, 0 sorry)`,
+      description: copy.metaDesc,
+      url: 'https://impots.dev/preuves/',
+      license: 'https://opensource.org/licenses/MIT',
+      distribution: [
+        { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: 'https://impots.dev/api/all-proofs.json' },
+      ],
+    })}
+  />
 </Layout>
 
 <style>

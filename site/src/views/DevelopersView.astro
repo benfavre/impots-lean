@@ -1,0 +1,87 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DeveloperPortal from '../components/DeveloperPortal.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Portail Développeurs, Open Data & IA — APIs JSON CORS, OpenAPI 3.1, /llms.txt & Widgets Embed',
+    metaDesc: 'Accédez gratuitement aux données fiscales vérifiées en Lean 4 (455 théorèmes, 0 sorry) via nos 6 APIs JSON CORS, la spécification OpenAPI 3.1, /llms.txt et nos widgets iframe intégrables sans traceur.',
+    trust: '6 endpoints JSON CORS * · OpenAPI 3.1 · /llms.txt · 4 widgets /embed/* · Licence MIT',
+    h1: 'Portail Développeurs, Open Data & IA',
+    lead: 'Intégrez nos barèmes 2026 vérifiés en Lean 4, nos 100 pays mondiaux, nos 15 conventions fiscales et notre graphe des 13 050 renvois du CGI dans vos applications, articles de presse, notebooks ou agents IA — sans clé API ni traceur.',
+    ctaProofs: 'Explorer les 455 preuves Lean 4 →',
+    ctaGithub: 'Dépôt GitHub MIT ↗',
+  },
+  en: {
+    title: 'Developers, Open Data & AI Portal — Public CORS JSON APIs, OpenAPI 3.1, /llms.txt & Embeds',
+    metaDesc: 'Consume Lean-4-verified French & global tax data (455 theorems, 0 sorry) via 6 free CORS JSON APIs, OpenAPI 3.1 spec, /llms.txt, and zero-tracker chromeless iframe widgets.',
+    trust: '6 CORS JSON endpoints · OpenAPI 3.1 · /llms.txt · 4 chromeless /embed/* widgets · MIT License',
+    h1: 'Developers, Open Data & AI Portal',
+    lead: 'Embed our Lean-4-verified 2026 French tax schedules, 100 country models, 15 bilateral treaties, and 13,050-edge tax code graph directly into your apps, newsrooms, notebooks, or AI tools — zero auth, zero trackers.',
+    ctaProofs: 'Explore all 455 Lean 4 Proofs →',
+    ctaGithub: 'MIT GitHub Repository ↗',
+  },
+  de: {
+    title: 'Entwickler- & Open-Data-Portal — CORS-JSON-APIs, OpenAPI 3.1, /llms.txt & Widgets',
+    metaDesc: 'Kostenlose CORS-JSON-APIs, OpenAPI 3.1, /llms.txt und einbettbare iframe-Widgets für 455 Lean-4-verifizierte Steuerbeweise und 100 Länder.',
+    trust: '6 CORS-JSON-APIs · OpenAPI 3.1 · /llms.txt · 4 /embed/* Widgets · MIT',
+    h1: 'Entwickler-, Open-Data- & KI-Portal',
+    lead: 'Nutzen Sie unsere in Lean 4 verifizierten Steuerdaten, 100 Länder und 15 DBA direkt per JSON-API oder als einbettbares Widget.',
+    ctaProofs: 'Alle 455 Lean-4-Beweise →',
+    ctaGithub: 'GitHub Repository (MIT) ↗',
+  },
+  es: {
+    title: 'Portal de Desarrolladores, Open Data e IA — APIs JSON CORS, OpenAPI 3.1, /llms.txt y Widgets',
+    metaDesc: 'APIs JSON abiertas con CORS *, OpenAPI 3.1, /llms.txt y widgets iframe incrustables con datos fiscales verificados en Lean 4 (455 teoremas).',
+    trust: '6 APIs JSON CORS * · OpenAPI 3.1 · /llms.txt · 4 widgets /embed/* · MIT',
+    h1: 'Portal de Desarrolladores, Open Data e IA',
+    lead: 'Integra nuestros baremos 2026 verificados en Lean 4, 100 países y 15 convenios en tus aplicaciones, medios o agentes de IA sin clave API.',
+    ctaProofs: 'Explorar las 455 pruebas Lean 4 →',
+    ctaGithub: 'Repositorio GitHub MIT ↗',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="dv-hero">
+    <div class="dv-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="dv-actions">
+      <a href={localePath(lang, '/preuves')} class="btn btn-primary">{copy.ctaProofs}</a>
+      <a href="https://github.com/benfavre/impots-lean" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{copy.ctaGithub}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <DeveloperPortal lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .dv-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .dv-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .dv-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .dv-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .dv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

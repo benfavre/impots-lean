@@ -1,0 +1,87 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RealEstateComparator from '../components/RealEstateComparator.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Comparateur Fiscalité Immobilière 2026 — Location Nue vs LMNP (CGI 150 VB III) vs SCI à l’IS',
+    metaDesc: 'Comparez sur 3 à 30 ans la rentabilité fiscale complète (loyers + plus-value à la revente) de la Location Nue (17,2 % PS), du LMNP Réel avec réintégration des amortissements CGI 150 VB III (18,6 % PS) et de la SCI à l’IS — prouvé en Lean 4.',
+    trust: 'LF 2025/2026 CGI 150 VB III · LFSS 2026 (17,2 % vs 18,6 %) · 7 théorèmes Lean 4 (0 sorry)',
+    h1: 'Comparateur Immobilier Locatif 2026 : Nu vs LMNP vs SCI IS',
+    lead: 'Mesurez l’impact exact des réformes 2025/2026 (réintégration des amortissements LMNP dans la plus-value de revente, divergence 17,2 % vs 18,6 % de prélèvements sociaux et absence d’abattement 22/30 ans en SCI à l’IS).',
+    ctaDmto: 'Frais de notaire (DMTO 2026) →',
+    ctaParcours: 'Acheter vs Louer sa RP →',
+  },
+  en: {
+    title: '2026 French Real-Estate Tax Comparator — Unfurnished vs LMNP (CGI 150 VB III) vs SCI Corporate Tax',
+    metaDesc: 'Compare 3–30 year French rental tax outcomes verified in Lean 4: Unfurnished (17.2% PS), LMNP Actual Depreciation with 2025/2026 CGI 150 VB III resale recapture (18.6% PS), and SCI Corporate Tax (IS).',
+    trust: 'LF 2025/2026 CGI 150 VB III · LFSS 2026 (17.2% vs 18.6%) · 7 Lean 4 proofs (0 sorry)',
+    h1: '2026 French Rental Real-Estate Comparator',
+    lead: 'Model the full rental + resale tax lifecycle across Unfurnished, LMNP Depreciation (including the 2025/2026 amortization recapture rule on resale), and SCI à l’IS — verified in Lean 4.',
+    ctaDmto: '2026 Notary Fees (DMTO) →',
+    ctaParcours: 'Buy vs Rent Primary Home →',
+  },
+  de: {
+    title: 'Immobiliensteuer-Vergleich Frankreich 2026 — Unmöbliert vs. LMNP (CGI 150 VB III) vs. SCI-IS',
+    metaDesc: 'Vergleichen Sie über 3–30 Jahre Mieteinnahmen & Verkaufsgewinn in Frankreich: Unmöbliert (17,2 % PS), LMNP (18,6 % PS + Abschreibungs-Nachversteuerung) und SCI-IS.',
+    trust: 'CGI 150 VB III · LFSS 2026 (17,2 % vs. 18,6 %) · 7 Lean-4-Beweise',
+    h1: 'Immobiliensteuer-Vergleich Frankreich 2026',
+    lead: 'Berechnen Sie die gesamte Steuerlast aus Miete und Verkauf für unmöblierte Vermietung, LMNP-Abschreibung und SCI à l’IS.',
+    ctaDmto: 'Notarkosten DMTO 2026 →',
+    ctaParcours: 'Kaufen vs. Mieten →',
+  },
+  es: {
+    title: 'Comparador Fiscal Inmobiliario Francia 2026 — Alquiler Libre vs LMNP (CGI 150 VB III) vs SCI IS',
+    metaDesc: 'Compara a 3–30 años alquiler y plusvalía de venta en Francia: alquiler sin amueblar (17,2 % PS), LMNP con reintegración CGI 150 VB III (18,6 % PS) y SCI IS.',
+    trust: 'CGI 150 VB III · LFSS 2026 · 7 teoremas Lean 4 (0 sorry)',
+    h1: 'Comparador Inmobiliario Francia 2026: Libre vs LMNP vs SCI IS',
+    lead: 'Calcula el impacto exacto de las reformas 2025/2026 sobre alquiler y venta entre alquiler sin amueblar, LMNP real y SCI en IS.',
+    ctaDmto: 'Gastos de notaría DMTO 2026 →',
+    ctaParcours: 'Comprar vs Alquilar →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="im-hero">
+    <div class="im-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="im-actions">
+      <a href={localePath(lang, '/simulateur/frais-de-notaire-dmto')} class="btn btn-primary">{copy.ctaDmto}</a>
+      <a href={localePath(lang, '/parcours')} class="btn btn-ghost">{copy.ctaParcours}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <RealEstateComparator lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .im-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .im-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .im-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .im-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .im-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

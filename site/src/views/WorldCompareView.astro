@@ -76,6 +76,22 @@ const copy = {
   </header>
 
   <WorldCompareExplorer lang={lang} client:load />
+
+  <script
+    type="application/ld+json"
+    set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Dataset',
+      name: 'impots.dev World Tax & Inequality Benchmarks (211 Countries / 100 Lean 4 Models)',
+      description: copy.metaDesc,
+      url: 'https://impots.dev/monde/',
+      license: 'https://opensource.org/licenses/MIT',
+      distribution: [
+        { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: 'https://impots.dev/api/world-summary.json' },
+        { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: 'https://impots.dev/api/lean-proofs.json' },
+      ],
+    })}
+  />
 </Layout>
 
 <style>

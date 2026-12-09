@@ -1,0 +1,39 @@
+# impots.dev — French & World Tax Law Formally Verified in Lean 4
+
+> Open-source, 100% client-side (0 server data collection) French and international tax platform backed by 455 kernel-verified Lean 4.33.1 theorems (0 `sorry`). Covers all 23 French 2026 tax domains (LF 2026 & LFSS 2026), 100 Lean-4-verified countries (100% EU-27, OECD, G20, GCC), 211 World Bank benchmarks, 15 French bilateral tax treaties, and 13,050 verified cross-references across all 7 French tax codes.
+
+## Core Tools & Interactive Pages
+- [Homepage](https://impots.dev/): Overview, 2026 French benchmarks, and direct access to all tools.
+- [23 French 2026 Tax Simulators](https://impots.dev/simulateurs/): Exact cent-accurate calculators for IR, Salaire Brut/Net & RGDU, PFU 31.4% vs Barème, CDHR 20%, Crypto, IFI, DMTO Notary Fees, LMNP, Assurance-Vie, Succession, PER, BSPCE, SASU/EURL, IS, TVA, CFE, Malus, LPF.
+- [Full-Page 2026 Cockpit](https://impots.dev/cockpit/): Complete personal synthesis, 12 claimable public benefits (CAF/DGFiP/ANAH), succession & tax optimization, PDF report, encrypted share links.
+- [2026 Payslip X-Ray](https://impots.dev/fiche-de-paie/): Line-by-line French Bulletin de Paie decoder (CSG déductible vs non-déductible, Net Social, PAS, Superbrut).
+- [Real-Estate Tax Comparator](https://impots.dev/immobilier/): Location Nue (17.2% PS) vs LMNP Réel (18.6% PS + CGI 150 VB III resale recapture) vs SCI à l'IS.
+- [Personal 2026 Civic Tax Receipt](https://impots.dev/budget/): Where every euro of your French taxes goes across 10 official LFI/PLFSS 2026 missions.
+- [10–25 Year Wealth Planner](https://impots.dev/parcours/): PEA vs CTO vs PER vs Assurance-Vie, Buy vs Rent (DMTO 2026), and 5-year abroad stint.
+
+## International & Comparative Tax
+- [Europe & World 3D Tax Globe (211 Countries / 100 Lean 4 Models)](https://impots.dev/monde/): Historical 2000–2024 3D globe, PPP salary comparison, inequality & formal proofs.
+- [Expatriation & Cross-Border Commuter Simulator](https://impots.dev/expatriation/): Net salary, PPP, crypto/equity CGT, wealth tax, France Exit Tax (CGI 167 bis), and estate tax across 100 countries.
+- [15 Flagship Bilateral Tax Treaties Matrix](https://impots.dev/traites/): Dividend WHT, OECD Art. 23B credit calculator, pensions, and commuter telework caps.
+- [Global Founder & Holding Comparator (12 Hubs)](https://impots.dev/entreprises/): France SASU & Holding Mère-Fille (CGI 145) vs Estonia OÜ, Switzerland Zug, Singapore, Dubai, UK, US, Germany, Spain, Ireland, Portugal.
+- [Counterfactual Tax Reform Sandbox](https://impots.dev/reforme/): Apply any of 100 countries onto France or build a custom 2026 French schedule across SMIC → Top 1%.
+
+## Formal Legal Audit & Open Data APIs
+- [Unified 455 Lean 4 Proofs Explorer](https://impots.dev/preuves/)
+- [7-Code French Tax Citation Graph (13,050 edges)](https://impots.dev/graphe/)
+- [Legal Defects & Git Blame](https://impots.dev/bugs/) · [BOFiP Doctrine Audit](https://impots.dev/bofip/) · [PLF 2027 Linter & Personal Impact](https://impots.dev/plf/)
+- [Developer Portal & Embeds](https://impots.dev/developers/)
+- OpenAPI 3.1 Spec: `https://impots.dev/api/openapi.json`
+- Public CORS JSON APIs:
+  - `https://impots.dev/api/france-2026.json`
+  - `https://impots.dev/api/world-summary.json`
+  - `https://impots.dev/api/lean-proofs.json`
+  - `https://impots.dev/api/treaties.json`
+  - `https://impots.dev/api/all-proofs.json`
+  - `https://impots.dev/api/citation-graph.json`
+
+## Embeddable Chromeless Widgets (`frame-ancestors *`)
+- `https://impots.dev/embed/monde/`
+- `https://impots.dev/embed/reforme/`
+- `https://impots.dev/embed/traites/`
+- `https://impots.dev/embed/entreprises/`

@@ -41,4 +41,5 @@ import ImpotsLean.World.TaxOptimizationAndArbitrage
 import ImpotsLean.World.BilateralTreaties
 import ImpotsLean.World.CorporateExtraction
 import ImpotsLean.World.WealthCompounding
+import ImpotsLean.World.RealEstateRegimes
 import ImpotsLean.World.Registry

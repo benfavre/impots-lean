@@ -1,0 +1,87 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PayslipXray from '../components/PayslipXray.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Radiographie de ma Fiche de Paie 2026 — Brut, CSG, Net Social, Net Imposable, PAS & Superbrut',
+    metaDesc: 'Décryptez ligne par ligne votre bulletin de paie français 2026 (100 % local, 0 upload) : retraite CNAV & Agirc-Arrco, CSG déductible vs non-déductible, Montant Net Social, Net Imposable, prélèvement à la source (PAS) et allègement RGDU employeur.',
+    trust: 'Noyau Lean 4 Salaire & RGDU 2026 (CSS L241-13) · PASS 48 060 € · 100 % local (0 envoi)',
+    h1: 'Radiographie de ma fiche de paie 2026',
+    lead: 'Comprenez enfin chaque ligne de votre bulletin de paie : pourquoi le Net Imposable dépasse le Net avant impôt (CSG non-déductible), combien coûte votre poste à l’employeur (Superbrut + RGDU) et quel taux de prélèvement à la source s’applique.',
+    ctaBudget: 'Où vont ces cotisations & impôts ? →',
+    ctaCockpit: 'Ouvrir mon bilan complet (/cockpit) →',
+  },
+  en: {
+    title: '2026 French Payslip (Bulletin de Paie) X-Ray — Gross, CSG, Net Social, Taxable Net, PAS & Employer Cost',
+    metaDesc: 'Decode every line of a 2026 French payslip 100% locally in your browser: CNAV & Agirc-Arrco pensions, deductible vs non-deductible CSG, Montant Net Social, Net Imposable, PAS withholding, and employer RGDU relief.',
+    trust: 'Lean 4 2026 Salary & RGDU Kernel (CSS L241-13) · 2026 PASS €48,060 · 100% client-side',
+    h1: '2026 French Payslip X-Ray',
+    lead: 'Understand every single line of a French Bulletin de Paie: why Net Imposable exceeds Net Before Tax (non-deductible CSG), what your job actually costs your employer (Superbrut + RGDU), and your exact PAS tax rate.',
+    ctaBudget: 'Where do these taxes go? →',
+    ctaCockpit: 'Open my 2026 Cockpit →',
+  },
+  de: {
+    title: 'Französische Gehaltsabrechnung (Bulletin de Paie) 2026 — Zeile für Zeile erklärt',
+    metaDesc: 'Entschlüsseln Sie jede Zeile einer französischen Gehaltsabrechnung 2026 (100 % lokal): CNAV, Agirc-Arrco, CSG/CRDS, Net Imposable, Quellensteuer PAS und Arbeitgeberkosten.',
+    trust: 'Lean-4-Kern Gehalt & RGDU 2026 · PASS 48.060 € · 100 % lokal',
+    h1: 'Französische Gehaltsabrechnung 2026 im Röntgenblick',
+    lead: 'Verstehen Sie jede Zeile Ihres Bulletin de Paie: warum Net Imposable höher ist als Netto vor Steuer, wie hoch die echten Arbeitgeberkosten sind und wie Ihr PAS-Satz entsteht.',
+    ctaBudget: 'Wohin fließen diese Steuern? →',
+    ctaCockpit: 'Mein Cockpit 2026 öffnen →',
+  },
+  es: {
+    title: 'Radiografía de la Nómina Francesa 2026 (Bulletin de Paie) — Bruto, CSG, Neto Imponible y PAS',
+    metaDesc: 'Descifra línea por línea una nómina francesa 2026 de forma 100 % local: pensiones CNAV y Agirc-Arrco, CSG deducible y no deducible, Neto Social, Neto Imponible y retención PAS.',
+    trust: 'Núcleo Lean 4 Salario 2026 (CSS L241-13) · PASS 48.060 € · 100 % local',
+    h1: 'Radiografía de mi nómina francesa 2026',
+    lead: 'Entiende al detalle cada línea de tu Bulletin de Paie: por qué el Neto Imponible supera al Neto antes de IR, cuánto cuesta tu puesto a la empresa y tu retención PAS exacta.',
+    ctaBudget: '¿A dónde van estos impuestos? →',
+    ctaCockpit: 'Abrir Mi Cockpit 2026 →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="px-hero">
+    <div class="px-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="px-actions">
+      <a href={localePath(lang, '/budget')} class="btn btn-primary">{copy.ctaBudget}</a>
+      <a href={localePath(lang, '/cockpit')} class="btn btn-ghost">{copy.ctaCockpit}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <PayslipXray lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .px-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .px-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .px-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .px-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .px-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

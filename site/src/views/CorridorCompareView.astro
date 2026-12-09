@@ -70,7 +70,17 @@ const metaDesc = L(
 );
 ---
 
-<Layout title={title} lang={lang} description={metaDesc}>
+<Layout
+  title={title}
+  lang={lang}
+  description={metaDesc}
+  langUrls={{
+    fr: corridorPagePath(peer, 'fr') ?? localePath('fr', '/monde'),
+    en: corridorPagePath(peer, 'en') ?? localePath('en', '/monde'),
+    de: corridorPagePath(peer, 'de') ?? localePath('de', '/monde'),
+    es: corridorPagePath(peer, 'es') ?? localePath('es', '/monde'),
+  }}
+>
   <nav class="cc-crumb" aria-label="Breadcrumb">
     <a href={localePath(lang, '/')}>{L('Accueil', 'Home', 'Start', 'Inicio')}</a> /
     <a href={localePath(lang, '/monde')}>{L('Monde', 'World', 'Welt', 'Mundo')}</a> /

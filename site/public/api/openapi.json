@@ -1,0 +1,53 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "impots.dev Open Tax & Lean 4 Verification API",
+    "version": "1.0.0",
+    "description": "Free, CORS-enabled, static JSON open-data feeds formally verified in Lean 4.33.1 (455 theorems, 0 sorry): 2026 French tax parameters (LF 2026 & LFSS 2026), 100 Lean-4-verified countries & 211 World Bank benchmarks, 15 French bilateral tax treaties, and the 13,050-edge French tax code citation graph.",
+    "license": {
+      "name": "MIT",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/LICENSE"
+    }
+  },
+  "servers": [
+    { "url": "https://impots.dev" }
+  ],
+  "paths": {
+    "/api/france-2026.json": {
+      "get": {
+        "summary": "2026 French statutory tax parameters (LF 2026 + LFSS 2026)",
+        "responses": { "200": { "description": "JSON summary of 2026 brackets, PFU 31.4%, PASS €48,060, IFI, DMTO & SMIC" } }
+      }
+    },
+    "/api/world-summary.json": {
+      "get": {
+        "summary": "211 World Bank countries & 100 Lean-4-verified tax systems",
+        "responses": { "200": { "description": "Full world benchmark dataset with PIT brackets, SS rates, VAT, CIT, CGT, Gini & PPP" } }
+      }
+    },
+    "/api/lean-proofs.json": {
+      "get": {
+        "summary": "100-country Lean 4 proof registry with official government statute URLs",
+        "responses": { "200": { "description": "100 countries + 135 international Lean 4 theorems + official statutory references" } }
+      }
+    },
+    "/api/treaties.json": {
+      "get": {
+        "summary": "France's 15 flagship bilateral tax treaties (OECD Art. 10/11/12/23B)",
+        "responses": { "200": { "description": "15 bilateral treaties with WHT caps, telework limits, pension rules & Lean 4 links" } }
+      }
+    },
+    "/api/all-proofs.json": {
+      "get": {
+        "summary": "Complete searchable catalog of all 455 Lean 4 theorems (0 sorry)",
+        "responses": { "200": { "description": "Every theorem across CGI/CSS/LPF, 100 countries, treaties, corporate & real estate" } }
+      }
+    },
+    "/api/citation-graph.json": {
+      "get": {
+        "summary": "7-code French tax law citation graph (6,235 nodes, 13,050 verified edges)",
+        "responses": { "200": { "description": "425 indexed hub & defect articles with inbound/outbound adjacency and proven defects" } }
+      }
+    }
+  }
+}

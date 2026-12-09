@@ -1,13 +1,13 @@
 {
   "apiVersion": "1.0",
   "leanToolchain": "Lean 4.33.1",
-  "totalTheorems": 448,
+  "totalTheorems": 455,
   "sorryCount": 0,
   "groupCounts": {
     "Checks": 135,
     "Core": 2,
     "Rules": 176,
-    "World": 135
+    "World": 142
   },
   "theorems": [
     {
@@ -5274,6 +5274,97 @@
       "doc": "",
       "signature": "theorem global_non_eu_all_well_formed : globalNonEUModels.all CountryModel.isWellFormedBool = true",
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L701"
+    },
+    {
+      "name": "lfss_2026_lmnp_ps_exceeds_foncier_by_140_bps",
+      "kind": "theorem",
+      "group": "World",
+      "categoryFr": "International (100 pays & Traités)",
+      "categoryEn": "International (100 Countries & Treaties)",
+      "module": "RealEstateRegimes",
+      "file": "World/RealEstateRegimes.lean",
+      "line": 74,
+      "doc": "Theorem 1: LFSS 2026 social-levy divergence: LMNP pays 140 bps (+1.4 pts) more PS than unfurnished rental.",
+      "signature": "theorem lfss_2026_lmnp_ps_exceeds_foncier_by_140_bps : psLmnpBps - psFoncierBps = 140",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L74"
+    },
+    {
+      "name": "lmnp_micro_beats_nu_micro_at_14k_30tmi",
+      "kind": "theorem",
+      "group": "World",
+      "categoryFr": "International (100 pays & Traités)",
+      "categoryEn": "International (100 Countries & Treaties)",
+      "module": "RealEstateRegimes",
+      "file": "World/RealEstateRegimes.lean",
+      "line": 80,
+      "doc": "Theorem 2: At €14,000 annual rent and 30% TMI, LMNP Micro-BIC (€3,402) still beats Micro-Foncier (€4,625) by €1,223/yr despite the +1.4 pt LFSS 2026 PS hike.",
+      "signature": "theorem lmnp_micro_beats_nu_micro_at_14k_30tmi : taxNuMicro 14000 3000 = 4625 ∧ taxLmnpMicro 14000 3000 = 3402 ∧ taxNuMicro 14000 3000 - taxLmnpMicro 14000 3000 = 1223",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L80"
+    },
+    {
+      "name": "lmnp_reel_full_depreciation_shield_zero_annual_tax",
+      "kind": "theorem",
+      "group": "World",
+      "categoryFr": "International (100 pays & Traités)",
+      "categoryEn": "International (100 Countries & Treaties)",
+      "module": "RealEstateRegimes",
+      "file": "World/RealEstateRegimes.lean",
+      "line": 87,
+      "doc": "Theorem 3: LMNP Réel with €8,000 depreciation + €6,000 charges fully shields €14,000 rent to €0 annual tax.",
+      "signature": "theorem lmnp_reel_full_depreciation_shield_zero_annual_tax : taxLmnpReel 14000 6000 8000 3000 = 0",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L87"
+    },
+    {
+      "name": "cgi_150_vb_iii_reintegration_exact_penalty_yr10",
+      "kind": "theorem",
+      "group": "World",
+      "categoryFr": "International (100 pays & Traités)",
+      "categoryEn": "International (100 Countries & Treaties)",
+      "module": "RealEstateRegimes",
+      "file": "World/RealEstateRegimes.lean",
+      "line": 93,
+      "doc": "Theorem 4: CGI Art. 150 VB III (LF 2025/2026) LMNP amortization reintegration adds exactly €11,632 of extra resale capital-gains tax at year 10 on €40,000 cumulative depreciation (with €50,000 raw gain).",
+      "signature": "theorem cgi_150_vb_iii_reintegration_exact_penalty_yr10 : privateResaleTax 50000 0 10 = 14540 ∧ privateResaleTax 50000 40000 10 = 26172 ∧ privateResaleTax 50000 40000 10 - privateResaleTa…",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L93"
+    },
+    {
+      "name": "private_resale_30_years_exact_zero",
+      "kind": "theorem",
+      "group": "World",
+      "categoryFr": "International (100 pays & Traités)",
+      "categoryEn": "International (100 Countries & Treaties)",
+      "module": "RealEstateRegimes",
+      "file": "World/RealEstateRegimes.lean",
+      "line": 101,
+      "doc": "Theorem 5: After 30 years of holding, private real-estate resale tax (including LMNP reintegration) drops to exactly €0 (full IR + PS exemption under CGI 150 VC).",
+      "signature": "theorem private_resale_30_years_exact_zero (rawGain amort : Nat) : privateResaleTax rawGain amort 30 = 0",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L101"
+    },
+    {
+      "name": "sci_is_no_30yr_exemption_exact_50750",
+      "kind": "theorem",
+      "group": "World",
+      "categoryFr": "International (100 pays & Traités)",
+      "categoryEn": "International (100 Countries & Treaties)",
+      "module": "RealEstateRegimes",
+      "file": "World/RealEstateRegimes.lean",
+      "line": 107,
+      "doc": "Theorem 6: By contrast, SCI à l'IS never gets the 30-year holding abatement: on €100k raw gain + €120k depreciation, SCI à l'IS still pays €50,750 corporate tax at year 30 (while private LMNP/Nu pays €0).",
+      "signature": "theorem sci_is_no_30yr_exemption_exact_50750 : sciIsResaleTax 100000 120000 = 50750 ∧ privateResaleTax 100000 120000 30 = 0",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L107"
+    },
+    {
+      "name": "lmnp_reel_zero_tax_when_shielded",
+      "kind": "theorem",
+      "group": "World",
+      "categoryFr": "International (100 pays & Traités)",
+      "categoryEn": "International (100 Countries & Treaties)",
+      "module": "RealEstateRegimes",
+      "file": "World/RealEstateRegimes.lean",
+      "line": 114,
+      "doc": "Theorem 7: For any rent and TMI, LMNP Réel with amortization never pays more annual tax than Location Nue Réel when charges + amortization reduce LMNP taxable income to 0.",
+      "signature": "theorem lmnp_reel_zero_tax_when_shielded (rent charges amort tmi : Nat) (h : rent ≤ charges + amort) : taxLmnpReel rent charges amort tmi = 0",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L114"
     },
     {
       "name": "world_registry_exact_100",

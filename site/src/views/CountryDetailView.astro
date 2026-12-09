@@ -62,7 +62,17 @@ const metaDesc = L(
 );
 ---
 
-<Layout title={title} lang={lang} description={metaDesc}>
+<Layout
+  title={title}
+  lang={lang}
+  description={metaDesc}
+  langUrls={{
+    fr: countryPagePath(country, 'fr'),
+    en: countryPagePath(country, 'en'),
+    de: countryPagePath(country, 'de'),
+    es: countryPagePath(country, 'es'),
+  }}
+>
   <nav class="cd-crumb" aria-label="Breadcrumb">
     <a href={localePath(lang, '/')}>{L('Accueil', 'Home', 'Start', 'Inicio')}</a> /
     <a href={localePath(lang, '/monde')}>{L('Monde', 'World', 'Welt', 'Mundo')}</a> /

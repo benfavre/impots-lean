@@ -6,8 +6,8 @@
   "oecdCount": 38,
   "g20Count": 19,
   "gccCount": 6,
-  "theoremCount": 128,
-  "moduleCount": 15,
+  "theoremCount": 135,
+  "moduleCount": 16,
   "repoBaseUrl": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World",
   "institutionalSources": [
     {
@@ -2474,6 +2474,48 @@
       "file": "GlobalModels.lean",
       "line": 701,
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L701"
+    },
+    {
+      "name": "lfss_2026_lmnp_ps_exceeds_foncier_by_140_bps",
+      "file": "RealEstateRegimes.lean",
+      "line": 74,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L74"
+    },
+    {
+      "name": "lmnp_micro_beats_nu_micro_at_14k_30tmi",
+      "file": "RealEstateRegimes.lean",
+      "line": 80,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L80"
+    },
+    {
+      "name": "lmnp_reel_full_depreciation_shield_zero_annual_tax",
+      "file": "RealEstateRegimes.lean",
+      "line": 87,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L87"
+    },
+    {
+      "name": "cgi_150_vb_iii_reintegration_exact_penalty_yr10",
+      "file": "RealEstateRegimes.lean",
+      "line": 93,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L93"
+    },
+    {
+      "name": "private_resale_30_years_exact_zero",
+      "file": "RealEstateRegimes.lean",
+      "line": 101,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L101"
+    },
+    {
+      "name": "sci_is_no_30yr_exemption_exact_50750",
+      "file": "RealEstateRegimes.lean",
+      "line": 107,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L107"
+    },
+    {
+      "name": "lmnp_reel_zero_tax_when_shielded",
+      "file": "RealEstateRegimes.lean",
+      "line": 114,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/RealEstateRegimes.lean#L114"
     },
     {
       "name": "world_registry_exact_100",

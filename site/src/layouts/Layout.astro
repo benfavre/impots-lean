@@ -17,6 +17,8 @@ import ov from '../data/overview.json';
 import { LOCALES, LOCALE_NAMES, TRANSLATIONS, localePath, stripLocale, type Locale } from '../i18n/translations';
 import { SIM_UI, type SimDomain } from '../i18n/simulators';
 import { simPagePath } from '../i18n/simSlugs';
+import { getAllCorridorPaths } from '../lib/corridorSlugs';
+import { countryFlag, getCountryName } from '../lib/worldCompare';
 
 interface Props {
   title: string;
@@ -24,13 +26,19 @@ interface Props {
   description?: string;
   noindex?: boolean;
   fullApp?: boolean;
+  langUrls?: Partial<Record<Locale, string>>;
 }
 
-const { title, lang, description, noindex = false, fullApp = false } = Astro.props;
+const { title, lang, description, noindex = false, fullApp = false, langUrls } = Astro.props;
 const t = TRANSLATIONS[lang];
 const nm = t.navMeta;
 const baseRoute = stripLocale(Astro.url.pathname);
-const canonicalUrl = `https://impots.dev${localePath(lang, baseRoute)}`;
+const getLangHref = (loc: Locale): string => {
+  if (langUrls?.[loc]) return langUrls[loc]!;
+  if (baseRoute === '/404') return localePath(loc, '/');
+  return localePath(loc, baseRoute);
+};
+const canonicalUrl = `https://impots.dev${getLangHref(lang)}`;
 const metaDesc = description || t.tagline;
 const ogImage = 'https://impots.dev/og-image.png';
 
@@ -190,14 +198,36 @@ const auditSubNav: NavItem[] = [
   { route: '/plf', label: t.nav.plf, desc: nm.descPlf },
   {
     route: '/preuves',
-    label: lang === 'en' ? '448 Lean 4 Proofs' : lang === 'de' ? '448 Lean-4-Beweise' : lang === 'es' ? '448 Pruebas Lean 4' : '448 Preuves Lean 4',
+    label: lang === 'en' ? '455 Lean 4 Proofs' : lang === 'de' ? '455 Lean-4-Beweise' : lang === 'es' ? '455 Pruebas Lean 4' : '455 Preuves Lean 4',
     desc: lang === 'en'
-      ? 'Searchable index of all 448 formal theorems (0 sorry)'
+      ? 'Searchable index of all 455 formal theorems (0 sorry)'
       : lang === 'de'
-        ? 'Durchsuchbarer Katalog aller 448 formalen Theoreme (0 sorry)'
+        ? 'Durchsuchbarer Katalog aller 455 formalen Theoreme (0 sorry)'
         : lang === 'es'
-          ? 'Índice buscable de los 448 teoremas formales (0 sorry)'
-          : 'Index complet des 448 théorèmes vérifiés (0 sorry)',
+          ? 'Índice buscable de los 455 teoremas formales (0 sorry)'
+          : 'Index complet des 455 théorèmes vérifiés (0 sorry)',
+  },
+  {
+    route: '/graphe',
+    label: lang === 'en' ? '7-Code Citation Graph' : lang === 'de' ? '7-Code Zitationsgraph' : lang === 'es' ? 'Grafo 7 Códigos' : 'Graphe 7 Codes (13 050)',
+    desc: lang === 'en'
+      ? 'Interactive dependency map of 6,235 articles & 13,050 cross-refs'
+      : lang === 'de'
+        ? 'Interaktive Verweiskarte für 6.235 Artikel & 13.050 Querverweise'
+        : lang === 'es'
+          ? 'Mapa interactivo de 6.235 artículos y 13.050 referencias'
+          : 'Toile interactive de 6 235 articles et 13 050 renvois vérifiés',
+  },
+  {
+    route: '/developers',
+    label: lang === 'en' ? 'Developers & Open API' : lang === 'de' ? 'Entwickler & Open API' : lang === 'es' ? 'Desarrolladores y API' : 'Développeurs & Open API',
+    desc: lang === 'en'
+      ? '6 CORS JSON APIs, OpenAPI 3.1, /llms.txt & chromeless iframe embeds'
+      : lang === 'de'
+        ? '6 CORS-JSON-APIs, OpenAPI 3.1, /llms.txt & iframe-Widgets'
+        : lang === 'es'
+          ? '6 APIs JSON CORS, OpenAPI 3.1, /llms.txt y widgets iframe'
+          : '6 APIs JSON CORS, OpenAPI 3.1, /llms.txt & widgets iframe',
   },
   { route: '/sandbox', label: extraNav.sandbox, desc: extraNav.sandboxDesc },
   { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
@@ -273,6 +303,28 @@ const allPagesNav: NavItem[] = [
           ? 'PEA vs CTO vs PER, Comprar vs Alquilar y 5 años fuera'
           : 'PEA vs CTO vs PER, Acheter vs Louer (DMTO 2026) & 5 ans à l’étranger',
   },
+  {
+    route: '/fiche-de-paie',
+    label: lang === 'en' ? '2026 Payslip X-Ray' : lang === 'de' ? 'Gehaltsabrechnung 2026' : lang === 'es' ? 'Radiografía Nómina 2026' : 'Radiographie Fiche de Paie',
+    desc: lang === 'en'
+      ? 'Line-by-line French Bulletin de Paie decoder (CSG, Net Social, PAS, RGDU)'
+      : lang === 'de'
+        ? 'Zeile-für-Zeile-Analyse französischer Gehaltsabrechnungen (CSG, PAS)'
+        : lang === 'es'
+          ? 'Desglose línea por línea de nómina francesa (CSG, PAS, RGDU)'
+          : 'Décryptage ligne par ligne : CSG, Net Social, Net Imposable, PAS & RGDU',
+  },
+  {
+    route: '/immobilier',
+    label: lang === 'en' ? 'Real-Estate Comparator' : lang === 'de' ? 'Immobiliensteuer 2026' : lang === 'es' ? 'Comparador Inmobiliario' : 'Immobilier : Nu vs LMNP vs SCI',
+    desc: lang === 'en'
+      ? 'Unfurnished (17.2% PS) vs LMNP (CGI 150 VB III / 18.6% PS) vs SCI IS'
+      : lang === 'de'
+        ? 'Unmöbliert vs. LMNP (CGI 150 VB III) vs. SCI-IS über 3–30 Jahre'
+        : lang === 'es'
+          ? 'Alquiler libre vs LMNP (CGI 150 VB III) vs SCI IS a 3–30 años'
+          : 'Location Nue (17,2 %) vs LMNP (CGI 150 VB III / 18,6 %) vs SCI IS',
+  },
   { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
   ...auditSubNav,
 ];
@@ -300,12 +352,20 @@ const footerSims = footerSimIds.map((id) => ({
   href: simPagePath(id, lang),
 }));
 const quickJumpItems = {
-  pages: mobileNav.map((p) => ({
-    label: p.label,
-    meta: p.desc,
-    href: localePath(lang, p.route),
-    keywords: `${p.label} ${p.desc} ${p.route}`,
-  })),
+  pages: [
+    ...mobileNav.map((p) => ({
+      label: p.label,
+      meta: p.desc,
+      href: localePath(lang, p.route),
+      keywords: `${p.label} ${p.desc} ${p.route}`,
+    })),
+    ...getAllCorridorPaths(lang).map(({ peerSlug, country }) => ({
+      label: `🇫🇷 vs ${countryFlag(country.iso2)} France vs ${getCountryName(country, lang)}`,
+      meta: `2026 Net Salary, PPP, CGT (${country.tax?.cgt ?? 0}%), VAT (${country.tax?.vat ?? 0}%)`,
+      href: localePath(lang, `/monde/france-vs-${peerSlug}`),
+      keywords: `france vs ${country.nameFr} ${country.nameEn} ${country.iso3} ${peerSlug} expatriation`,
+    })),
+  ],
   sims: simOrder.map((id) => ({
     label: simTabs[id].label,
     meta: simTabs[id].tag,
@@ -360,10 +420,10 @@ const jsonLd = {
     <meta name="twitter:description" content={metaDesc} />
     <meta name="twitter:image" content={ogImage} />
     {!noindex && LOCALES.map((loc) => (
-      <link rel="alternate" hreflang={loc} href={`https://impots.dev${localePath(loc, baseRoute)}`} />
+      <link rel="alternate" hreflang={loc} href={`https://impots.dev${getLangHref(loc)}`} />
     ))}
     {!noindex && (
-      <link rel="alternate" hreflang="x-default" href={`https://impots.dev${localePath('fr', baseRoute)}`} />
+      <link rel="alternate" hreflang="x-default" href={`https://impots.dev${getLangHref('fr')}`} />
     )}
     {!noindex && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
@@ -607,7 +667,7 @@ const jsonLd = {
             <div class="lang-menu" id="lang-menu" role="menu" aria-label={nm.langAria} hidden>
               {LOCALES.map((loc) => (
                 <a
-                  href={localePath(loc, baseRoute)}
+                  href={getLangHref(loc)}
                   role="menuitem"
                   data-lang-link
                   class={lang === loc ? 'active' : ''}
@@ -675,7 +735,7 @@ const jsonLd = {
           <div class="lang-switch" role="group" aria-label={nm.langAria}>
             {LOCALES.map((loc) => (
               <a
-                href={localePath(loc, baseRoute)}
+                href={getLangHref(loc)}
                 data-lang-link
                 class={lang === loc ? 'active' : ''}
                 hreflang={loc}
@@ -807,7 +867,7 @@ const jsonLd = {
           <div class="footer-lang-links" role="group" aria-label={nm.langAria}>
             {LOCALES.map((loc) => (
               <a
-                href={localePath(loc, baseRoute)}
+                href={getLangHref(loc)}
                 data-lang-link
                 class={lang === loc ? 'active' : ''}
                 hreflang={loc}
