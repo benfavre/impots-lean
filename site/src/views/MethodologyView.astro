@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ov from '../data/overview.json';
+import worldLeanProofs from '../data/world_lean_proofs.json';
 import { TRANSLATIONS, fmtNum, localePath, type Locale } from '../i18n/translations';
 import { METHODOLOGY_CONTENT } from '../i18n/methodology';
 import { simPagePath } from '../i18n/simSlugs';
@@ -119,13 +120,31 @@ cd site && bun install && bun run check && bun run build`;
 
       <div class="spec-row">
         <div class="spec-row-head">
-          <span class="eyebrow eyebrow-accent">03 · Pré-législatif</span>
+          <span class="pipeline-meta">03 · Pré-législatif</span>
           <h3>{t.layer3Title.replace(/\s*:\s*$/, '')}</h3>
           <span class="pipeline-meta">{mc.layersMetric[2]}</span>
         </div>
         <div class="spec-row-body">
           <p>{t.layer3Body}</p>
           <a href={localePath(lang, '/plf')} class="section-link">{mc.layersCta[2]}</a>
+        </div>
+      </div>
+
+      <div class="spec-row">
+        <div class="spec-row-head">
+          <span class="pipeline-meta">04 · Europe &amp; Monde</span>
+          <h3>{lang === 'en' ? 'International Statutory Schedules (ImpotsLean.World)' : 'Barèmes européens et mondiaux (ImpotsLean.World)'}</h3>
+          <span class="pipeline-meta">{worldLeanProofs.countryCount} pays · {worldLeanProofs.theoremCount} théorèmes · 0 sorry</span>
+        </div>
+        <div class="spec-row-body">
+          <p>
+            {lang === 'en'
+              ? `Formal Lean 4 encoding of all 27 EU Member States + 20 major world economies (47 countries total), proving universal PIT monotonicity, marginal rate ceilings, EU VAT Directive Art. 97 compliance, and real statutory traps (UK 60% £100k taper, Germany Soli 11.9% Milderungszone, US FICA cap drop).`
+              : `Formalisation en Lean 4 des 27 États membres de l’UE et de 20 grandes économies mondiales (47 pays), prouvant la monotonie universelle, la borne marginale, la conformité à la directive TVA UE (Art. 97) et des pièges réels (taux marginal de 60 % au Royaume-Uni entre £100k et £125k, Milderungszone allemande à 11,9 %, chute FICA américaine).`}
+          </p>
+          <a href={`${localePath(lang, '/monde')}#proofs`} class="section-link">
+            {lang === 'en' ? 'Inspect all 47 Lean 4 country proofs →' : 'Inspecter les 47 preuves pays Lean 4 →'}
+          </a>
         </div>
       </div>
     </div>

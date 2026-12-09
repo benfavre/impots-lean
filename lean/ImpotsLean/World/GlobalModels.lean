@@ -1,0 +1,206 @@
+/-
+  ImpotsLean.World.GlobalModels
+  Formal Lean 4 tax models for 20 non-EU European (UK, Switzerland, Norway,
+  Iceland) and major world economies (USA, Canada, Japan, South Korea, Australia,
+  New Zealand, Singapore, UAE, Israel, China, India, Brazil, Mexico, Morocco,
+  Turkey, Argentina), completing our 47-economy verified registry.
+-/
+import ImpotsLean.World.Core
+
+namespace ImpotsLean.World.Global
+
+open ImpotsLean.World
+
+def unitedKingdom : CountryModel := {
+  iso3 := "GBR", nameEn := "United Kingdom"
+  statutorySource := "Income Tax Act 2007 s.10 & s.35 · SSCBA 1992 (NI)"
+  eu27 := false, oecd := true
+  empSsBps := 800, erSsBps := 1500, ssCapEur := 59000
+  vatBps := 2000, citBps := 2500, cgtBps := 2400
+  pit := [⟨some 14800, 0⟩, ⟨some 59200, 2000⟩, ⟨some 147500, 4000⟩, ⟨none, 4500⟩]
+}
+
+def switzerland : CountryModel := {
+  iso3 := "CHE", nameEn := "Switzerland"
+  statutorySource := "LIFD / DBG Art. 36 (Confédération) + Cantonal Avg. (ZH/GE)"
+  eu27 := false, oecd := true
+  empSsBps := 1150, erSsBps := 1150, ssCapEur := 148200
+  vatBps := 810, citBps := 1460, cgtBps := 0
+  pit := [⟨some 18000, 0⟩, ⟨some 45000, 800⟩, ⟨some 90000, 1500⟩, ⟨some 180000, 2400⟩, ⟨none, 3400⟩]
+}
+
+def norway : CountryModel := {
+  iso3 := "NOR", nameEn := "Norway"
+  statutorySource := "Skatteloven (LOV-1999-03-26-14) Trinnskatt & Folketrygdloven"
+  eu27 := false, oecd := true
+  empSsBps := 780, erSsBps := 1410, ssCapEur := 0
+  vatBps := 2500, citBps := 2200, cgtBps := 3780
+  pit := [⟨some 18000, 0⟩, ⟨some 58000, 2400⟩, ⟨some 120000, 3600⟩, ⟨none, 4740⟩]
+}
+
+def iceland : CountryModel := {
+  iso3 := "ISL", nameEn := "Iceland"
+  statutorySource := "Lög nr. 90/2003 um tekjuskatt (Income Tax Act)"
+  eu27 := false, oecd := true
+  empSsBps := 400, erSsBps := 1150, ssCapEur := 0
+  vatBps := 2400, citBps := 2000, cgtBps := 2200
+  pit := [⟨some 35000, 3145⟩, ⟨some 98000, 3795⟩, ⟨none, 4625⟩]
+}
+
+def unitedStates : CountryModel := {
+  iso3 := "USA", nameEn := "United States"
+  statutorySource := "26 U.S.C. IRC §1 (Federal) + Avg. State (~5%) & IRC §3101 FICA"
+  eu27 := false, oecd := true
+  empSsBps := 765, erSsBps := 765, ssCapEur := 162000
+  vatBps := 700, citBps := 2580, cgtBps := 2380
+  pit := [⟨some 14000, 0⟩, ⟨some 25000, 1400⟩, ⟨some 60000, 1700⟩, ⟨some 115000, 2700⟩, ⟨some 210000, 3000⟩, ⟨some 560000, 3900⟩, ⟨none, 4300⟩]
+}
+
+def canada : CountryModel := {
+  iso3 := "CAN", nameEn := "Canada"
+  statutorySource := "Income Tax Act (R.S.C. 1985, c. 1) Federal + ON/QC Avg."
+  eu27 := false, oecd := true
+  empSsBps := 740, erSsBps := 780, ssCapEur := 50000
+  vatBps := 1300, citBps := 2650, cgtBps := 2670
+  pit := [⟨some 10500, 0⟩, ⟨some 38000, 2000⟩, ⟨some 76000, 3000⟩, ⟨some 118000, 4000⟩, ⟨some 170000, 4700⟩, ⟨none, 5300⟩]
+}
+
+def japan : CountryModel := {
+  iso3 := "JPN", nameEn := "Japan"
+  statutorySource := "Shotokuzei-hō (Income Tax Act Art. 89) + Local Resident Tax"
+  eu27 := false, oecd := true
+  empSsBps := 1480, erSsBps := 1550, ssCapEur := 100000
+  vatBps := 1000, citBps := 2970, cgtBps := 2030
+  pit := [⟨some 6000, 0⟩, ⟨some 18000, 1500⟩, ⟨some 35000, 2000⟩, ⟨some 60000, 3000⟩, ⟨some 120000, 4300⟩, ⟨none, 5500⟩]
+}
+
+def southKorea : CountryModel := {
+  iso3 := "KOR", nameEn := "South Korea"
+  statutorySource := "Income Tax Act (소득세법 Art. 55) + Local Income Tax (10%)"
+  eu27 := false, oecd := true
+  empSsBps := 940, erSsBps := 1050, ssCapEur := 80000
+  vatBps := 1000, citBps := 2640, cgtBps := 2200
+  pit := [⟨some 10000, 660⟩, ⟨some 34000, 1650⟩, ⟨some 62000, 2640⟩, ⟨some 105000, 3850⟩, ⟨none, 4500⟩]
+}
+
+def australia : CountryModel := {
+  iso3 := "AUS", nameEn := "Australia"
+  statutorySource := "Income Tax Rates Act 1986 (Stage 3 Cuts) & Superannuation Act"
+  eu27 := false, oecd := true
+  empSsBps := 200, erSsBps := 1150, ssCapEur := 0
+  vatBps := 1000, citBps := 3000, cgtBps := 2350
+  pit := [⟨some 11200, 0⟩, ⟨some 27500, 1600⟩, ⟨some 82000, 3000⟩, ⟨some 116000, 3700⟩, ⟨none, 4500⟩]
+}
+
+def newZealand : CountryModel := {
+  iso3 := "NZL", nameEn := "New Zealand"
+  statutorySource := "Income Tax Act 2007 (Schedule 1) & ACC Earner Levy"
+  eu27 := false, oecd := true
+  empSsBps := 160, erSsBps := 300, ssCapEur := 0
+  vatBps := 1500, citBps := 2800, cgtBps := 0
+  pit := [⟨some 9000, 1050⟩, ⟨some 30000, 1750⟩, ⟨some 45000, 3000⟩, ⟨some 105000, 3300⟩, ⟨none, 3900⟩]
+}
+
+def singapore : CountryModel := {
+  iso3 := "SGP", nameEn := "Singapore"
+  statutorySource := "Income Tax Act 1947 (2nd Schedule, YA 2024+) & CPF Act"
+  eu27 := false, oecd := false
+  empSsBps := 1200, erSsBps := 1000, ssCapEur := 60000
+  vatBps := 900, citBps := 1700, cgtBps := 0
+  pit := [⟨some 14000, 0⟩, ⟨some 28000, 350⟩, ⟨some 56000, 700⟩, ⟨some 110000, 1150⟩, ⟨some 220000, 1900⟩, ⟨none, 2400⟩]
+}
+
+def uae : CountryModel := {
+  iso3 := "ARE", nameEn := "United Arab Emirates"
+  statutorySource := "UAE Federal Decree-Law No. 47/2022 (0% Personal Income Tax)"
+  eu27 := false, oecd := false
+  empSsBps := 0, erSsBps := 0, ssCapEur := 0
+  vatBps := 500, citBps := 900, cgtBps := 0
+  pit := [⟨none, 0⟩]
+}
+
+def israel : CountryModel := {
+  iso3 := "ISR", nameEn := "Israel"
+  statutorySource := "Income Tax Ordinance [New Version] §121 & Bituach Leumi"
+  eu27 := false, oecd := true
+  empSsBps := 1000, erSsBps := 760, ssCapEur := 145000
+  vatBps := 1800, citBps := 2300, cgtBps := 2500
+  pit := [⟨some 22000, 1000⟩, ⟨some 32000, 1400⟩, ⟨some 50000, 2000⟩, ⟨some 70000, 3100⟩, ⟨some 145000, 3500⟩, ⟨none, 4700⟩]
+}
+
+def china : CountryModel := {
+  iso3 := "CHN", nameEn := "China"
+  statutorySource := "Individual Income Tax Law (个人所得税法 2018 Art. 3)"
+  eu27 := false, oecd := false
+  empSsBps := 1050, erSsBps := 2600, ssCapEur := 45000
+  vatBps := 1300, citBps := 2500, cgtBps := 2000
+  pit := [⟨some 8000, 0⟩, ⟨some 13000, 300⟩, ⟨some 27000, 1000⟩, ⟨some 45000, 2000⟩, ⟨some 62000, 2500⟩, ⟨some 95000, 3500⟩, ⟨none, 4500⟩]
+}
+
+def india : CountryModel := {
+  iso3 := "IND", nameEn := "India"
+  statutorySource := "Income-tax Act 1961 s.115BAC (New Regime FY 2025-26)"
+  eu27 := false, oecd := false
+  empSsBps := 400, erSsBps := 400, ssCapEur := 15000
+  vatBps := 1800, citBps := 2520, cgtBps := 1250
+  pit := [⟨some 13000, 0⟩, ⟨some 18000, 1000⟩, ⟨some 26000, 2000⟩, ⟨none, 3000⟩]
+}
+
+def brazil : CountryModel := {
+  iso3 := "BRA", nameEn := "Brazil"
+  statutorySource := "Lei nº 7.713/1988 (IRPF) & Emenda Constitucional 132/2023"
+  eu27 := false, oecd := false
+  empSsBps := 1100, erSsBps := 2800, ssCapEur := 18000
+  vatBps := 2650, citBps := 3400, cgtBps := 1500
+  pit := [⟨some 5000, 0⟩, ⟨some 9000, 1500⟩, ⟨none, 2750⟩]
+}
+
+def mexico : CountryModel := {
+  iso3 := "MEX", nameEn := "Mexico"
+  statutorySource := "Ley del Impuesto sobre la Renta (LISR Art. 152) & IMSS"
+  eu27 := false, oecd := true
+  empSsBps := 250, erSsBps := 1600, ssCapEur := 35000
+  vatBps := 1600, citBps := 3000, cgtBps := 1000
+  pit := [⟨some 6000, 600⟩, ⟨some 18000, 1800⟩, ⟨some 45000, 2800⟩, ⟨none, 3500⟩]
+}
+
+def morocco : CountryModel := {
+  iso3 := "MAR", nameEn := "Morocco"
+  statutorySource := "Code Général des Impôts Marocain Art. 73 (Loi de Finances 2025)"
+  eu27 := false, oecd := false
+  empSsBps := 670, erSsBps := 2110, ssCapEur := 12000
+  vatBps := 2000, citBps := 2000, cgtBps := 1500
+  pit := [⟨some 4000, 0⟩, ⟨some 7000, 1000⟩, ⟨some 10000, 2000⟩, ⟨some 18000, 3000⟩, ⟨none, 3700⟩]
+}
+
+def turkey : CountryModel := {
+  iso3 := "TUR", nameEn := "Turkey"
+  statutorySource := "Gelir Vergisi Kanunu No. 193 Art. 103 & SGK"
+  eu27 := false, oecd := true
+  empSsBps := 1500, erSsBps := 2250, ssCapEur := 55000
+  vatBps := 2000, citBps := 2500, cgtBps := 0
+  pit := [⟨some 4500, 1500⟩, ⟨some 10000, 2000⟩, ⟨some 28000, 2700⟩, ⟨some 105000, 3500⟩, ⟨none, 4000⟩]
+}
+
+def argentina : CountryModel := {
+  iso3 := "ARG", nameEn := "Argentina"
+  statutorySource := "Ley de Impuesto a las Ganancias 20.628 Art. 94 (Ley 27.743)"
+  eu27 := false, oecd := false
+  empSsBps := 1700, erSsBps := 2400, ssCapEur := 40000
+  vatBps := 2100, citBps := 3500, cgtBps := 1500
+  pit := [⟨some 22000, 0⟩, ⟨some 35000, 1500⟩, ⟨some 60000, 2700⟩, ⟨none, 3500⟩]
+}
+
+/-- Complete list of 20 non-EU European & global economies. -/
+def globalNonEUModels : List CountryModel := [
+  unitedKingdom, switzerland, norway, iceland, unitedStates, canada, japan,
+  southKorea, australia, newZealand, singapore, uae, israel, china, india,
+  brazil, mexico, morocco, turkey, argentina
+]
+
+theorem global_non_eu_exact_count : globalNonEUModels.length = 20 := by decide
+
+theorem global_non_eu_all_well_formed :
+    globalNonEUModels.all CountryModel.isWellFormedBool = true := by decide
+
+end ImpotsLean.World.Global

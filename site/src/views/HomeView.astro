@@ -468,7 +468,12 @@ const pqHome = {
   <section class="home-reperes-band" aria-labelledby="home-reperes-title">
     <div class="section-head" style="margin-top:0;">
       <h2 id="home-reperes-title">{ui.reperesTitle}</h2>
-      <a href={localePath(lang, '/reperes')} class="section-link">{ui.reperesLink}</a>
+      <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center;">
+        <a href={localePath(lang, '/reperes')} class="section-link">{ui.reperesLink}</a>
+        <a href={localePath(lang, '/monde')} class="section-link">
+          {lang === 'en' ? 'Compare Europe & 211 countries →' : lang === 'de' ? 'Europa & 211 Länder →' : lang === 'es' ? 'Europa y 211 países →' : 'Europe & 211 pays →'}
+        </a>
+      </div>
     </div>
     <div class="home-reperes-grid">
       {ui.reperesCards.map((c) => (

@@ -45,6 +45,8 @@ const extraNav = {
     sandboxDesc: 'Linux 7.x en WebAssembly (air-gapped)',
     reperes: 'Repères',
     reperesDesc: 'Médiane, moyenne, déciles D1–P99, pauvreté & richesse (INSEE)',
+    monde: 'Monde',
+    mondeDesc: 'Comparateur UE-27, 47 systèmes fiscaux & 211 pays (Banque Mondiale)',
     popEmptyTitle: 'Aucun coffre local',
     popEmptyDesc: 'Créez un profil fiscal 2026 chiffré sur votre appareil par Passkey ou clé FIDO2.',
     popFoundTitle: 'Coffre Post-Quantique prêt',
@@ -78,6 +80,8 @@ const extraNav = {
     sandboxDesc: 'Air-gapped Linux 7.x WebAssembly kernel',
     reperes: 'Benchmarks',
     reperesDesc: 'France median, mean, D1–P99 deciles, poverty & wealth (INSEE)',
+    monde: 'World',
+    mondeDesc: 'EU-27, 47 tax systems & 211 countries comparator (World Bank)',
     popEmptyTitle: 'No local vault yet',
     popEmptyDesc: 'Create a 2026 fiscal profile encrypted on-device with your Browser Passkey or FIDO2 key.',
     popFoundTitle: 'Post-Quantum Vault Ready',
@@ -111,6 +115,8 @@ const extraNav = {
     sandboxDesc: 'Linux 7.x WebAssembly Sandbox (air-gapped)',
     reperes: 'Richtwerte',
     reperesDesc: 'Median, Durchschnitt, Dezile D1–P99, Armut & Reichtum (INSEE)',
+    monde: 'Welt',
+    mondeDesc: 'EU-27, 47 Steuersysteme & 211 Länder im Vergleich (Weltbank)',
     popEmptyTitle: 'Kein lokaler Tresor',
     popEmptyDesc: 'Erstellen Sie ein lokal per Passkey oder FIDO2 verschlüsseltes Steuerprofil 2026.',
     popFoundTitle: 'Post-Quanten-Tresor bereit',
@@ -144,6 +150,8 @@ const extraNav = {
     sandboxDesc: 'Núcleo Linux 7.x en WebAssembly (air-gapped)',
     reperes: 'Referencias',
     reperesDesc: 'Mediana, media, deciles D1–P99, pobreza y riqueza (INSEE)',
+    monde: 'Mundo',
+    mondeDesc: 'UE-27, 47 sistemas fiscales y 211 países (Banco Mundial)',
     popEmptyTitle: 'Sin bóveda local',
     popEmptyDesc: 'Crea un perfil fiscal 2026 cifrado en tu dispositivo con Passkey o llave FIDO2.',
     popFoundTitle: 'Bóveda Post-Cuántica lista',
@@ -181,14 +189,15 @@ const auditSubNav: NavItem[] = [
   { route: '/bofip', label: t.nav.bofip, desc: nm.descBofip },
   { route: '/plf', label: t.nav.plf, desc: nm.descPlf },
   { route: '/sandbox', label: extraNav.sandbox, desc: extraNav.sandboxDesc },
+  { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
 ];
 
 const allPagesNav: NavItem[] = [
   { route: '/simulateurs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
   { route: '/reperes', label: extraNav.reperes, desc: extraNav.reperesDesc },
+  { route: '/monde', label: extraNav.monde, desc: extraNav.mondeDesc },
   { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
   ...auditSubNav,
-  { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
 ];
 
 const mobileNav: NavItem[] = [
@@ -346,6 +355,14 @@ const jsonLd = {
             <span>{extraNav.reperes}</span>
           </a>
 
+          <a
+            href={localePath(lang, '/monde')}
+            class={baseRoute === '/monde' ? 'active' : ''}
+            aria-current={baseRoute === '/monde' ? 'page' : undefined}
+          >
+            <span>{extraNav.monde}</span>
+          </a>
+
           <div class="nav-dropdown">
             <button
               type="button"
@@ -375,14 +392,6 @@ const jsonLd = {
               ))}
             </div>
           </div>
-
-          <a
-            href={localePath(lang, '/methodology')}
-            class={baseRoute === '/methodology' ? 'active' : ''}
-            aria-current={baseRoute === '/methodology' ? 'page' : undefined}
-          >
-            <span>{t.nav.methodology}</span>
-          </a>
         </nav>
 
         <div class="header-tools">

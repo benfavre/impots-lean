@@ -27,3 +27,8 @@ import ImpotsLean.Rules.NichesFiscales
 import ImpotsLean.Checks.CorpusVerification
 import ImpotsLean.Checks.DefectProofs
 import ImpotsLean.Linter.PLFLinter
+import ImpotsLean.World.Core
+import ImpotsLean.World.EUModels
+import ImpotsLean.World.GlobalModels
+import ImpotsLean.World.StatutoryTraps
+import ImpotsLean.World.Registry

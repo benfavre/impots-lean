@@ -1949,9 +1949,14 @@
 
             <div class="bl-bench-foot-row">
               <span class="bl-bench-foot">{lang === 'en' ? 'Median €2,240 · Mean €2,735 · Rich €4,294/UC' : 'Médiane 2 240 € · Moyenne 2 735 € · Richesse 4 294 €/UC'}</span>
-              <a href={localePath(lang, '/reperes')} class="bl-bench-more">
-                {lang === 'en' ? 'All D1–P99 deciles →' : 'Tous les déciles D1–P99 →'}
-              </a>
+              <span style="display:inline-flex; gap:10px; align-items:center;">
+                <a href={localePath(lang, '/reperes')} class="bl-bench-more">
+                  {lang === 'en' ? 'France D1–P99 →' : 'Déciles FR →'}
+                </a>
+                <a href={localePath(lang, '/monde')} class="bl-bench-more">
+                  {lang === 'en' ? 'Europe & 211 countries →' : 'Europe & Monde →'}
+                </a>
+              </span>
             </div>
           </div>
 

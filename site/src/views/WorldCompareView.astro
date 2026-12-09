@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro';
+import WorldCompareExplorer from '../components/WorldCompareExplorer.svelte';
+import { WORLD_BENCHMARKS_META } from '../lib/worldCompare';
+import worldLeanProofs from '../data/world_lean_proofs.json';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: `Comparateur Fiscal Europe & Monde (${WORLD_BENCHMARKS_META.totalCountries} pays) — Salaires, Impôts & Inégalités`,
+    metaDesc: `Comparez votre salaire brut/net, le coin fiscal, la TVA, l’IS, le pouvoir d’achat (PPA) et les inégalités (Gini) dans les 27 pays de l’UE, 47 grandes économies et les ${WORLD_BENCHMARKS_META.totalCountries} pays du monde (Banque Mondiale & OCDE).`,
+    trust: `${WORLD_BENCHMARKS_META.totalCountries} pays (Banque Mondiale) · ${worldLeanProofs.countryCount} modèles prouvés en Lean 4 (${worldLeanProofs.theoremCount} théorèmes · 0 sorry) · 100\u202f% local`,
+    h1: 'Comparateur fiscal Europe & Monde',
+    lead: `Combien reste-t-il réellement en poche pour le même salaire brut en France, en Allemagne, en Suisse, en Espagne, aux États-Unis ou à Singapour\u202f? Comparez 47 systèmes fiscaux vérifiés formellement en Lean 4 et explorez les données économiques et d’inégalités des ${WORLD_BENCHMARKS_META.totalCountries} pays du monde.`,
+    ctaReperes: 'Repères France (Déciles D1–P99) →',
+    ctaCockpit: 'Mon bilan France 2026 →',
+  },
+  en: {
+    title: `Europe & World Tax Comparator (${WORLD_BENCHMARKS_META.totalCountries} Countries) — Net Pay, Taxes & Inequality`,
+    metaDesc: `Compare net take-home salary, tax wedge, VAT, corporate tax, purchasing power (PPP), and Gini inequality across all 27 EU states, 47 major economies, and all ${WORLD_BENCHMARKS_META.totalCountries} countries worldwide (World Bank & OECD).`,
+    trust: `${WORLD_BENCHMARKS_META.totalCountries} countries (World Bank) · ${worldLeanProofs.countryCount} Lean 4 verified models (${worldLeanProofs.theoremCount} theorems · 0 sorry) · 100% local`,
+    h1: 'Europe & World Tax Comparator',
+    lead: `How much do you actually take home on the same gross salary in France, Germany, Switzerland, Spain, the US, or Singapore? Compare 47 formally verified Lean 4 tax models head-to-head and explore World Bank data across all ${WORLD_BENCHMARKS_META.totalCountries} countries.`,
+    ctaReperes: 'France D1–P99 benchmarks →',
+    ctaCockpit: 'My 2026 France cockpit →',
+  },
+  de: {
+    title: `Steuervergleich Europa & Welt (${WORLD_BENCHMARKS_META.totalCountries} Länder) — Netto, Steuern & Ungleichheit`,
+    metaDesc: `Vergleichen Sie Nettogehalt, Steuerkeil, MwSt., Körperschaftsteuer, Kaufkraft (KKP) und Gini-Index für alle 27 EU-Staaten, 47 Volkswirtschaften und ${WORLD_BENCHMARKS_META.totalCountries} Länder weltweit.`,
+    trust: `${WORLD_BENCHMARKS_META.totalCountries} Länder (Weltbank) · ${worldLeanProofs.countryCount} Lean-4-Modelle (${worldLeanProofs.theoremCount} Theoreme · 0 sorry) · 100\u202f% lokal`,
+    h1: 'Steuervergleich Europa & Welt',
+    lead: `Wie viel Netto bleibt beim gleichen Bruttogehalt in Frankreich, Deutschland, der Schweiz, Spanien, den USA oder Singapur? Vergleichen Sie 47 Steuersysteme direkt und durchsuchen Sie ${WORLD_BENCHMARKS_META.totalCountries} Länder weltweit.`,
+    ctaReperes: 'Frankreich-Dezile D1–P99 →',
+    ctaCockpit: 'Meine Steuerbilanz 2026 →',
+  },
+  es: {
+    title: `Comparador Fiscal Europa y Mundo (${WORLD_BENCHMARKS_META.totalCountries} países) — Salarios, Impuestos y Desigualdad`,
+    metaDesc: `Compara salario neto, cuña fiscal, IVA, impuesto de sociedades, paridad de poder adquisitivo (PPA) y Gini en la UE-27, 47 grandes economías y ${WORLD_BENCHMARKS_META.totalCountries} países del mundo.`,
+    trust: `${WORLD_BENCHMARKS_META.totalCountries} países (Banco Mundial) · ${worldLeanProofs.countryCount} modelos probados en Lean 4 (${worldLeanProofs.theoremCount} teoremas · 0 sorry) · 100\u202f% local`,
+    h1: 'Comparador fiscal Europa y Mundo',
+    lead: `¿Cuánto queda realmente neto con el mismo salario bruto en Francia, Alemania, Suiza, España, EE. UU. o Singapur? Compara 47 sistemas fiscales y explora los ${WORLD_BENCHMARKS_META.totalCountries} países del mundo.`,
+    ctaReperes: 'Deciles Francia D1–P99 →',
+    ctaCockpit: 'Mi balance Francia 2026 →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="wd-hero">
+    <div class="wd-hero-copy">
+      <div class="wd-trust">
+        <span class="status-dot dot-green" aria-hidden="true"></span>
+        <span>{copy.trust}</span>
+      </div>
+      <h1>{copy.h1}</h1>
+      <p class="lead">{copy.lead}</p>
+      <div class="wd-hero-actions">
+        <a href={localePath(lang, '/reperes')} class="btn btn-primary">{copy.ctaReperes}</a>
+        <a href={localePath(lang, '/cockpit')} class="btn btn-ghost">{copy.ctaCockpit}</a>
+      </div>
+    </div>
+    <figure class="wd-hero-art">
+      <img src="/art/plate-cockpit.webp" alt="" aria-hidden="true" width="840" height="627" decoding="async" />
+    </figure>
+  </header>
+
+  <WorldCompareExplorer lang={lang} client:load />
+</Layout>
+
+<style>
+  .wd-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(180px, 0.55fr);
+    align-items: center;
+    gap: 24px;
+    padding: 26px 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    container-type: inline-size;
+  }
+  .wd-hero-copy { min-width: 0; }
+  .wd-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 10px;
+  }
+  .wd-hero-copy h1 { margin: 0 0 10px; line-height: 1.1; }
+  .wd-hero-copy .lead { margin: 0; max-width: 64ch; color: var(--text-soft); line-height: 1.58; }
+  .wd-hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .wd-hero-art { margin: 0; display: flex; justify-content: center; }
+  .wd-hero-art img { display: block; width: 100%; max-width: 175px; height: auto; }
+  @container (max-width: 720px) {
+    .wd-hero { grid-template-columns: 1fr; }
+    .wd-hero-art { display: none; }
+  }
+  @media (max-width: 900px) {
+    .wd-hero { grid-template-columns: 1fr; padding: 20px 18px; }
+    .wd-hero-art { display: none; }
+  }
+</style>

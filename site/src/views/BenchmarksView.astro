@@ -56,8 +56,8 @@ const copy = {
       <h1>{copy.h1}</h1>
       <p class="lead">{copy.lead}</p>
       <div class="rp-hero-actions">
-        <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{copy.ctaCockpit}</a>
-        <a href={localePath(lang, '/simulateurs')} class="btn btn-ghost">{copy.ctaSims}</a>
+        <a href={localePath(lang, '/monde')} class="btn btn-primary">{lang === 'en' ? 'Compare Europe & 211 countries →' : lang === 'de' ? 'Europa & 211 Länder vergleichen →' : lang === 'es' ? 'Comparar Europa y 211 países →' : 'Comparer l’Europe & 211 pays →'}</a>
+        <a href={localePath(lang, '/cockpit')} class="btn btn-ghost">{copy.ctaCockpit}</a>
       </div>
     </div>
     <figure class="rp-hero-art">
