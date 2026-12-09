@@ -94,28 +94,23 @@ const breadcrumbJsonLd = {
     <span aria-current="page">{su.tabs[domain].label}</span>
   </nav>
 
-  <header class="page-mast" style="padding-bottom:18px;">
-    <div class="page-mast-copy">
-      <span class="sim-badge">{meta.statutes.join(' · ')}</span>
-      <h1 style="margin-top:6px;">{seo.h1}</h1>
-      <p class="lead" style="max-width:66ch; margin-bottom:10px;">{seo.description}</p>
-      <div style="display:flex; flex-wrap:wrap; gap:18px; align-items:center; font-size:var(--text-sm); font-family:var(--mono);">
-        <span style="color:var(--ink-2);">{seo.highlight}</span>
-        <a href={simProofHref(domain)} target="_blank" rel="noopener" style="color:var(--blue); font-weight:600;">
-          {labels.proofFile} ↗
-        </a>
-        <a href={localePath(lang, '/simulateurs')} style="color:var(--ink-3);">
-          ← {labels.backAll}
-        </a>
-      </div>
+  <header class="sim-detail-head">
+    <span class="sim-badge">{meta.statutes.join(' · ')}</span>
+    <h1>{seo.h1}</h1>
+    <p class="lead">{seo.description}</p>
+    <div class="sim-detail-meta">
+      <span>{seo.highlight}</span>
+      <a href={simProofHref(domain)} target="_blank" rel="noopener">
+        {labels.proofFile} ↗
+      </a>
     </div>
   </header>
 
-  <p class="notice-banner" style="margin-top:0;">{tc.disclaimer}</p>
-
   <TaxCliffSimulator lang={lang} initialSim={domain} standalone={true} client:load />
 
-  <section class="editorial-panel" style="margin-top:42px;">
+  <p class="sim-detail-disclaimer">{tc.disclaimer}</p>
+
+  <section class="editorial-panel" style="margin-top:32px;">
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:28px;">
       <div>
         <h2 style="margin-top:0; font-size:var(--text-lg);">{labels.related}</h2>

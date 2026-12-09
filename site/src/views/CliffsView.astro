@@ -1,58 +1,200 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import TaxCliffSimulator from '../components/TaxCliffSimulator.svelte';
 import ov from '../data/overview.json';
 import { TRANSLATIONS, fmtNum, localePath, type Locale } from '../i18n/translations';
+import { SIM_UI, type SimDomain } from '../i18n/simulators';
+import { SIM_BY_DOMAIN, simPagePath } from '../i18n/simSlugs';
 
 interface Props { lang: Locale; }
 const { lang } = Astro.props;
 const t = TRANSLATIONS[lang].cliffs;
+const su = SIM_UI[lang];
+
+type CatId = 'PARTICULIERS' | 'PATRIMOINE' | 'ENTREPRISES' | 'CIBS_LPF';
+
+const categoryOrder: { id: CatId; domains: SimDomain[] }[] = [
+  { id: 'PARTICULIERS', domains: ['SALAIRE', 'IR', 'NICHES', 'PER', 'PFU', 'CRYPTO', 'BSPCE', 'CDHR'] },
+  { id: 'PATRIMOINE', domains: ['DMTO', 'LMNP', 'SUCC', 'AV', 'DON', 'PV', 'IFI'] },
+  { id: 'ENTREPRISES', domains: ['DIR', 'IS', 'MICRO', 'TVA', 'CFE', 'TS'] },
+  { id: 'CIBS_LPF', domains: ['MALUS', 'LPF'] },
+];
 
 const copy = {
   fr: {
-    trust: `Gratuit · Barèmes officiels 2026 · Calculs 100\u202f% locaux · 0 donnée envoyée`,
+    trust: 'Gratuit · Barèmes officiels 2026 · Calculs 100\u202f% locaux · 0 donnée envoyée',
     h1: `${ov.tax_domains} simulateurs fiscaux 2026`,
-    lead: `Estimez au centime votre salaire brut/net, impôt sur le revenu, frais de notaire, location meublée, dirigeant SASU/EURL ou succession — chaque formule est vérifiée mathématiquement sur la loi fiscale 2026.`,
+    lead: 'Choisissez un simulateur ci-dessous selon votre besoin : chaque outil dispose de sa propre page claire, interactive et vérifiée mathématiquement sur la loi fiscale française 2026.',
     ctaCockpit: 'Faire mon bilan complet (Aides & Optimisations) →',
-    proofAnchor: `Vérification mathématique (${fmtNum(ov.fuzz_total_cases, 'fr')} tests · 0 écart) ↓`,
-    artCap: `${ov.lean_proofs_total} preuves Lean 4 · ~${ov.fiscal_revenue_coverage_pct}\u202f% des recettes fiscales`,
-    proofSummaryTitle: `Vérification mathématique : ${fmtNum(ov.fuzz_total_cases, 'fr')} tests différentiels (0 écart)`,
+    searchPlaceholder: 'Rechercher un simulateur (salaire, notaire, succession, LMNP, SASU, IFI…)',
+    allLabel: 'Tous',
+    openSim: 'Ouvrir le simulateur →',
+    emptySearch: 'Aucun simulateur ne correspond à votre recherche.',
+    resetSearch: 'Tout afficher',
+    proofSummaryTitle: `Vérification mathématique\u202f: ${fmtNum(ov.fuzz_total_cases, 'fr')} tests différentiels (0 écart)`,
     proofSummaryMeta: `${ov.lean_proofs_total} théorèmes Lean 4 · 0 sorry`,
+    categories: {
+      PARTICULIERS: {
+        title: 'Revenus, salaires & épargne',
+        desc: 'Convertir un salaire brut en net, estimer son impôt sur le revenu, optimiser ses crédits d’impôt, son PER ou ses placements financiers.',
+      },
+      PATRIMOINE: {
+        title: 'Immobilier, famille & patrimoine',
+        desc: 'Calculer ses frais de notaire, comparer la location meublée LMNP, anticiper une succession, une donation, une assurance-vie ou l’IFI.',
+      },
+      ENTREPRISES: {
+        title: 'Dirigeants, sociétés & indépendants',
+        desc: 'Arbitrer salaire ou dividendes en SASU/EURL, calculer l’IS PME, la micro-entreprise, la TVA, la CFE ou la taxe sur les salaires.',
+      },
+      CIBS_LPF: {
+        title: 'Automobile & procédures fiscales',
+        desc: 'Estimer le malus écologique CO₂/poids 2026 et vérifier les délais de prescription ou pénalités fiscales (droit à l’erreur).',
+      },
+    },
+    cards: {
+      SALAIRE: { title: 'Salaire Brut → Net & Coût employeur', desc: 'Convertissez un salaire brut en net avant/après impôt et visualisez le coût total employeur (RGDU 2026).' },
+      IR: { title: 'Impôt sur le Revenu 2026', desc: 'Calculez votre impôt selon votre foyer (1 à 4 parts), frais réels/10 %, DOM, décote et surtaxe CEHR.' },
+      NICHES: { title: 'Crédits d’impôt & Plafond 10 000 €', desc: 'Emploi à domicile (50 %), garde d’enfant, dons (75 % / 66 %) et vérification du plafonnement global des niches.' },
+      PER: { title: 'Plan Épargne Retraite (PER)', desc: 'Calculez votre plafond de déduction 2026 (PASS 48 060 €) et votre économie d’impôt immédiate selon votre TMI.' },
+      PFU: { title: 'Flat Tax (PFU 31,4 %) vs Barème', desc: 'Comparez le nouveau PFU 2026 à 31,4 % face à l’option barème progressif (abattement 40 % sur dividendes).' },
+      CRYPTO: { title: 'Plus-values Crypto-actifs', desc: 'Calculez l’impôt sur vos cessions d’actifs numériques, le seuil d’exonération de 305 € et l’option barème.' },
+      BSPCE: { title: 'BSPCE & Actions gratuites (AGA)', desc: 'Estimez l’imposition de vos gains de start-up selon l’ancienneté (< 3 ans vs ≥ 3 ans) et le seuil de 300 k€.' },
+      CDHR: { title: 'Hauts Revenus : Contribution CDHR 20 %', desc: 'Vérifiez l’impôt minimum de 20 % dès 250 k€ (500 k€ couple) et le plateau marginal de 101,1 %.' },
+      DMTO: { title: 'Frais de Notaire (Achat immobilier)', desc: 'Estimez vos frais d’acquisition dans l’ancien (5,00 % / 4,50 %), en primo-accédant ou dans le neuf VEFA.' },
+      LMNP: { title: 'Location Meublée (LMNP) & Foncier', desc: 'Comparez micro-BIC (réforme Le Meur), régime réel avec amortissements et location nue.' },
+      SUCC: { title: 'Droits de Succession 2026', desc: 'Calculez les abattements et droits dus par héritier (conjoint exonéré, enfants, frères/sœurs, tiers).' },
+      AV: { title: 'Assurance-Vie : Rachats & Transmission', desc: 'Comparez la fiscalité avant/après 8 ans et la transmission hors succession (abattement 152 500 €).' },
+      DON: { title: 'Donation & Démembrement (Art. 669)', desc: 'Optimisez la transmission en nue-propriété selon l’âge du donateur et l’abattement renouvelable tous les 15 ans.' },
+      PV: { title: 'Plus-value Immobilière', desc: 'Calculez l’impôt, les abattements pour durée de détention (22 / 30 ans), la surtaxe et la réintégration LMNP.' },
+      IFI: { title: 'Impôt sur la Fortune Immobilière (IFI)', desc: 'Estimez votre IFI dès 1,3 M€ net taxable, la décote d’entrée et l’abattement de 30 % sur la résidence principale.' },
+      DIR: { title: 'Dirigeant : Salaire ou Dividendes ?', desc: 'Comparez ce qui reste réellement en poche en SASU ou EURL, y compris le seuil de 10 % du capital social.' },
+      IS: { title: 'Impôt sur les Sociétés (IS PME)', desc: 'Calculez le taux réduit PME de 15 % (jusqu’à 42 500 €) vs 25 % et la falaise des 10 M€ de chiffre d’affaires.' },
+      MICRO: { title: 'Micro-entreprise & Seuils de TVA', desc: 'Estimez vos cotisations, abattements forfaitaires (BIC / BNC) et les seuils de franchise en base de TVA.' },
+      TVA: { title: 'TVA 2026 (HT ↔ TTC & Marge)', desc: 'Convertissez HT/TTC sur tous les taux français (20 %, 10 %, 5,5 %, 2,1 %, DOM) et la TVA sur marge.' },
+      CFE: { title: 'Cotisation Foncière des Entreprises (CFE)', desc: 'Estimez votre base minimale CFE 2026 selon vos 6 tranches de chiffre d’affaires et le taux communal.' },
+      TS: { title: 'Taxe sur les Salaires (Associations / Banques)', desc: 'Calculez le barème progressif, l’abattement associatif, la franchise et le saut de décote à 1 201 €.' },
+      MALUS: { title: 'Malus Écologique CO₂ & Poids 2026', desc: 'Calculez le malus CO₂ + malus masse cumulé pour un véhicule neuf, avec abattement famille nombreuse.' },
+      LPF: { title: 'Prescription fiscale & Droit à l’erreur', desc: 'Déterminez la date de prescription DGFiP (3, 6 ou 10 ans) et calculez la réduction d’intérêts en cas de régularisation.' },
+    } as Record<SimDomain, { title: string; desc: string }>,
   },
   en: {
-    trust: `Free · Official 2026 French Tax Tables · 100% Local · Zero Data Uploaded`,
+    trust: 'Free · Official 2026 French Tax Tables · 100% Local · Zero Data Uploaded',
     h1: `${ov.tax_domains} French Tax Simulators (2026)`,
-    lead: `Calculate your exact gross-to-net salary, income tax, notary fees, furnished rental, SASU/EURL founder pay, or inheritance tax — every formula is formally verified against 2026 French tax law.`,
+    lead: 'Pick a calculator below by topic: each simulator opens on its own clean, distraction-free page with interactive charts and formal 2026 French tax law verification.',
     ctaCockpit: 'Start my full 2026 assessment (Benefits & Savings) →',
-    proofAnchor: `Mathematical verification (${fmtNum(ov.fuzz_total_cases, 'en')} tests · 0 errors) ↓`,
-    artCap: `${ov.lean_proofs_total} Lean 4 proofs · ~${ov.fiscal_revenue_coverage_pct}% of tax revenue`,
+    searchPlaceholder: 'Search simulators (salary, notary, inheritance, LMNP, SASU, wealth tax…)',
+    allLabel: 'All',
+    openSim: 'Open simulator →',
+    emptySearch: 'No simulator matches your search.',
+    resetSearch: 'Show all',
     proofSummaryTitle: `Mathematical verification: ${fmtNum(ov.fuzz_total_cases, 'en')} differential tests (0 discrepancies)`,
     proofSummaryMeta: `${ov.lean_proofs_total} Lean 4 theorems · 0 sorry`,
+    categories: {
+      PARTICULIERS: {
+        title: 'Income, Salary & Savings',
+        desc: 'Convert gross to net salary, compute French income tax, tax credits, PER retirement deductions, dividends, and crypto gains.',
+      },
+      PATRIMOINE: {
+        title: 'Property, Family & Wealth',
+        desc: 'Estimate French notary fees, furnished rental (LMNP), inheritance tax, life insurance, usufruct gifts, capital gains, and IFI wealth tax.',
+      },
+      ENTREPRISES: {
+        title: 'Founders, Companies & Freelancers',
+        desc: 'Compare SASU vs EURL founder pay, corporate tax (IS), micro-enterprise thresholds, VAT, CFE, and payroll tax.',
+      },
+      CIBS_LPF: {
+        title: 'Vehicles & Tax Procedures',
+        desc: 'Compute France’s 2026 CO₂ + weight car malus and check DGFiP audit limitation periods or voluntary disclosure relief.',
+      },
+    },
+    cards: {} as Record<SimDomain, { title: string; desc: string }>,
   },
   de: {
-    trust: `Kostenlos · Offizielle Steuertarife 2026 · 100\u202f% lokal · 0 Bytes an Server`,
+    trust: 'Kostenlos · Offizielle Steuertarife 2026 · 100\u202f% lokal · 0 Bytes an Server',
     h1: `${ov.tax_domains} Französische Steuersimulatoren 2026`,
-    lead: `Berechnen Sie centgenau Brutto/Netto-Gehalt, Einkommensteuer, Notarkosten, möblierte Vermietung, SASU/EURL oder Erbschaftsteuer — jede Formel ist am Steuerrecht 2026 geprüft.`,
+    lead: 'Wählen Sie unten einen Rechner nach Thema: Jeder Simulator öffnet sich auf einer übersichtlichen Einzelseite mit interaktiven Kurven und Lean-4-Prüfung.',
     ctaCockpit: 'Komplette Steuerbilanz 2026 starten →',
-    proofAnchor: `Mathematische Prüfung (${fmtNum(ov.fuzz_total_cases, 'de')} Tests · 0 Fehler) ↓`,
-    artCap: `${ov.lean_proofs_total} Lean-4-Beweise · ~${ov.fiscal_revenue_coverage_pct}\u202f% Steueraufkommen`,
+    searchPlaceholder: 'Simulator suchen (Gehalt, Notar, Erbschaft, LMNP, SASU, IFI…)',
+    allLabel: 'Alle',
+    openSim: 'Simulator öffnen →',
+    emptySearch: 'Kein Simulator entspricht Ihrer Suche.',
+    resetSearch: 'Alle anzeigen',
     proofSummaryTitle: `Mathematische Prüfung: ${fmtNum(ov.fuzz_total_cases, 'de')} Differentialtests (0 Abweichungen)`,
     proofSummaryMeta: `${ov.lean_proofs_total} Lean-4-Theoreme · 0 sorry`,
+    categories: {
+      PARTICULIERS: {
+        title: 'Einkommen, Gehalt & Sparen',
+        desc: 'Brutto-Netto-Gehalt, französische Einkommensteuer, Steuergutschriften, PER-Altersvorsorge, Dividenden und Krypto.',
+      },
+      PATRIMOINE: {
+        title: 'Immobilien, Familie & Vermögen',
+        desc: 'Notarkosten, möblierte Vermietung (LMNP), Erbschaftsteuer, Lebensversicherung, Schenkungen und Vermögensteuer IFI.',
+      },
+      ENTREPRISES: {
+        title: 'Gründer, Unternehmen & Selbstständige',
+        desc: 'SASU vs. EURL, Körperschaftsteuer (IS), Micro-Entreprise, Mehrwertsteuer, CFE und Lohnsummensteuer.',
+      },
+      CIBS_LPF: {
+        title: 'Fahrzeuge & Steuerverfahren',
+        desc: 'CO₂- und Gewichtsmalus 2026 sowie Verjährungsfristen und Selbstanzeige-Rabatte in Frankreich.',
+      },
+    },
+    cards: {} as Record<SimDomain, { title: string; desc: string }>,
   },
   es: {
-    trust: `Gratis · Baremos oficiales 2026 · 100\u202f% local · 0 datos enviados`,
+    trust: 'Gratis · Baremos oficiales 2026 · 100\u202f% local · 0 datos enviados',
     h1: `${ov.tax_domains} simuladores fiscales 2026 (Francia)`,
-    lead: `Calcula al céntimo tu salario bruto/neto, IRPF en Francia, gastos de notaría, alquiler amueblado LMNP, SASU/EURL o sucesiones — cada fórmula está verificada sobre la ley 2026.`,
+    lead: 'Elige un simulador por categoría: cada herramienta tiene su propia página clara y despejada con gráficos interactivos y verificación legal 2026.',
     ctaCockpit: 'Hacer mi balance completo 2026 (Ayudas y Ahorro) →',
-    proofAnchor: `Verificación matemática (${fmtNum(ov.fuzz_total_cases, 'es')} pruebas · 0 errores) ↓`,
-    artCap: `${ov.lean_proofs_total} pruebas Lean 4 · ~${ov.fiscal_revenue_coverage_pct}\u202f% ingresos fiscales`,
+    searchPlaceholder: 'Buscar simulador (salario, notaría, sucesiones, LMNP, SASU, IFI…)',
+    allLabel: 'Todos',
+    openSim: 'Abrir simulador →',
+    emptySearch: 'Ningún simulador coincide con tu búsqueda.',
+    resetSearch: 'Mostrar todos',
     proofSummaryTitle: `Verificación matemática: ${fmtNum(ov.fuzz_total_cases, 'es')} pruebas diferenciales (0 errores)`,
     proofSummaryMeta: `${ov.lean_proofs_total} teoremas Lean 4 · 0 sorry`,
+    categories: {
+      PARTICULIERS: {
+        title: 'Ingresos, salarios y ahorro',
+        desc: 'Salario bruto a neto, IRPF francés, créditos fiscales, plan de jubilación PER, dividendos y criptoactivos.',
+      },
+      PATRIMOINE: {
+        title: 'Inmuebles, familia y patrimonio',
+        desc: 'Gastos de notaría, alquiler amueblado LMNP, sucesiones, seguro de vida, donaciones, plusvalías e IFI.',
+      },
+      ENTREPRISES: {
+        title: 'Fundadores, empresas y autónomos',
+        desc: 'Comparativa SASU vs EURL, impuesto de sociedades, microempresa, IVA, CFE e impuesto sobre salarios.',
+      },
+      CIBS_LPF: {
+        title: 'Automóvil y procedimientos fiscales',
+        desc: 'Malus ecológico CO₂/peso 2026 y plazos de prescripción o regularización voluntaria en Francia.',
+      },
+    },
+    cards: {} as Record<SimDomain, { title: string; desc: string }>,
   },
 }[lang];
+
+const domainToHrefMap = Object.fromEntries(
+  categoryOrder.flatMap((c) => c.domains.map((d) => [d, simPagePath(d, lang)])),
+);
 ---
 
 <Layout title={t.title} lang={lang} description={t.metaDesc}>
+  <!-- Redirect legacy ?sim=CODE deep-links straight to the simulator's dedicated page -->
+  <script is:inline define:vars={{ domainToHrefMap }}>
+    (function () {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const sim = sp.get('sim')?.toUpperCase();
+        if (sim && domainToHrefMap[sim]) {
+          sp.delete('sim');
+          const rest = sp.toString();
+          window.location.replace(domainToHrefMap[sim] + (rest ? `?${rest}` : '') + window.location.hash);
+        }
+      } catch {}
+    })();
+  </script>
+
   <header class="sims-hero">
     <div class="sims-hero-copy">
       <div class="sims-trust-line">
@@ -63,17 +205,88 @@ const copy = {
       <p class="lead">{copy.lead}</p>
       <div class="sims-hero-actions">
         <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{copy.ctaCockpit}</a>
-        <a href="#fuzz-proof" class="hero-inline-link">{copy.proofAnchor}</a>
       </div>
     </div>
     <figure class="sims-hero-art">
       <img src="/art/plate-cliffs.webp" alt="" aria-hidden="true" width="760" height="711" decoding="async" />
-      <figcaption>{copy.artCap}</figcaption>
     </figure>
   </header>
 
-  <TaxCliffSimulator lang={lang} initialSim="SALAIRE" client:load />
+  <!-- Filter Bar: Category Tabs + Instant Search -->
+  <div class="dir-controls">
+    <div class="dir-tabs" role="group" aria-label={su.catAria}>
+      <button type="button" class="dir-tab is-active" data-cat="ALL">
+        <span>{copy.allLabel}</span>
+        <span class="dir-tab-cnt">{ov.tax_domains}</span>
+      </button>
+      {categoryOrder.map((c) => (
+        <button type="button" class="dir-tab" data-cat={c.id}>
+          <span>{copy.categories[c.id].title}</span>
+          <span class="dir-tab-cnt">{c.domains.length}</span>
+        </button>
+      ))}
+    </div>
+    <div class="dir-search-wrap">
+      <input
+        type="search"
+        id="dir-search"
+        class="dir-search"
+        placeholder={copy.searchPlaceholder}
+        aria-label={copy.searchPlaceholder}
+      />
+    </div>
+  </div>
 
+  <!-- Categorized Simulator Directory -->
+  <div id="dir-sections" class="dir-sections">
+    {categoryOrder.map((cat) => (
+      <section class="dir-group" data-group={cat.id} aria-labelledby={`cat-${cat.id}`}>
+        <div class="dir-group-head">
+          <div class="dir-group-title-row">
+            <h2 id={`cat-${cat.id}`}>{copy.categories[cat.id].title}</h2>
+            <span class="dir-group-cnt">{cat.domains.length}</span>
+          </div>
+          <p class="dir-group-desc">{copy.categories[cat.id].desc}</p>
+        </div>
+
+        <div class="dir-grid">
+          {cat.domains.map((domain) => {
+            const meta = SIM_BY_DOMAIN[domain];
+            const seo = meta.seo[lang];
+            const custom = copy.cards[domain];
+            const cardTitle = custom?.title || su.tabs[domain].label;
+            const cardDesc = custom?.desc || seo.description;
+            const tag = su.tabs[domain].tag;
+            const statute = meta.statutes[0] || '';
+            const searchHaystack = `${domain} ${cardTitle} ${cardDesc} ${tag} ${meta.statutes.join(' ')} ${su.tabs[domain].label}`.toLowerCase();
+            return (
+              <a
+                href={simPagePath(domain, lang)}
+                class="dir-card"
+                data-search={searchHaystack}
+                data-cat={cat.id}
+              >
+                <div class="dir-card-top">
+                  <span class="dir-card-statute">{statute}</span>
+                  <span class="dir-card-tag">{tag}</span>
+                </div>
+                <h3>{cardTitle}</h3>
+                <p>{cardDesc}</p>
+                <span class="dir-card-cta">{copy.openSim}</span>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <div id="dir-empty" class="dir-empty" hidden>
+    <p>{copy.emptySearch}</p>
+    <button type="button" id="dir-reset" class="btn btn-ghost">{copy.resetSearch}</button>
+  </div>
+
+  <!-- Collapsible Mathematical Verification Scorecard -->
   <details id="fuzz-proof" class="sims-proof-details">
     <summary>
       <span class="sims-proof-title">{copy.proofSummaryTitle}</span>
@@ -106,10 +319,66 @@ const copy = {
   <p class="sims-disclaimer">{t.disclaimer}</p>
 </Layout>
 
+<script is:inline>
+  (function () {
+    const tabs = Array.from(document.querySelectorAll('.dir-tab'));
+    const search = document.getElementById('dir-search');
+    const groups = Array.from(document.querySelectorAll('.dir-group'));
+    const empty = document.getElementById('dir-empty');
+    const resetBtn = document.getElementById('dir-reset');
+    if (!tabs.length || !search) return;
+
+    let activeCat = 'ALL';
+
+    function applyFilter() {
+      const q = (search.value || '').trim().toLowerCase();
+      let totalVisible = 0;
+
+      for (const group of groups) {
+        const gId = group.getAttribute('data-group');
+        const catOk = activeCat === 'ALL' || gId === activeCat;
+        const cards = Array.from(group.querySelectorAll('.dir-card'));
+        let visibleInGroup = 0;
+
+        for (const card of cards) {
+          const hay = card.getAttribute('data-search') || '';
+          const match = catOk && (!q || hay.includes(q));
+          card.hidden = !match;
+          if (match) visibleInGroup++;
+        }
+
+        group.hidden = visibleInGroup === 0;
+        totalVisible += visibleInGroup;
+      }
+
+      if (empty) empty.hidden = totalVisible > 0;
+    }
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        activeCat = tab.getAttribute('data-cat') || 'ALL';
+        for (const t of tabs) t.classList.toggle('is-active', t === tab);
+        applyFilter();
+      });
+    }
+
+    search.addEventListener('input', applyFilter);
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        activeCat = 'ALL';
+        search.value = '';
+        for (const t of tabs) t.classList.toggle('is-active', t.getAttribute('data-cat') === 'ALL');
+        applyFilter();
+      });
+    }
+  })();
+</script>
+
 <style>
   .sims-hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(190px, 0.65fr);
+    grid-template-columns: minmax(0, 1.6fr) minmax(160px, 0.5fr);
     align-items: center;
     gap: 24px;
     padding: 26px 28px 24px;
@@ -118,9 +387,7 @@ const copy = {
     background: var(--surface);
     container-type: inline-size;
   }
-  .sims-hero-copy {
-    min-width: 0;
-  }
+  .sims-hero-copy { min-width: 0; }
   .sims-trust-line {
     display: inline-flex;
     align-items: center;
@@ -145,48 +412,95 @@ const copy = {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 18px;
+    gap: 12px;
     margin-top: 16px;
   }
   .sims-hero-art {
     margin: 0;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
+    justify-content: center;
   }
   .sims-hero-art img {
     display: block;
     width: 100%;
-    max-width: 195px;
+    max-width: 165px;
     height: auto;
     pointer-events: none;
     user-select: none;
   }
-  .sims-hero-art figcaption {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    color: var(--muted);
-    text-align: center;
-    line-height: 1.35;
-  }
-  @container (max-width: 720px) {
+  @container (max-width: 680px) {
     .sims-hero { grid-template-columns: 1fr; }
     .sims-hero-art { display: none; }
   }
-  @media (max-width: 960px) {
+  @media (max-width: 900px) {
     .sims-hero {
       grid-template-columns: 1fr;
       padding: 20px 18px;
     }
     .sims-hero-art { display: none; }
   }
+
+  /* Controls: Category Tabs + Search */
+  .dir-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .dir-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dir-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-soft);
+    font-family: var(--sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+  }
+  .dir-tab:hover {
+    border-color: var(--blue);
+    color: var(--text);
+  }
+  .dir-tab.is-active {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #ffffff;
+  }
+  .dir-tab-cnt {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    opacity: 0.8;
+  }
+  .dir-search-wrap {
+    max-width: 480px;
+    width: 100%;
+  }
+  .dir-search {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+  }
   @media (max-width: 640px) {
-    .sims-hero-actions {
-      flex-direction: column;
-      align-items: stretch;
+    .dir-tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
     }
+    .dir-tabs::-webkit-scrollbar { display: none; }
+    .dir-tab { flex-shrink: 0; white-space: nowrap; }
     .sims-hero-actions .btn {
       width: 100%;
       justify-content: center;
@@ -194,8 +508,145 @@ const copy = {
     }
   }
 
+  /* Category Sections & Cards */
+  .dir-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+    margin-top: 26px;
+    container-type: inline-size;
+  }
+  .dir-group[hidden] { display: none; }
+  .dir-group-head {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .dir-group-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .dir-group-head h2 {
+    margin: 0;
+    font-size: 1.28rem;
+    line-height: 1.25;
+  }
+  .dir-group-cnt {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--blue);
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .dir-group-desc {
+    margin: 5px 0 0;
+    font-size: 0.9rem;
+    color: var(--text-soft);
+    line-height: 1.5;
+    max-width: 72ch;
+  }
+
+  .dir-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @container (max-width: 960px) {
+    .dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (max-width: 560px) {
+    .dir-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .dir-grid { grid-template-columns: 1fr; }
+  }
+
+  .dir-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 18px 15px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .dir-card[hidden] { display: none; }
+  .dir-card:hover {
+    border-color: var(--blue);
+    transform: translateY(-1px);
+    text-decoration: none;
+  }
+  .dir-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dir-card-statute {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dir-card-tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--blue);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .dir-card h3 {
+    margin: 2px 0 0;
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--text);
+  }
+  .dir-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.52;
+    color: var(--text-soft);
+    flex: 1;
+  }
+  .dir-card-cta {
+    margin-top: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--blue);
+  }
+
+  .dir-empty {
+    margin-top: 24px;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-align: center;
+  }
+  .dir-empty p {
+    margin: 0 0 12px;
+    color: var(--text-soft);
+  }
+
+  /* Collapsible Proof Scorecard */
   .sims-proof-details {
-    margin-top: 34px;
+    margin-top: 38px;
     border: 1px solid var(--border);
     border-radius: var(--radius);
     background: var(--surface);

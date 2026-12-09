@@ -2500,181 +2500,149 @@ a .art-ref {
 }
 
 /* ==========================================================================
-   Simulators Workbench — Master-Detail Editorial Layout
+   Dedicated Simulator Page — Clean Single-Column Layout & Top Switcher
    ========================================================================== */
-.sim-cat-bar {
+.sim-detail-head {
+  padding-bottom: 18px;
+}
+.sim-detail-head h1 {
+  margin: 8px 0 10px;
+  line-height: 1.12;
+}
+.sim-detail-head .lead {
+  margin: 0 0 10px;
+  max-width: 68ch;
+  color: var(--text-soft);
+  line-height: 1.58;
+}
+.sim-detail-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 20px;
-}
-.sim-cat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-soft);
-  font-family: var(--sans);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
-}
-.sim-cat-pill:hover {
-  border-color: var(--blue);
-  color: var(--text);
-}
-.sim-cat-pill.active {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: #ffffff;
-}
-.sim-cat-cnt {
+  gap: 8px 18px;
   font-family: var(--mono);
-  font-size: 0.72rem;
-  opacity: 0.8;
+  font-size: 0.78rem;
+  color: var(--text-soft);
 }
-@media (max-width: 640px) {
-  .sim-cat-bar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding-bottom: 4px;
-  }
-  .sim-cat-bar::-webkit-scrollbar { display: none; }
-  .sim-cat-pill { flex-shrink: 0; white-space: nowrap; }
-}
-
-.sim-mobile-bar {
-  display: none;
-  margin-top: 12px;
-  margin-bottom: 14px;
-}
-.sim-mobile-bar select {
-  width: 100%;
-  min-height: 44px;
+.sim-detail-meta a {
+  color: var(--blue);
   font-weight: 600;
-  font-size: 0.92rem;
+}
+.sim-detail-disclaimer {
+  margin: 14px 2px 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--muted);
 }
 
-.sim-workbench {
-  display: grid;
-  grid-template-columns: 256px minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-  margin-top: 16px;
-}
-
-.sim-rail {
-  position: sticky;
-  top: 76px;
-  max-height: calc(100vh - 96px);
-  overflow-y: auto;
-  padding: 12px;
+.sim-switcher-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  scrollbar-width: thin;
 }
-.sim-rail-search-wrap {
-  margin-bottom: 12px;
-}
-.sim-rail-search {
-  width: 100%;
-  padding: 8px 10px;
-  font-size: 0.82rem;
-  border-radius: 5px;
-}
-.sim-rail-group {
-  margin-bottom: 14px;
-}
-.sim-rail-group:last-of-type {
-  margin-bottom: 0;
-}
-.sim-rail-heading {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  padding: 4px 8px 6px;
-}
-.sim-rail-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.sim-rail-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: 1px solid transparent;
-  border-left: 2px solid transparent;
-  padding: 7px 9px;
-  border-radius: 5px;
-  cursor: pointer;
+.sim-back-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--text-soft);
-  font-family: var(--sans);
-  font-size: 0.82rem;
-  line-height: 1.3;
-  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.sim-rail-label {
-  font-weight: 600;
-  color: inherit;
-}
-.sim-rail-item:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-.sim-rail-item.active {
-  border-color: var(--border);
-  border-left: 3px solid var(--blue);
-  background: var(--surface-2);
-  color: var(--text);
-}
-.sim-rail-tag {
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  color: var(--muted);
-  line-height: 1.25;
-}
-.sim-rail-item.active .sim-rail-tag {
+.sim-back-link:hover {
   color: var(--blue);
-  font-weight: 600;
+  text-decoration: none;
 }
-.sim-rail-foot {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+.sim-switcher-right {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 320px;
+  justify-content: flex-end;
 }
-.sim-rail-foot-link {
+.sim-switcher-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.sim-switcher-lbl {
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text-soft);
-  text-decoration: none;
-  padding: 4px 6px;
-  border-radius: 4px;
+  color: var(--muted);
+  white-space: nowrap;
 }
-.sim-rail-foot-link:hover {
+.sim-switcher-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 38px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.sim-cockpit-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
   background: var(--surface-2);
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--blue);
   text-decoration: none;
+  white-space: nowrap;
 }
-.sim-rail-foot-link.is-primary {
-  color: var(--blue);
+.sim-cockpit-pill:hover {
+  border-color: var(--blue);
+  background: var(--surface);
+  text-decoration: none;
+}
+@media (max-width: 640px) {
+  .sim-switcher-bar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px;
+  }
+  .sim-switcher-right {
+    flex: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sim-switcher-field {
+    flex: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    max-width: none;
+    gap: 5px;
+  }
+  .sim-switcher-select {
+    flex: none;
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    font-size: 0.92rem;
+  }
+  .sim-cockpit-pill {
+    justify-content: center;
+    min-height: 40px;
+  }
+}
+
+.sim-single-wrap {
+  width: 100%;
+  min-width: 0;
 }
 
 .sim-stage {

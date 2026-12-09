@@ -53,8 +53,6 @@
   type CatGroup = 'PARTICULIERS' | 'PATRIMOINE' | 'ENTREPRISES' | 'CIBS_LPF';
 
   let active = $state<SimDomain>(untrack(() => initialSim));
-  let activeCat = $state<'ALL' | CatGroup>('ALL');
-  let railQuery = $state('');
   let mounted = $state(false);
   let copiedLink = $state(false);
 
@@ -420,10 +418,30 @@
 
   // --- Grouped Navigation ---
   const groupLabels: Record<Locale, Record<CatGroup, string>> = {
-    fr: { PARTICULIERS: 'Particuliers', PATRIMOINE: 'Patrimoine & Immo', ENTREPRISES: 'Entreprises & TVA', CIBS_LPF: 'CIBS Auto & LPF' },
-    en: { PARTICULIERS: 'Individuals', PATRIMOINE: 'Wealth & Property', ENTREPRISES: 'Business & VAT', CIBS_LPF: 'CIBS Auto & LPF' },
-    de: { PARTICULIERS: 'Privatpersonen', PATRIMOINE: 'Vermögen & Immo', ENTREPRISES: 'Unternehmen & USt', CIBS_LPF: 'CIBS Auto & LPF' },
-    es: { PARTICULIERS: 'Particulares', PATRIMOINE: 'Patrimonio e Inmo', ENTREPRISES: 'Empresas e IVA', CIBS_LPF: 'CIBS Auto y LPF' },
+    fr: {
+      PARTICULIERS: 'Revenus, salaires & épargne',
+      PATRIMOINE: 'Immobilier, famille & patrimoine',
+      ENTREPRISES: 'Dirigeants, sociétés & indépendants',
+      CIBS_LPF: 'Automobile & procédures fiscales',
+    },
+    en: {
+      PARTICULIERS: 'Income, Salary & Savings',
+      PATRIMOINE: 'Property, Family & Wealth',
+      ENTREPRISES: 'Founders, Companies & Freelancers',
+      CIBS_LPF: 'Vehicles & Tax Procedures',
+    },
+    de: {
+      PARTICULIERS: 'Einkommen, Gehalt & Sparen',
+      PATRIMOINE: 'Immobilien, Familie & Vermögen',
+      ENTREPRISES: 'Gründer, Unternehmen & Selbstständige',
+      CIBS_LPF: 'Fahrzeuge & Steuerverfahren',
+    },
+    es: {
+      PARTICULIERS: 'Ingresos, salarios y ahorro',
+      PATRIMOINE: 'Inmuebles, familia y patrimonio',
+      ENTREPRISES: 'Fundadores, empresas y autónomos',
+      CIBS_LPF: 'Automóvil y procedimientos fiscales',
+    },
   };
 
   // 11. Donation Art. 669 age-cliff curve (25 -> 95 years)
@@ -460,33 +478,22 @@
     return pts.map(([b, sb]) => `${salX(b).toFixed(1)},${salY(sb).toFixed(1)}`).join(' ');
   });
 
+  const switcherCopy: Record<Locale, { back: string; switchLbl: string; cockpit: string }> = {
+    fr: { back: '← Tous les simulateurs', switchLbl: 'Changer de simulateur\u202f:', cockpit: 'Mon bilan complet 2026 →' },
+    en: { back: '← All simulators', switchLbl: 'Switch simulator:', cockpit: 'Full 2026 assessment →' },
+    de: { back: '← Alle Simulatoren', switchLbl: 'Simulator wechseln:', cockpit: 'Steuerbilanz 2026 →' },
+    es: { back: '← Todos los simuladores', switchLbl: 'Cambiar simulador:', cockpit: 'Mi balance 2026 →' },
+  };
+  let sw = $derived(switcherCopy[lang]);
+
   const groups: { id: CatGroup; items: SimDomain[] }[] = [
     { id: 'PARTICULIERS', items: ['SALAIRE', 'IR', 'NICHES', 'PER', 'PFU', 'CRYPTO', 'BSPCE', 'CDHR'] },
     { id: 'PATRIMOINE', items: ['DMTO', 'LMNP', 'SUCC', 'AV', 'DON', 'PV', 'IFI'] },
-    { id: 'ENTREPRISES', items: ['DIR', 'IS', 'MICRO', 'CFE', 'TVA', 'TS'] },
+    { id: 'ENTREPRISES', items: ['DIR', 'IS', 'MICRO', 'TVA', 'CFE', 'TS'] },
     { id: 'CIBS_LPF', items: ['MALUS', 'LPF'] },
   ];
 
   const allSimIds: SimDomain[] = groups.flatMap((g) => g.items);
-
-  const allCatLbl: Record<Locale, string> = {
-    fr: 'Tous',
-    en: 'All',
-    de: 'Alle',
-    es: 'Todos',
-  };
-
-  let filteredGroups = $derived.by(() => {
-    const q = railQuery.trim().toLowerCase();
-    const base = activeCat === 'ALL' ? groups : groups.filter((g) => g.id === activeCat);
-    if (!q) return base;
-    return base
-      .map((g) => ({
-        ...g,
-        items: g.items.filter((id) => `${id} ${su.tabs[id].label} ${su.tabs[id].tag}`.toLowerCase().includes(q)),
-      }))
-      .filter((g) => g.items.length > 0);
-  });
 
   let proofHref = $derived(`/lean/Rules/${PROOF_FILE[active]}`);
 
@@ -600,108 +607,34 @@
   });
 </script>
 
-<!-- Category Quick-Filter Bar (hidden on standalone pages) -->
-{#if !standalone}
-  <div class="sim-cat-bar" role="group" aria-label={su.catAria}>
-    <button
-      type="button"
-      class="sim-cat-pill"
-      class:active={activeCat === 'ALL'}
-      onclick={() => (activeCat = 'ALL')}
-    >
-      <span>{allCatLbl[lang]}</span>
-      <span class="sim-cat-cnt">{allSimIds.length}</span>
-    </button>
-    {#each groups as g}
-      <button
-        type="button"
-        class="sim-cat-pill"
-        class:active={activeCat === g.id}
-        onclick={() => {
-          activeCat = g.id;
-          if (!g.items.includes(active)) selectSim(g.items[0]);
-        }}
+<!-- Clean Top Simulator Switcher Bar (replaces busy left sidebar) -->
+<div class="sim-switcher-bar">
+  <a href={localePath(lang, '/simulateurs')} class="sim-back-link">{sw.back}</a>
+  <div class="sim-switcher-right">
+    <label class="sim-switcher-field">
+      <span class="sim-switcher-lbl">{sw.switchLbl}</span>
+      <select
+        class="sim-switcher-select"
+        aria-label={su.selectAria}
+        value={active}
+        onchange={(e) => selectSim((e.currentTarget as HTMLSelectElement).value as SimDomain)}
       >
-        <span>{groupLabels[lang][g.id]}</span>
-        <span class="sim-cat-cnt">{g.items.length}</span>
-      </button>
-    {/each}
-  </div>
-{/if}
-
-<!-- Mobile / Tablet Simulator Selector -->
-<div class="sim-mobile-bar">
-  <select
-    aria-label={su.selectAria}
-    value={active}
-    onchange={(e) => selectSim((e.currentTarget as HTMLSelectElement).value as SimDomain)}
-  >
-    {#each filteredGroups as g}
-      <optgroup label={groupLabels[lang][g.id]}>
-        {#each g.items as id}
-          <option value={id}>{su.tabs[id].label} · {su.tabs[id].tag}</option>
+        {#each groups as g}
+          <optgroup label={groupLabels[lang][g.id]}>
+            {#each g.items as id}
+              <option value={id}>{su.tabs[id].label} · {su.tabs[id].tag}</option>
+            {/each}
+          </optgroup>
         {/each}
-      </optgroup>
-    {/each}
-  </select>
+      </select>
+    </label>
+    <a href={localePath(lang, '/cockpit')} class="sim-cockpit-pill">{sw.cockpit}</a>
+  </div>
 </div>
 
-<div class="sim-workbench">
-  <!-- Desktop Sticky Grouped Navigation Rail -->
-  <aside class="sim-rail" aria-label={su.simAria}>
-    <div class="sim-rail-search-wrap">
-      <input
-        type="search"
-        class="sim-rail-search"
-        bind:value={railQuery}
-        placeholder={ex.filterPlaceholder}
-        aria-label={ex.filterPlaceholder}
-      />
-    </div>
-    {#if filteredGroups.length === 0}
-      <p class="muted" style="font-size:var(--text-xs); padding:4px 8px;">{ex.noMatch}</p>
-    {:else}
-      {#each filteredGroups as g}
-        <div class="sim-rail-group">
-          <div class="sim-rail-heading">{groupLabels[lang][g.id]}</div>
-          <div class="sim-rail-list" role="tablist" aria-orientation="vertical">
-            {#each g.items as id}
-              <button
-                type="button"
-                role="tab"
-                aria-selected={active === id}
-                class="sim-rail-item"
-                class:active={active === id}
-                onclick={() => selectSim(id)}
-              >
-                <span class="sim-rail-label">{su.tabs[id].label}</span>
-                <span class="sim-rail-tag">{su.tabs[id].tag}</span>
-              </button>
-            {/each}
-          </div>
-        </div>
-      {/each}
-    {/if}
-    <div class="sim-rail-foot">
-      <a href={localePath(lang, '/cockpit')} class="sim-rail-foot-link is-primary">
-        {lang === 'fr' ? 'Mon bilan complet 2026 →' : lang === 'de' ? 'Meine Bilanz 2026 →' : lang === 'es' ? 'Mi balance 2026 →' : 'Full 2026 assessment →'}
-      </a>
-      <a href={localePath(lang, '/sandbox')} class="sim-rail-foot-link">
-        {lang === 'fr' ? 'Laboratoire Linux (CLI) →' : 'Linux Sandbox (CLI) →'}
-      </a>
-    </div>
-  </aside>
-
-  <!-- Active Simulator Stage -->
+<div class="sim-single-wrap">
+  <!-- Spacious Full-Width Simulator Stage -->
   <section class="sim-stage" aria-live="polite">
-    {#if !standalone}
-      <div class="sim-stage-strip">
-        <span class="sim-stage-cat">{groupLabels[lang][groups.find((g) => g.items.includes(active))?.id ?? 'PARTICULIERS']}</span>
-        <a href={simPagePath(active, lang)} class="sim-stage-permalink">
-          {lang === 'fr' ? 'Ouvrir en page dédiée ↗' : lang === 'de' ? 'Einzelseite öffnen ↗' : lang === 'es' ? 'Abrir página dedicada ↗' : 'Open dedicated page ↗'}
-        </a>
-      </div>
-    {/if}
     {#if active === 'CDHR'}
       <div class="sim-stage-head">
         <div>
