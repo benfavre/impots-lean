@@ -25,5 +25,6 @@ import TaxReformSandbox from '../../components/TaxReformSandbox.svelte';
         <a href="https://impots.dev/reforme/" target="_blank" rel="noopener noreferrer">Ouvrir sur impots.dev/reforme →</a>
       </footer>
     </div>
+    <script is:inline>(function(){function s(e){if(!e||e.type!=='range')return;var mn=e.min!==''?+e.min:0,mx=e.max!==''?+e.max:100,v=+e.value;e.style.setProperty('--range-pct',(mx>mn?Math.max(0,Math.min(100,(v-mn)/(mx-mn)*100)):0).toFixed(2)+'%');}function a(){document.querySelectorAll('input[type="range"]').forEach(s);}a();document.addEventListener('input',function(ev){ev.target&&ev.target.type==='range'?s(ev.target):setTimeout(a,0);},true);document.addEventListener('click',function(){setTimeout(a,16);},true);new MutationObserver(a).observe(document.body,{childList:true,subtree:true});})();</script>
   </body>
 </html>

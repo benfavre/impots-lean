@@ -191,12 +191,36 @@ interface NavItem {
   label: string;
   desc: string;
   count?: string;
+  icon?: string;
 }
 
+const MEGA_ICONS: Record<string, string> = {
+  calc: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="10" y2="11"/><line x1="14" y1="11" x2="16" y2="11"/><line x1="8" y1="16" x2="10" y2="16"/><line x1="14" y1="16" x2="16" y2="16"/>',
+  receipt: '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 7h8"/><path d="M8 11h8"/><path d="M8 15h5"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9 20v-6h6v6"/>',
+  trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+  cockpit: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  bars: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  pie: '<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  law: '<path d="M12 3v18"/><path d="M5 7h14"/><path d="M3 12l2-5 2 5a2 2 0 0 1-4 0Z"/><path d="M17 12l2-5 2 5a2 2 0 0 1-4 0Z"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  treaty: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/>',
+  building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  graph: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+  bug: '<path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/>',
+  code: '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
+  terminal: '<polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+};
+
 const simSubNav: NavItem[] = [
-  { route: '/simulateurs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains) },
+  { route: '/simulateurs', label: t.nav.cliffs, desc: nm.descCliffs, count: String(ov.tax_domains), icon: 'calc' },
   {
     route: '/fiche-de-paie',
+    icon: 'receipt',
     label: lang === 'en' ? '2026 Payslip X-Ray' : lang === 'de' ? 'Gehaltsabrechnung 2026' : lang === 'es' ? 'Radiografía Nómina 2026' : 'Radiographie Fiche de Paie',
     desc: lang === 'en'
       ? 'Line-by-line French Bulletin de Paie decoder (CSG, Net Social, PAS, RGDU)'
@@ -208,6 +232,7 @@ const simSubNav: NavItem[] = [
   },
   {
     route: '/immobilier',
+    icon: 'home',
     label: lang === 'en' ? 'Real-Estate: Nu vs LMNP vs SCI' : lang === 'de' ? 'Immobiliensteuer 2026' : lang === 'es' ? 'Inmobiliario: Libre vs LMNP vs SCI' : 'Immobilier : Nu vs LMNP vs SCI',
     desc: lang === 'en'
       ? 'Unfurnished (17.2% PS) vs LMNP (CGI 150 VB III / 18.6% PS) vs SCI IS'
@@ -219,6 +244,7 @@ const simSubNav: NavItem[] = [
   },
   {
     route: '/parcours',
+    icon: 'trend',
     label: lang === 'en' ? '10–25 Yr Wealth Planner' : lang === 'de' ? '10–25-Jahres-Vermögensplaner' : lang === 'es' ? 'Planificador 10–25 años' : 'Trajectoires 10–25 ans',
     desc: lang === 'en'
       ? 'PEA vs CTO vs PER, Buy vs Rent (DMTO 2026), and 5 years abroad'
@@ -230,6 +256,7 @@ const simSubNav: NavItem[] = [
   },
   {
     route: '/cockpit',
+    icon: 'cockpit',
     label: lang === 'en' ? 'My 2026 Cockpit & Benefits' : lang === 'de' ? 'Mein Cockpit & Hilfen 2026' : lang === 'es' ? 'Mi Cockpit y Ayudas 2026' : 'Mon Cockpit 2026 & Aides',
     desc: lang === 'en'
       ? 'Full-page 2026 overview, 12 claimable benefits, optimization & succession'
@@ -242,9 +269,10 @@ const simSubNav: NavItem[] = [
 ];
 
 const franceSubNav: NavItem[] = [
-  { route: '/reperes', label: extraNav.reperes, desc: extraNav.reperesDesc },
+  { route: '/reperes', label: extraNav.reperes, desc: extraNav.reperesDesc, icon: 'bars' },
   {
     route: '/budget',
+    icon: 'pie',
     label: lang === 'en' ? 'Where Do My Taxes Go?' : lang === 'de' ? 'Wohin fließen meine Steuern?' : lang === 'es' ? '¿A dónde van mis impuestos?' : 'Où vont mes impôts ?',
     desc: lang === 'en'
       ? 'Personal 2026 French civic tax receipt across 10 official LFI/PLFSS missions'
@@ -256,6 +284,7 @@ const franceSubNav: NavItem[] = [
   },
   {
     route: '/reforme',
+    icon: 'sliders',
     label: lang === 'en' ? 'Tax Reform Sandbox' : lang === 'de' ? 'Steuerreform-Sandbox' : lang === 'es' ? 'Laboratorio de Reforma' : 'Bac à sable Réforme',
     desc: lang === 'en'
       ? 'What if France adopted Switzerland, Estonia, or your own 2026 schedule?'
@@ -265,13 +294,15 @@ const franceSubNav: NavItem[] = [
           ? '¿Y si Francia adoptara Suiza, Estonia o tu propia escala 2026?'
           : 'Et si la France adoptait un autre pays ou votre barème 2026 ?',
   },
-  { route: '/plf', label: t.nav.plf, desc: nm.descPlf },
+  { route: '/plf', label: t.nav.plf, desc: nm.descPlf, icon: 'law' },
 ];
 
 const mondeSubNav: NavItem[] = [
-  { route: '/monde', label: extraNav.monde, desc: extraNav.mondeDesc },
+  { route: '/monde', label: extraNav.monde, desc: extraNav.mondeDesc, count: '211', icon: 'globe' },
   {
     route: '/expatriation',
+    icon: 'plane',
+    count: '100',
     label: lang === 'en' ? 'Expatriation & Commuter' : lang === 'de' ? 'Auswanderung & Grenzgänger' : lang === 'es' ? 'Expatriación y Transfronterizo' : 'Expatriation & Frontalier',
     desc: lang === 'en'
       ? 'Compare France vs 99 countries (salary, crypto, wealth, Exit Tax, estate)'
@@ -283,7 +314,9 @@ const mondeSubNav: NavItem[] = [
   },
   {
     route: '/traites',
-    label: lang === 'en' ? 'Bilateral Treaties (15)' : lang === 'de' ? 'DBA-Matrix (15)' : lang === 'es' ? 'Convenios Bilaterales (15)' : 'Conventions bilatérales (15)',
+    icon: 'treaty',
+    count: '15',
+    label: lang === 'en' ? 'Bilateral Treaties' : lang === 'de' ? 'DBA-Matrix' : lang === 'es' ? 'Convenios Bilaterales' : 'Conventions bilatérales',
     desc: lang === 'en'
       ? 'Dividend WHT, OECD Art. 23B credit calculator, pensions & telework caps'
       : lang === 'de'
@@ -294,7 +327,9 @@ const mondeSubNav: NavItem[] = [
   },
   {
     route: '/entreprises',
-    label: lang === 'en' ? 'Founders & Holdings (12 Hubs)' : lang === 'de' ? 'Gründer & Holdings (12 Hubs)' : lang === 'es' ? 'Sociedades y Holdings (12)' : 'Sociétés & Holdings (12 hubs)',
+    icon: 'building',
+    count: '12',
+    label: lang === 'en' ? 'Founders & Holdings' : lang === 'de' ? 'Gründer & Holdings' : lang === 'es' ? 'Sociedades y Holdings' : 'Sociétés & Holdings',
     desc: lang === 'en'
       ? 'SASU, Holding CGI 145, Estonia OÜ, Zug, Singapore, Dubai, US & Pillar Two'
       : lang === 'de'
@@ -308,7 +343,9 @@ const mondeSubNav: NavItem[] = [
 const auditSubNav: NavItem[] = [
   {
     route: '/preuves',
-    label: lang === 'en' ? `${allProofs.totalTheorems} Lean 4 Proofs` : lang === 'de' ? `${allProofs.totalTheorems} Lean-4-Beweise` : lang === 'es' ? `${allProofs.totalTheorems} Pruebas Lean 4` : `${allProofs.totalTheorems} Preuves Lean 4`,
+    icon: 'shield',
+    count: String(allProofs.totalTheorems),
+    label: lang === 'en' ? 'Lean 4 Proofs' : lang === 'de' ? 'Lean-4-Beweise' : lang === 'es' ? 'Pruebas Lean 4' : 'Preuves Lean 4',
     desc: lang === 'en'
       ? `Searchable index of all ${allProofs.totalTheorems} formal theorems (0 sorry)`
       : lang === 'de'
@@ -319,6 +356,7 @@ const auditSubNav: NavItem[] = [
   },
   {
     route: '/graphe',
+    icon: 'graph',
     label: lang === 'en' ? '7-Code Citation Graph' : lang === 'de' ? '7-Code Zitationsgraph' : lang === 'es' ? 'Grafo 7 Códigos' : 'Graphe 7 Codes (13 050)',
     desc: lang === 'en'
       ? 'Interactive dependency map of 6,235 articles & 13,050 cross-refs'
@@ -328,10 +366,11 @@ const auditSubNav: NavItem[] = [
           ? 'Mapa interactivo de 6.235 artículos y 13.050 referencias'
           : 'Toile interactive de 6 235 articles et 13 050 renvois vérifiés',
   },
-  { route: '/bugs', label: t.nav.bugs, desc: nm.descBugs },
-  { route: '/bofip', label: t.nav.bofip, desc: nm.descBofip },
+  { route: '/bugs', label: t.nav.bugs, desc: nm.descBugs, icon: 'bug' },
+  { route: '/bofip', label: t.nav.bofip, desc: nm.descBofip, icon: 'book' },
   {
     route: '/developers',
+    icon: 'code',
     label: lang === 'en' ? 'Developers & Open API' : lang === 'de' ? 'Entwickler & Open API' : lang === 'es' ? 'Desarrolladores y API' : 'Développeurs & Open API',
     desc: lang === 'en'
       ? '6 CORS JSON APIs, OpenAPI 3.1, /llms.txt & chromeless iframe embeds'
@@ -341,35 +380,124 @@ const auditSubNav: NavItem[] = [
           ? '6 APIs JSON CORS, OpenAPI 3.1, /llms.txt y widgets iframe'
           : '6 APIs JSON CORS, OpenAPI 3.1, /llms.txt & widgets iframe',
   },
-  { route: '/sandbox', label: extraNav.sandbox, desc: extraNav.sandboxDesc },
-  { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
+  { route: '/sandbox', label: extraNav.sandbox, desc: extraNav.sandboxDesc, icon: 'terminal' },
+  { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology, icon: 'law' },
 ];
 
-const navPillars: { id: string; label: string; count?: string; items: NavItem[]; active: boolean }[] = [
+interface MegaPillar {
+  id: string;
+  label: string;
+  count?: string;
+  items: NavItem[];
+  active: boolean;
+  spotlight: { badge: string; title: string; desc: string; cta: string; href: string };
+  quickLabel: string;
+  quickLinks: { label: string; href: string }[];
+}
+
+const navPillars: MegaPillar[] = [
   {
     id: 'sim',
     label: t.nav.cliffs,
     count: String(ov.tax_domains),
     items: simSubNav,
     active: baseRoute.startsWith('/simulateur/') || simSubNav.some((i) => i.route === baseRoute),
+    spotlight: {
+      badge: '100 % local · 12 aides',
+      title: lang === 'en' ? 'My 2026 Full Cockpit' : lang === 'de' ? 'Mein Cockpit 2026' : lang === 'es' ? 'Mi Cockpit 2026' : 'Mon Bilan & Aides 2026',
+      desc: lang === 'en'
+        ? 'Compute income tax, 12 CAF/DGFiP benefits, succession optimization & export a PDF in 1 minute.'
+        : lang === 'de'
+          ? 'Einkommensteuer, 12 Hilfen, Optimierung & PDF-Bericht lokal im Browser.'
+          : lang === 'es'
+            ? 'Calcula IR 2026, 12 ayudas públicas, sucesiones y exporta PDF en 1 minuto.'
+            : 'Estimez votre IR 2026, vos 12 aides (CAF, DGFiP, ANAH), vos optimisations et exportez un PDF.',
+      cta: lang === 'en' ? 'Open Cockpit →' : lang === 'de' ? 'Cockpit öffnen →' : lang === 'es' ? 'Abrir Cockpit →' : 'Ouvrir mon bilan →',
+      href: localePath(lang, '/cockpit'),
+    },
+    quickLabel: lang === 'en' ? 'Popular:' : lang === 'de' ? 'Beliebt:' : lang === 'es' ? 'Populares:' : 'Populaires :',
+    quickLinks: [
+      { label: lang === 'en' ? 'Gross → Net' : 'Salaire Brut → Net', href: simPagePath('SALAIRE', lang) },
+      { label: lang === 'en' ? 'Income Tax' : 'Impôt Revenu', href: simPagePath('IR', lang) },
+      { label: lang === 'en' ? 'Notary DMTO' : 'Notaire DMTO', href: simPagePath('DMTO', lang) },
+      { label: lang === 'en' ? 'Inheritance' : 'Succession', href: simPagePath('SUCC', lang) },
+    ],
   },
   {
     id: 'france',
     label: lang === 'en' ? 'France' : lang === 'de' ? 'Frankreich' : lang === 'es' ? 'Francia' : 'France',
     items: franceSubNav,
     active: franceSubNav.some((i) => i.route === baseRoute),
+    spotlight: {
+      badge: 'LFI + PLFSS 2026 · Lean 4',
+      title: lang === 'en' ? 'Where Do My Taxes Go?' : lang === 'de' ? 'Wohin fließen meine Steuern?' : lang === 'es' ? '¿A dónde van mis impuestos?' : 'Reçu fiscal citoyen 2026',
+      desc: lang === 'en'
+        ? 'Trace every euro of your French IR, social levies & VAT across 10 public missions vs Germany & Switzerland.'
+        : lang === 'de'
+          ? 'Jeder Euro Ihrer französischen Steuern nach 10 öffentlichen Aufgabenbereichen.'
+          : lang === 'es'
+            ? 'Cada euro de tus impuestos franceses desglosado en 10 misiones públicas.'
+            : 'Tracez à l’euro près ce que financent vos impôts et cotisations (retraites, santé, école, dette, défense).',
+      cta: lang === 'en' ? 'View my receipt →' : lang === 'de' ? 'Steuerquittung →' : lang === 'es' ? 'Ver mi recibo →' : 'Voir mon reçu →',
+      href: localePath(lang, '/budget'),
+    },
+    quickLabel: lang === 'en' ? 'Explore:' : 'Accès :',
+    quickLinks: [
+      { label: lang === 'en' ? 'Deciles D1–P99' : 'Déciles D1–P99', href: localePath(lang, '/reperes') },
+      { label: lang === 'en' ? 'Reform Sandbox' : 'Réforme Fiscale', href: localePath(lang, '/reforme') },
+      { label: 'PLF 2027', href: localePath(lang, '/plf') },
+    ],
   },
   {
     id: 'monde',
     label: extraNav.monde,
     items: mondeSubNav,
     active: baseRoute.startsWith('/monde/') || mondeSubNav.some((i) => i.route === baseRoute),
+    spotlight: {
+      badge: '211 pays · 100 Lean 4',
+      title: lang === 'en' ? '3D Historical Tax Globe' : lang === 'de' ? '3D-Steuerglobus (2000–2024)' : lang === 'es' ? 'Globo Fiscal 3D' : 'Globe fiscal 3D (2000–2024)',
+      desc: lang === 'en'
+        ? 'Spin 183 borders, compare PPP take-home pay across 100 verified tax codes & 96 France-vs-World duels.'
+        : lang === 'de'
+          ? '183 Grenzen, 100 verifizierte Steuercodes & 96 Ländervergleiche.'
+          : lang === 'es'
+            ? '183 fronteras, 100 códigos verificados y 96 comparativas Francia vs Mundo.'
+            : 'Comparez le net en poche, le pouvoir d’achat PPA, la crypto et les successions dans 100 pays prouvés.',
+      cta: lang === 'en' ? 'Open 3D Globe →' : lang === 'de' ? '3D-Globus öffnen →' : lang === 'es' ? 'Abrir Globo 3D →' : 'Ouvrir le Globe 3D →',
+      href: localePath(lang, '/monde'),
+    },
+    quickLabel: lang === 'en' ? 'Top duels:' : 'Duels :',
+    quickLinks: [
+      { label: '🇫🇷 vs 🇨🇭', href: localePath(lang, lang === 'fr' ? '/monde/france-vs-suisse' : '/monde/france-vs-switzerland') },
+      { label: '🇫🇷 vs 🇺🇸', href: localePath(lang, lang === 'fr' ? '/monde/france-vs-etats-unis' : '/monde/france-vs-united-states') },
+      { label: '🇫🇷 vs 🇩🇪', href: localePath(lang, lang === 'fr' ? '/monde/france-vs-allemagne' : '/monde/france-vs-germany') },
+      { label: '🇫🇷 vs 🇸🇬', href: localePath(lang, lang === 'fr' ? '/monde/france-vs-singapour' : '/monde/france-vs-singapore') },
+    ],
   },
   {
     id: 'audit',
     label: extraNav.audit,
     items: auditSubNav,
     active: auditSubNav.some((i) => i.route === baseRoute),
+    spotlight: {
+      badge: `Lean 4.33.1 · 0 sorry`,
+      title: lang === 'en' ? `${allProofs.totalTheorems} Kernel-Verified Proofs` : lang === 'de' ? `${allProofs.totalTheorems} Lean-4-Beweise` : lang === 'es' ? `${allProofs.totalTheorems} Pruebas Lean 4` : `${allProofs.totalTheorems} Preuves Formelles Lean 4`,
+      desc: lang === 'en'
+        ? '111 build jobs, 0 sorry, 13,050 verified cross-refs & 6 public CORS Open-Data JSON APIs.'
+        : lang === 'de'
+          ? '111 Build-Jobs, 0 sorry, 13.050 Querverweise & 6 offene JSON-APIs.'
+          : lang === 'es'
+            ? '111 jobs, 0 sorry, 13.050 referencias y 6 APIs JSON abiertas.'
+            : '111 jobs compilés, 0 sorry, 13 050 renvois vérifiés et 6 APIs JSON ouvertes sous licence MIT.',
+      cta: lang === 'en' ? 'Explore Proofs →' : lang === 'de' ? 'Beweise prüfen →' : lang === 'es' ? 'Ver pruebas →' : 'Explorer les preuves →',
+      href: localePath(lang, '/preuves'),
+    },
+    quickLabel: 'Open Data :',
+    quickLinks: [
+      { label: 'OpenAPI 3.1', href: '/api/openapi.json' },
+      { label: '/llms.txt', href: '/llms.txt' },
+      { label: 'API JSON', href: localePath(lang, '/developers') },
+    ],
   },
 ];
 
@@ -542,18 +670,47 @@ const jsonLd = {
                   <polyline points="6 9 12 15 18 9" />
                 </svg>
               </button>
-              <div class="nav-menu" id={`nav-menu-${pillar.id}`} data-nav-menu={pillar.id} role="menu" aria-label={pillar.label} hidden>
-                {pillar.items.map((item) => (
-                  <a
-                    href={localePath(lang, item.route)}
-                    role="menuitem"
-                    class={baseRoute === item.route || (isSimulatorDetail && item.route === '/simulateurs') ? 'active' : ''}
-                    aria-current={baseRoute === item.route ? 'page' : undefined}
-                  >
-                    <span class="nav-menu-title">{item.label}{item.count ? ` (${item.count})` : ''}</span>
-                    <span class="nav-menu-desc">{item.desc}</span>
-                  </a>
-                ))}
+              <div class="mega-menu" id={`nav-menu-${pillar.id}`} data-nav-menu={pillar.id} role="menu" aria-label={pillar.label} hidden>
+                <div class="mega-tricolor" aria-hidden="true"></div>
+                <div class="mega-body">
+                  <div class="mega-grid">
+                    {pillar.items.map((item) => (
+                      <a
+                        href={localePath(lang, item.route)}
+                        role="menuitem"
+                        class={`mega-item ${baseRoute === item.route || (isSimulatorDetail && item.route === '/simulateurs') ? 'active' : ''}`}
+                        aria-current={baseRoute === item.route ? 'page' : undefined}
+                      >
+                        <span class="mega-icon" aria-hidden="true">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={MEGA_ICONS[item.icon || 'calc']} />
+                        </span>
+                        <span class="mega-item-copy">
+                          <span class="mega-item-title">
+                            <span>{item.label}</span>
+                            {item.count && <span class="mega-item-pill">{item.count}</span>}
+                          </span>
+                          <span class="mega-item-desc">{item.desc}</span>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                  <aside class="mega-spotlight">
+                    <div>
+                      <span class="mega-spot-badge">{pillar.spotlight.badge}</span>
+                      <h3 class="mega-spot-title">{pillar.spotlight.title}</h3>
+                      <p class="mega-spot-desc">{pillar.spotlight.desc}</p>
+                    </div>
+                    <a href={pillar.spotlight.href} class="mega-spot-cta">{pillar.spotlight.cta}</a>
+                  </aside>
+                </div>
+                <div class="mega-footer">
+                  <div class="mega-quick-links">
+                    <span class="mega-quick-label">{pillar.quickLabel}</span>
+                    {pillar.quickLinks.map((ql) => (
+                      <a href={ql.href} class="mega-quick-chip">{ql.label}</a>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           ))}
@@ -945,6 +1102,30 @@ const jsonLd = {
         syncScroll();
         window.addEventListener('scroll', syncScroll, { passive: true });
 
+        // 1b. Precision custom range slider live fill tracker (all <input type="range"> site-wide)
+        function syncRangeFill(el) {
+          if (!el || el.tagName !== 'INPUT' || el.type !== 'range') return;
+          var min = el.min !== '' ? Number(el.min) : 0;
+          var max = el.max !== '' ? Number(el.max) : 100;
+          var val = Number(el.value);
+          var pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+          el.style.setProperty('--range-pct', pct.toFixed(2) + '%');
+        }
+        function syncAllRanges() {
+          document.querySelectorAll('input[type="range"]').forEach(syncRangeFill);
+        }
+        syncAllRanges();
+        document.addEventListener('input', function (ev) {
+          if (ev.target && ev.target.type === 'range') syncRangeFill(ev.target);
+          else setTimeout(syncAllRanges, 0);
+        }, true);
+        document.addEventListener('change', function () { setTimeout(syncAllRanges, 0); }, true);
+        document.addEventListener('click', function () { setTimeout(syncAllRanges, 16); }, true);
+        if (typeof MutationObserver !== 'undefined') {
+          var rangeObs = new MutationObserver(function () { syncAllRanges(); });
+          rangeObs.observe(document.body, { childList: true, subtree: true });
+        }
+
         // 2. Theme toggle
         var btn = document.getElementById('theme-toggle');
         var icon = document.getElementById('theme-icon');
@@ -1027,17 +1208,27 @@ const jsonLd = {
           });
         }
         navDropBtns.forEach(function (b) {
+          function openThis() {
+            var id = b.getAttribute('data-nav-drop');
+            var menu = document.getElementById('nav-menu-' + id);
+            if (!menu) return;
+            setLangOpen(false);
+            setProfileOpen(false);
+            closeAllNavDrops(id);
+            menu.hidden = false;
+            b.setAttribute('aria-expanded', 'true');
+          }
           b.addEventListener('click', function (ev) {
             ev.stopPropagation();
             var id = b.getAttribute('data-nav-drop');
             var menu = document.getElementById('nav-menu-' + id);
             if (!menu) return;
-            var willOpen = menu.hidden;
-            setLangOpen(false);
-            setProfileOpen(false);
-            closeAllNavDrops(willOpen ? id : null);
-            menu.hidden = !willOpen;
-            b.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (menu.hidden) openThis();
+            else closeAllNavDrops();
+          });
+          b.addEventListener('mouseenter', function () {
+            var anyOpen = navDropMenus.some(function (m) { return !m.hidden; });
+            if (anyOpen) openThis();
           });
         });
         if (profileBtn && profilePop) {
