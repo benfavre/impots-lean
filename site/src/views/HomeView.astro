@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ov from '../data/overview.json';
+import allProofs from '../data/all_lean_proofs.json';
 import { TRANSLATIONS, fmtNum, legiUrl, localePath, type Locale } from '../i18n/translations';
 import { simPagePath } from '../i18n/simSlugs';
 import type { SimDomain } from '../i18n/simulators';
@@ -58,7 +59,7 @@ const ui = {
     heroTrust: 'Gratuit · Sans compte · 0 donnée envoyée · Barèmes officiels 2026 vérifiés',
     ctaPrimary: 'Faire mon bilan 2026',
     shortcutsLabel: 'Accès direct\u202f:',
-    artCaption: `${fmtNum(ov.total_articles, 'fr')} articles officiels · ${ov.lean_proofs_total} preuves Lean 4 · 0 écart`,
+    artCaption: `${fmtNum(ov.total_articles, 'fr')} articles officiels · ${allProofs.totalTheorems} preuves Lean 4 · 0 écart`,
     pillarsTitle: 'Que pouvez-vous faire sur impots.dev\u202f?',
     pillars: [
       {
@@ -88,7 +89,7 @@ const ui = {
       { num: String(ov.tax_domains), title: 'Simulateurs 2026', sub: 'Salaire, IR, Notaire, IFI, Succession, SASU…' },
       { num: '12', title: 'Aides 2026 vérifiées', sub: 'CAF, crédits d’impôt, ANAH, LEP, Énergie' },
       { num: '0', title: 'Donnée envoyée', sub: 'Calculs 100\u202f% locaux dans votre navigateur' },
-      { num: fmtPct(100, 'fr'), title: 'Fidèle à la loi 2026', sub: `${fmtNum(ov.total_articles, 'fr')} articles · ${ov.lean_proofs_total} preuves Lean 4` },
+      { num: fmtPct(100, 'fr'), title: 'Fidèle à la loi 2026', sub: `${fmtNum(ov.total_articles, 'fr')} articles · ${allProofs.totalTheorems} preuves Lean 4` },
     ],
     simSection: 'Simulateurs 2026 les plus utilisés',
     simAll: `Voir les ${ov.tax_domains} simulateurs →`,
@@ -100,12 +101,12 @@ const ui = {
       { id: 'CDHR' as SimDomain, metric: '101,1\u202f%', color: 'var(--red)', title: 'Hauts Revenus : Contribution CDHR 20 %', desc: 'Visualisez la zone où le taux marginal combiné dépasse 100\u202f% entre 298\u202fk€ et 330\u202fk€ de revenus.' },
     ],
     shortcuts: [
-      { label: 'Salaire brut → net', href: simPagePath('SALAIRE', 'fr') },
+      { label: 'Fiche de paie 2026', href: localePath('fr', '/fiche-de-paie') },
       { label: 'Impôt sur le revenu', href: simPagePath('IR', 'fr') },
       { label: 'Mes aides 2026', href: localePath('fr', '/cockpit') },
-      { label: 'Médiane & Déciles France', href: localePath('fr', '/reperes') },
-      { label: 'Frais de notaire', href: simPagePath('DMTO', 'fr') },
-      { label: 'Succession', href: simPagePath('SUCC', 'fr') },
+      { label: 'Où vont mes impôts ?', href: localePath('fr', '/budget') },
+      { label: 'Immobilier (Nu/LMNP/SCI)', href: localePath('fr', '/immobilier') },
+      { label: 'Globe 3D (100 pays)', href: localePath('fr', '/monde') },
     ],
     reperesTitle: 'Repères France 2026 : médiane, moyenne, pauvreté & richesse',
     reperesLink: 'Comparer ma situation (D1–P99) →',
@@ -126,7 +127,7 @@ const ui = {
     heroTrust: 'Free · No account · Zero data uploaded · Verified 2026 French tax tables',
     ctaPrimary: 'Start my 2026 assessment',
     shortcutsLabel: 'Quick jump:',
-    artCaption: `${fmtNum(ov.total_articles, 'en')} official articles · ${ov.lean_proofs_total} Lean 4 proofs · 0 discrepancies`,
+    artCaption: `${fmtNum(ov.total_articles, 'en')} official articles · ${allProofs.totalTheorems} Lean 4 proofs · 0 discrepancies`,
     pillarsTitle: 'What can you do on impots.dev?',
     pillars: [
       {
@@ -156,7 +157,7 @@ const ui = {
       { num: String(ov.tax_domains), title: '2026 Tax Simulators', sub: 'Salary, IR, Notary, IFI, Inheritance, SASU…' },
       { num: '12', title: 'Public Benefits Checked', sub: 'CAF, tax credits, ANAH, LEP, energy voucher' },
       { num: '0', title: 'Data Sent to Servers', sub: '100% computed locally in your browser' },
-      { num: fmtPct(100, 'en'), title: 'Matched to 2026 Law', sub: `${fmtNum(ov.total_articles, 'en')} articles · ${ov.lean_proofs_total} Lean 4 proofs` },
+      { num: fmtPct(100, 'en'), title: 'Matched to 2026 Law', sub: `${fmtNum(ov.total_articles, 'en')} articles · ${allProofs.totalTheorems} Lean 4 proofs` },
     ],
     simSection: 'Most-used 2026 French tax simulators',
     simAll: `Open all ${ov.tax_domains} simulators →`,
@@ -168,12 +169,12 @@ const ui = {
       { id: 'CDHR' as SimDomain, metric: '101.1%', color: 'var(--red)', title: 'High-Income Minimum Tax (CDHR 20%)', desc: 'Inspect the band between €298k and €330k where the combined marginal rate exceeds 100%.' },
     ],
     shortcuts: [
-      { label: 'Gross → net salary', href: simPagePath('SALAIRE', 'en') },
+      { label: '2026 Payslip X-Ray', href: localePath('en', '/fiche-de-paie') },
       { label: 'Income tax', href: simPagePath('IR', 'en') },
       { label: '2026 benefits', href: localePath('en', '/cockpit') },
-      { label: 'France deciles & median', href: localePath('en', '/reperes') },
-      { label: 'Notary fees', href: simPagePath('DMTO', 'en') },
-      { label: 'Inheritance', href: simPagePath('SUCC', 'en') },
+      { label: 'Where my taxes go', href: localePath('en', '/budget') },
+      { label: 'Real estate (LMNP/SCI)', href: localePath('en', '/immobilier') },
+      { label: '3D Globe (100 countries)', href: localePath('en', '/monde') },
     ],
     reperesTitle: 'France 2026 Benchmarks: Median, Mean, Poverty & Wealth Lines',
     reperesLink: 'Compare where I stand (D1–P99) →',
@@ -194,7 +195,7 @@ const ui = {
     heroTrust: 'Kostenlos · Ohne Konto · 0 Bytes an Server · Geprüfte Steuertarife 2026',
     ctaPrimary: 'Meine Steuerbilanz 2026 starten',
     shortcutsLabel: 'Direktzugriff:',
-    artCaption: `${fmtNum(ov.total_articles, 'de')} offizielle Artikel · ${ov.lean_proofs_total} Lean-4-Beweise · 0 Abweichungen`,
+    artCaption: `${fmtNum(ov.total_articles, 'de')} offizielle Artikel · ${allProofs.totalTheorems} Lean-4-Beweise · 0 Abweichungen`,
     pillarsTitle: 'Was können Sie auf impots.dev tun?',
     pillars: [
       {
@@ -224,7 +225,7 @@ const ui = {
       { num: String(ov.tax_domains), title: 'Steuersimulatoren 2026', sub: 'Gehalt, ESt, Notar, IFI, Erbschaft, SASU…' },
       { num: '12', title: 'Geprüfte Hilfen 2026', sub: 'CAF, Steuergutschriften, ANAH, LEP, Energie' },
       { num: '0', title: 'Daten an Server', sub: '100\u202f% lokal in Ihrem Browser berechnet' },
-      { num: fmtPct(100, 'de'), title: 'Treu zum Gesetz 2026', sub: `${fmtNum(ov.total_articles, 'de')} Artikel · ${ov.lean_proofs_total} Lean-4-Beweise` },
+      { num: fmtPct(100, 'de'), title: 'Treu zum Gesetz 2026', sub: `${fmtNum(ov.total_articles, 'de')} Artikel · ${allProofs.totalTheorems} Lean-4-Beweise` },
     ],
     simSection: 'Meistgenutzte Steuersimulatoren 2026',
     simAll: `Alle ${ov.tax_domains} Simulatoren →`,
@@ -262,7 +263,7 @@ const ui = {
     heroTrust: 'Gratis · Sin cuenta · 0 datos enviados · Baremos oficiales 2026 verificados',
     ctaPrimary: 'Hacer mi balance 2026',
     shortcutsLabel: 'Acceso rápido:',
-    artCaption: `${fmtNum(ov.total_articles, 'es')} artículos oficiales · ${ov.lean_proofs_total} pruebas Lean 4 · 0 errores`,
+    artCaption: `${fmtNum(ov.total_articles, 'es')} artículos oficiales · ${allProofs.totalTheorems} pruebas Lean 4 · 0 errores`,
     pillarsTitle: '¿Qué puedes hacer en impots.dev?',
     pillars: [
       {
@@ -292,7 +293,7 @@ const ui = {
       { num: String(ov.tax_domains), title: 'Simuladores 2026', sub: 'Salario, IR, Notaría, IFI, Sucesiones, SASU…' },
       { num: '12', title: 'Ayudas 2026 revisadas', sub: 'CAF, créditos fiscales, ANAH, LEP, Energía' },
       { num: '0', title: 'Datos enviados', sub: '100\u202f% calculado localmente en tu navegador' },
-      { num: fmtPct(100, 'es'), title: 'Fiel a la ley 2026', sub: `${fmtNum(ov.total_articles, 'es')} artículos · ${ov.lean_proofs_total} pruebas Lean 4` },
+      { num: fmtPct(100, 'es'), title: 'Fiel a la ley 2026', sub: `${fmtNum(ov.total_articles, 'es')} artículos · ${allProofs.totalTheorems} pruebas Lean 4` },
     ],
     simSection: 'Simuladores 2026 más utilizados',
     simAll: `Ver los ${ov.tax_domains} simuladores →`,
@@ -486,7 +487,7 @@ const pqHome = {
     </div>
   </section>
 
-  <!-- 4c. Europe & World 3D Globe + 100 Lean-4-Verified Countries Highlight -->
+  <!-- 4c. Europe & World 3D Globe + International Hub -->
   <section class="home-world-band" aria-labelledby="home-world-title">
     <div class="home-world-copy">
       <div class="home-world-pills">
@@ -496,21 +497,21 @@ const pqHome = {
       </div>
       <h2 id="home-world-title">
         {lang === 'en'
-          ? 'Europe & World 3D Tax Globe, Bilateral Treaties & Tax Reform Sandbox'
+          ? 'Europe & World 3D Tax Globe, Expatriation & Bilateral Treaties'
           : lang === 'de'
-            ? '3D-Steuerglobus, Doppelbesteuerungsabkommen & Steuerreform-Sandbox'
+            ? '3D-Steuerglobus, Auswanderung & Doppelbesteuerungsabkommen'
             : lang === 'es'
-              ? 'Globo Fiscal 3D, Convenios Bilaterales y Laboratorio de Reforma'
-              : 'Globe fiscal 3D, Conventions bilatérales & Bac à sable Réforme'}
+              ? 'Globo Fiscal 3D, Expatriación y Convenios Bilaterales'
+              : 'Globe fiscal 3D, Expatriation & Conventions bilatérales'}
       </h2>
       <p>
         {lang === 'en'
-          ? 'Spin the 3D globe (2000–2024 time series), compare 100 Lean 4 verified tax models, inspect France’s 15 bilateral treaties with OECD Art. 23B credit checks, or test “What if France adopted Switzerland or Estonia?”.'
+          ? 'Spin the 3D historical globe (2000–2024), compare take-home pay, PPP purchasing power, crypto & estate taxes across 100 Lean 4 verified countries, inspect 15 bilateral treaties (OECD Art. 23B), or benchmark 12 founder & holding hubs.'
           : lang === 'de'
-            ? 'Drehen Sie den 3D-Globus (2000–2024), vergleichen Sie 100 Lean-4-Steuermodelle, prüfen Sie 15 französische DBA inkl. OECD Art. 23B oder testen Sie Steuerreform-Szenarien.'
+            ? 'Drehen Sie den 3D-Globus (2000–2024), vergleichen Sie Nettogehalt, KKP, Krypto & Erbschaft in 100 Lean-4-Ländern, prüfen Sie 15 DBA oder vergleichen Sie 12 Gründer-Hubs.'
             : lang === 'es'
-              ? 'Explora el globo 3D (2000–2024), compara 100 sistemas fiscales verificados en Lean 4, analiza los 15 convenios bilaterales de Francia o simula reformas fiscales contrafactuales.'
-              : 'Explorez le globe 3D (historique 2000–2024), comparez 100 pays vérifiés en Lean 4, vérifiez 15 conventions fiscales (crédit OCDE Art. 23B) ou testez « Et si la France adoptait la Suisse ou l’Estonie ? ».'}
+              ? 'Explora el globo 3D (2000–2024), compara salario neto, PPA, cripto y sucesiones en 100 países verificados en Lean 4, analiza 15 convenios o compara 12 hubs societarios.'
+              : 'Explorez le globe 3D (historique 2000–2024), comparez le net en poche, le pouvoir d’achat PPA, la crypto et les successions dans 100 pays vérifiés en Lean 4, vérifiez 15 conventions fiscales ou comparez 12 hubs sociétés & holdings.'}
       </p>
       <div class="home-world-actions">
         <a href={localePath(lang, '/monde')} class="btn btn-primary">
@@ -522,34 +523,60 @@ const pqHome = {
         <a href={localePath(lang, '/traites')} class="btn btn-ghost">
           {lang === 'en' ? '15 Bilateral Treaties →' : lang === 'de' ? '15 DBA-Abkommen →' : lang === 'es' ? '15 Convenios Bilaterales →' : '15 Conventions bilatérales →'}
         </a>
-        <a href={localePath(lang, '/reforme')} class="btn btn-ghost">
-          {lang === 'en' ? 'Tax Reform Sandbox →' : lang === 'de' ? 'Steuerreform-Sandbox →' : lang === 'es' ? 'Laboratorio Reforma →' : 'Bac à sable Réforme →'}
-        </a>
         <a href={localePath(lang, '/entreprises')} class="btn btn-ghost">
-          {lang === 'en' ? 'Founders & Holdings (12) →' : lang === 'de' ? 'Gründer & Holdings →' : lang === 'es' ? 'Sociedades y Holdings →' : 'Sociétés & Holdings (12) →'}
-        </a>
-        <a href={localePath(lang, '/budget')} class="btn btn-ghost">
-          {lang === 'en' ? 'Where Do My Taxes Go? →' : lang === 'de' ? 'Wohin fließen meine Steuern? →' : lang === 'es' ? '¿A dónde van mis impuestos? →' : 'Où vont mes impôts ? →'}
-        </a>
-        <a href={localePath(lang, '/parcours')} class="btn btn-ghost">
-          {lang === 'en' ? '10-Yr Wealth Planner →' : lang === 'de' ? '10-Jahres-Planer →' : lang === 'es' ? 'Planificador 10–25 años →' : 'Trajectoires 10–25 ans →'}
-        </a>
-        <a href={localePath(lang, '/fiche-de-paie')} class="btn btn-ghost">
-          {lang === 'en' ? 'Payslip X-Ray →' : lang === 'de' ? 'Gehaltsabrechnung →' : lang === 'es' ? 'Nómina 2026 →' : 'Fiche de paie →'}
-        </a>
-        <a href={localePath(lang, '/immobilier')} class="btn btn-ghost">
-          {lang === 'en' ? 'Real-Estate Tax →' : lang === 'de' ? 'Immobiliensteuer →' : lang === 'es' ? 'Inmobiliario →' : 'Immobilier (Nu/LMNP/SCI) →'}
-        </a>
-        <a href={localePath(lang, '/graphe')} class="btn btn-ghost">
-          {lang === 'en' ? '7-Code Graph →' : lang === 'de' ? '7-Code Graph →' : lang === 'es' ? 'Grafo 7 Códigos →' : 'Graphe 7 Codes →'}
-        </a>
-        <a href={localePath(lang, '/preuves')} class="btn btn-ghost">
-          {lang === 'en' ? '455 Lean 4 Proofs →' : lang === 'de' ? '455 Lean-4-Beweise →' : lang === 'es' ? '455 Pruebas Lean 4 →' : '455 Preuves Lean 4 →'}
-        </a>
-        <a href={localePath(lang, '/developers')} class="btn btn-ghost">
-          {lang === 'en' ? 'Open API & Embeds →' : lang === 'de' ? 'Open API & Widgets →' : lang === 'es' ? 'API y Widgets →' : 'API Open-Data & Embeds →'}
+          {lang === 'en' ? 'Founders & Holdings (12) →' : lang === 'de' ? 'Gründer & Holdings (12) →' : lang === 'es' ? 'Sociedades y Holdings (12) →' : 'Sociétés & Holdings (12) →'}
         </a>
       </div>
+    </div>
+  </section>
+
+  <!-- 4d. Clean 4-Pillar Platform Directory -->
+  <section class="home-atlas-band" aria-labelledby="home-atlas-title">
+    <div class="section-head">
+      <h2 id="home-atlas-title">
+        {lang === 'en' ? 'Explore every tool on impots.dev' : lang === 'de' ? 'Alle Werkzeuge auf impots.dev' : lang === 'es' ? 'Explora todas las herramientas de impots.dev' : 'Toute la plateforme impots.dev en un coup d’œil'}
+      </h2>
+      <a href={localePath(lang, '/developers')} class="section-link">
+        {lang === 'en' ? 'Open Data API & Embeds →' : lang === 'de' ? 'Open-Data-API & Widgets →' : lang === 'es' ? 'API Open Data y Widgets →' : 'API Open-Data & Widgets →'}
+      </a>
+    </div>
+    <div class="home-atlas-grid">
+      <article class="home-atlas-card">
+        <h3>{lang === 'en' ? 'Daily Life & Wealth' : lang === 'de' ? 'Alltag & Vermögen' : lang === 'es' ? 'Vida diaria y Patrimonio' : 'Vie quotidienne & Patrimoine'}</h3>
+        <ul>
+          <li><a href={localePath(lang, '/fiche-de-paie')}>{lang === 'en' ? '2026 Payslip X-Ray (Bulletin de Paie)' : lang === 'de' ? 'Gehaltsabrechnung 2026 (Röntgenblick)' : lang === 'es' ? 'Radiografía de nómina 2026' : 'Radiographie de ma fiche de paie'} →</a></li>
+          <li><a href={localePath(lang, '/immobilier')}>{lang === 'en' ? 'Real Estate: Unfurnished vs LMNP vs SCI' : lang === 'de' ? 'Immobilien: Unmöbliert vs. LMNP vs. SCI' : lang === 'es' ? 'Inmobiliario: Libre vs LMNP vs SCI' : 'Immobilier : Nu vs LMNP vs SCI IS'} →</a></li>
+          <li><a href={localePath(lang, '/parcours')}>{lang === 'en' ? '10–25 Yr Planner (PEA/PER, Buy vs Rent)' : lang === 'de' ? '10–25-Jahres-Planer (PEA/PER, Kauf/Miete)' : lang === 'es' ? 'Planificador 10–25 años (PEA/PER)' : 'Trajectoires 10–25 ans (PEA, PER, Achat)'} →</a></li>
+          <li><a href={localePath(lang, '/simulateurs')}>{lang === 'en' ? 'All 23 exact 2026 calculators' : lang === 'de' ? 'Alle 23 Rechner 2026' : lang === 'es' ? 'Los 23 simuladores 2026' : 'Tous les 23 simulateurs 2026'} →</a></li>
+        </ul>
+      </article>
+      <article class="home-atlas-card">
+        <h3>{lang === 'en' ? 'France, Budget & Reform' : lang === 'de' ? 'Frankreich, Haushalt & Reform' : lang === 'es' ? 'Francia, Presupuesto y Reforma' : 'France, Budget & Réforme'}</h3>
+        <ul>
+          <li><a href={localePath(lang, '/budget')}>{lang === 'en' ? 'Where Do My Taxes Go? (Civic Receipt)' : lang === 'de' ? 'Wohin fließen meine Steuern? (2026)' : lang === 'es' ? '¿A dónde van mis impuestos? (2026)' : 'Où vont mes impôts ? (Reçu citoyen)'} →</a></li>
+          <li><a href={localePath(lang, '/reperes')}>{lang === 'en' ? 'France Benchmarks & Deciles (D1–P99)' : lang === 'de' ? 'Frankreich-Dezile (D1–P99)' : lang === 'es' ? 'Deciles y mediana Francia (D1–P99)' : 'Repères & Déciles France (D1–P99)'} →</a></li>
+          <li><a href={localePath(lang, '/reforme')}>{lang === 'en' ? 'Counterfactual Tax Reform Sandbox' : lang === 'de' ? 'Steuerreform-Sandbox (100 Länder)' : lang === 'es' ? 'Laboratorio de Reforma Fiscal' : 'Bac à sable Réforme Fiscale'} →</a></li>
+          <li><a href={localePath(lang, '/plf')}>{lang === 'en' ? 'Personal PLF 2027 Impact & Senate Linter' : lang === 'de' ? 'PLF-2027-Rechner & Senats-Linter' : lang === 'es' ? 'Impacto personal PLF 2027 y Linter' : 'Impact personnel PLF 2027 & Linter'} →</a></li>
+        </ul>
+      </article>
+      <article class="home-atlas-card">
+        <h3>{lang === 'en' ? 'Europe, World & Founders' : lang === 'de' ? 'Europa, Welt & Gründer' : lang === 'es' ? 'Europa, Mundo y Empresas' : 'Europe, Monde & Sociétés'}</h3>
+        <ul>
+          <li><a href={localePath(lang, '/monde')}>{lang === 'en' ? '3D World Tax Globe (211 countries)' : lang === 'de' ? '3D-Steuerglobus (211 Länder)' : lang === 'es' ? 'Globo Fiscal 3D (211 países)' : 'Globe fiscal 3D & 211 pays'} →</a></li>
+          <li><a href={localePath(lang, '/expatriation')}>{lang === 'en' ? 'Expatriation, Commuter & Exit Tax' : lang === 'de' ? 'Auswanderung, Grenzgänger & Exit Tax' : lang === 'es' ? 'Expatriación, Transfronterizo y Exit Tax' : 'Expatriation, Frontalier & Exit Tax'} →</a></li>
+          <li><a href={localePath(lang, '/traites')}>{lang === 'en' ? '15 Bilateral Treaties & Art. 23B Credit' : lang === 'de' ? '15 DBA & OECD Art. 23B Rechner' : lang === 'es' ? '15 Convenios y Crédito Art. 23B' : '15 Conventions & Crédit Art. 23B'} →</a></li>
+          <li><a href={localePath(lang, '/entreprises')}>{lang === 'en' ? '12 Founder & Holding Hubs (SASU/Estonia)' : lang === 'de' ? '12 Gründer- & Holding-Hubs' : lang === 'es' ? '12 Hubs de Sociedades y Holdings' : '12 Hubs Sociétés & Holdings'} →</a></li>
+        </ul>
+      </article>
+      <article class="home-atlas-card">
+        <h3>{lang === 'en' ? 'Formal Lean 4 Audit & API' : lang === 'de' ? 'Lean-4-Audit & Open API' : lang === 'es' ? 'Auditoría Lean 4 y API' : 'Audit Lean 4 & Open Data'}</h3>
+        <ul>
+          <li><a href={localePath(lang, '/preuves')}>{lang === 'en' ? `All ${allProofs.totalTheorems} Lean 4 Proofs (0 sorry)` : lang === 'de' ? `Alle ${allProofs.totalTheorems} Lean-4-Beweise` : lang === 'es' ? `Las ${allProofs.totalTheorems} pruebas Lean 4` : `Explorateur des ${allProofs.totalTheorems} preuves Lean 4`} →</a></li>
+          <li><a href={localePath(lang, '/graphe')}>{lang === 'en' ? '7-Code Citation Graph (13,050 refs)' : lang === 'de' ? '7-Code Zitationsgraph (13.050 Verweise)' : lang === 'es' ? 'Grafo 7 Códigos (13.050 refs)' : 'Graphe des 7 codes (13 050 renvois)'} →</a></li>
+          <li><a href={localePath(lang, '/bugs')}>{lang === 'en' ? 'Legal Defects, Git Blame & BOFiP Audit' : lang === 'de' ? 'Gesetzesfehler, Git Blame & BOFiP' : lang === 'es' ? 'Errores legales, Git Blame y BOFiP' : 'Anomalies CGI, Git Blame & BOFiP'} →</a></li>
+          <li><a href={localePath(lang, '/developers')}>{lang === 'en' ? 'OpenAPI 3.1, /llms.txt & Iframe Embeds' : lang === 'de' ? 'OpenAPI 3.1, /llms.txt & Widgets' : lang === 'es' ? 'OpenAPI 3.1, /llms.txt y Widgets' : 'OpenAPI 3.1, /llms.txt & Widgets'} →</a></li>
+        </ul>
+      </article>
     </div>
   </section>
 
@@ -1122,4 +1149,46 @@ const pqHome = {
   .home-world-copy h2 { margin: 0 0 8px; font-size: 1.35rem; }
   .home-world-copy p { margin: 0 0 14px; max-width: 72ch; color: var(--text-soft); line-height: 1.55; }
   .home-world-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .home-atlas-band { margin: 26px 0; }
+  .home-atlas-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 680px) {
+    .home-atlas-grid { grid-template-columns: 1fr; }
+  }
+  .home-atlas-card {
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .home-atlas-card h3 {
+    margin: 0 0 10px;
+    font-size: 0.94rem;
+    color: var(--text);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .home-atlas-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .home-atlas-card a {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-soft);
+    text-decoration: none;
+    line-height: 1.35;
+  }
+  .home-atlas-card a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
 </style>

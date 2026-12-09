@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import CitizenReportModal from '../components/CitizenReportModal.svelte';
 import ov from '../data/overview.json';
+import allProofs from '../data/all_lean_proofs.json';
 import { TRANSLATIONS, fmtNum, localePath, type Locale } from '../i18n/translations';
 import { SIM_UI, type SimDomain } from '../i18n/simulators';
 import { SIM_BY_DOMAIN, simPagePath } from '../i18n/simSlugs';
@@ -32,7 +33,7 @@ const copy = {
     emptySearch: 'Aucun simulateur ne correspond à votre recherche.',
     resetSearch: 'Tout afficher',
     proofSummaryTitle: `Vérification mathématique\u202f: ${fmtNum(ov.fuzz_total_cases, 'fr')} tests différentiels (0 écart)`,
-    proofSummaryMeta: `${ov.lean_proofs_total} théorèmes Lean 4 · 0 sorry`,
+    proofSummaryMeta: `${allProofs.totalTheorems} théorèmes Lean 4 · 0 sorry`,
     categories: {
       PARTICULIERS: {
         title: 'Revenus, salaires & épargne',
@@ -88,7 +89,7 @@ const copy = {
     emptySearch: 'No simulator matches your search.',
     resetSearch: 'Show all',
     proofSummaryTitle: `Mathematical verification: ${fmtNum(ov.fuzz_total_cases, 'en')} differential tests (0 discrepancies)`,
-    proofSummaryMeta: `${ov.lean_proofs_total} Lean 4 theorems · 0 sorry`,
+    proofSummaryMeta: `${allProofs.totalTheorems} Lean 4 theorems · 0 sorry`,
     categories: {
       PARTICULIERS: {
         title: 'Income, Salary & Savings',
@@ -120,7 +121,7 @@ const copy = {
     emptySearch: 'Kein Simulator entspricht Ihrer Suche.',
     resetSearch: 'Alle anzeigen',
     proofSummaryTitle: `Mathematische Prüfung: ${fmtNum(ov.fuzz_total_cases, 'de')} Differentialtests (0 Abweichungen)`,
-    proofSummaryMeta: `${ov.lean_proofs_total} Lean-4-Theoreme · 0 sorry`,
+    proofSummaryMeta: `${allProofs.totalTheorems} Lean-4-Theoreme · 0 sorry`,
     categories: {
       PARTICULIERS: {
         title: 'Einkommen, Gehalt & Sparen',
@@ -152,7 +153,7 @@ const copy = {
     emptySearch: 'Ningún simulador coincide con tu búsqueda.',
     resetSearch: 'Mostrar todos',
     proofSummaryTitle: `Verificación matemática: ${fmtNum(ov.fuzz_total_cases, 'es')} pruebas diferenciales (0 errores)`,
-    proofSummaryMeta: `${ov.lean_proofs_total} teoremas Lean 4 · 0 sorry`,
+    proofSummaryMeta: `${allProofs.totalTheorems} teoremas Lean 4 · 0 sorry`,
     categories: {
       PARTICULIERS: {
         title: 'Ingresos, salarios y ahorro',
@@ -219,6 +220,40 @@ const domainToHrefMap = Object.fromEntries(
       <img src="/art/plate-cliffs.webp" alt="" aria-hidden="true" width="760" height="711" decoding="async" />
     </figure>
   </header>
+
+  <!-- Featured Decision Guides & Multi-Year Comparators -->
+  <section class="sims-guides-strip" aria-label={lang === 'en' ? 'Featured decision comparators' : 'Comparateurs & guides complets'}>
+    <div class="sims-guides-head">
+      <h2>{lang === 'en' ? 'Complete Decision Comparators & Guides' : lang === 'de' ? 'Komplette Entscheidungs- & Vergleichsrechner' : lang === 'es' ? 'Comparadores y Guías Completas' : 'Comparateurs & Guides complets (2026)'}</h2>
+      <span>{lang === 'en' ? 'Beyond single calculators' : lang === 'de' ? 'Über einzelne Rechner hinaus' : lang === 'es' ? 'Más allá de un cálculo aislado' : 'Au-delà d’un calcul isolé'}</span>
+    </div>
+    <div class="sims-guides-grid">
+      <a href={localePath(lang, '/fiche-de-paie')} class="sims-guide-card">
+        <strong>{lang === 'en' ? '2026 Payslip X-Ray' : lang === 'de' ? 'Gehaltsabrechnung 2026' : lang === 'es' ? 'Radiografía Nómina 2026' : 'Radiographie Fiche de Paie'}</strong>
+        <span>{lang === 'en' ? 'CSG, Net Social, PAS & Superbrut line by line' : 'CSG, Net Social, PAS & Superbrut ligne par ligne'}</span>
+      </a>
+      <a href={localePath(lang, '/immobilier')} class="sims-guide-card">
+        <strong>{lang === 'en' ? 'Real Estate: Nu vs LMNP vs SCI' : lang === 'de' ? 'Immobilien: Nu vs. LMNP vs. SCI' : lang === 'es' ? 'Inmobiliario: Libre vs LMNP vs SCI' : 'Immobilier : Nu vs LMNP vs SCI'}</strong>
+        <span>{lang === 'en' ? '3–30 yr rental + resale (CGI 150 VB III)' : 'Loyers + revente 3–30 ans (CGI 150 VB III)'}</span>
+      </a>
+      <a href={localePath(lang, '/parcours')} class="sims-guide-card">
+        <strong>{lang === 'en' ? '10–25 Yr Wealth Planner' : lang === 'de' ? '10–25-Jahres-Planer' : lang === 'es' ? 'Planificador 10–25 años' : 'Trajectoires 10–25 ans'}</strong>
+        <span>{lang === 'en' ? 'PEA vs CTO vs PER, Buy vs Rent & 5 yrs abroad' : 'PEA vs CTO vs PER, Acheter vs Louer'}</span>
+      </a>
+      <a href={localePath(lang, '/entreprises')} class="sims-guide-card">
+        <strong>{lang === 'en' ? '12 Founder & Holding Hubs' : lang === 'de' ? '12 Gründer- & Holding-Hubs' : lang === 'es' ? '12 Hubs Sociedades y Holdings' : '12 Hubs Sociétés & Holdings'}</strong>
+        <span>{lang === 'en' ? 'SASU, Holding FR 1,25%, Estonia, Zug, SG' : 'SASU, Holding CGI 145, Estonie, Zoug, SG'}</span>
+      </a>
+      <a href={localePath(lang, '/budget')} class="sims-guide-card">
+        <strong>{lang === 'en' ? 'Where Do My Taxes Go?' : lang === 'de' ? 'Wohin fließen meine Steuern?' : lang === 'es' ? '¿A dónde van mis impuestos?' : 'Où vont mes impôts ?'}</strong>
+        <span>{lang === 'en' ? 'Your personal 2026 civic tax receipt' : 'Votre reçu fiscal citoyen 2026 à l’euro près'}</span>
+      </a>
+      <a href={localePath(lang, '/expatriation')} class="sims-guide-card">
+        <strong>{lang === 'en' ? 'Expatriation & Commuter' : lang === 'de' ? 'Auswanderung & Grenzgänger' : lang === 'es' ? 'Expatriación y Transfronterizo' : 'Expatriation & Frontalier'}</strong>
+        <span>{lang === 'en' ? '100 countries: net pay, PPP, crypto & Exit Tax' : '100 pays : net, PPA, crypto & Exit Tax'}</span>
+      </a>
+    </div>
+  </section>
 
   <!-- Filter Bar: Category Tabs + Instant Search -->
   <div class="dir-controls">
@@ -702,6 +737,49 @@ const domainToHrefMap = Object.fromEntries(
     line-height: 1.55;
     color: var(--muted);
   }
+  .sims-guides-strip {
+    margin-top: 18px;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .sims-guides-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sims-guides-head h2 { margin: 0; font-size: 1.04rem; }
+  .sims-guides-head span { font-size: 0.76rem; color: var(--muted); }
+  .sims-guides-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  @media (max-width: 780px) {
+    .sims-guides-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .sims-guides-grid { grid-template-columns: 1fr; }
+  }
+  .sims-guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .sims-guide-card:hover { border-color: var(--blue); text-decoration: none; }
+  .sims-guide-card strong { font-size: 0.84rem; color: var(--blue); }
+  .sims-guide-card span { font-size: 0.74rem; color: var(--text-soft); line-height: 1.35; }
+
   @media (max-width: 640px) {
     .sims-proof-meta { display: none; }
   }
