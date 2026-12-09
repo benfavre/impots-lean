@@ -32,4 +32,6 @@ import ImpotsLean.World.EUModels
 import ImpotsLean.World.GlobalModels
 import ImpotsLean.World.StatutoryTraps
 import ImpotsLean.World.CrossBorderTreaties
+import ImpotsLean.World.EuropeanTraps
+import ImpotsLean.World.CorporateAndConsumption
 import ImpotsLean.World.Registry

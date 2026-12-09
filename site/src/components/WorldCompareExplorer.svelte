@@ -631,7 +631,13 @@
         <div>
           <div class="wd-proof-status">
             <span class="wd-proof-ok">✓ 0 sorry</span>
-            <span class="wd-proof-meta">{worldLeanProofs.leanToolchain} · {worldLeanProofs.theoremCount} {L('théorèmes vérifiés', 'verified theorems')} · {worldLeanProofs.countryCount} {L('pays (100 % UE-27)', 'countries (100% EU-27)')}</span>
+            <span class="wd-proof-meta">{worldLeanProofs.leanToolchain} · {worldLeanProofs.theoremCount} {L('théorèmes vérifiés', 'verified theorems')} · {worldLeanProofs.countryCount} {L('pays', 'countries')}</span>
+          </div>
+          <div class="wd-cov-badges">
+            <span>27/27 {L('UE-27', 'EU-27')}</span>
+            <span>38/38 {L('OCDE', 'OECD')}</span>
+            <span>19/19 G20</span>
+            <span>6/6 {L('CCG', 'GCC')}</span>
           </div>
           <h3>{L('Vérification formelle Lean 4 des barèmes européens et mondiaux', 'Lean 4 Formal Verification of European & World Tax Schedules')}</h3>
           <p class="wd-proof-lead">
@@ -668,7 +674,7 @@
           <article class="wd-trap-card">
             <div class="wd-trap-head">
               <span class="wd-trap-badge">{trap.iso2 === 'EU' ? '🇪🇺' : countryFlag(trap.iso2)} {isEn ? trap.badgeEn : trap.badgeFr}</span>
-              <span class="wd-trap-law">{trap.law}</span>
+              <a href={trap.lawUrl} target="_blank" rel="noopener noreferrer" class="wd-trap-law">{trap.law} ↗</a>
             </div>
             <h4>{isEn ? trap.titleEn : trap.titleFr}</h4>
             <p>{isEn ? trap.descEn : trap.descFr}</p>
@@ -717,7 +723,12 @@
                   <strong>{meta ? `${countryFlag(meta.iso2)} ${getCountryName(meta, lang)}` : pc.iso3}</strong>
                   {#if pc.eu27}<span class="wd-mini-tag">{L('UE', 'EU')}</span>{/if}
                 </td>
-                <td class="wd-law-cell">{pc.statutorySource}</td>
+                <td class="wd-law-cell">
+                  <div>{pc.statutorySource}</div>
+                  <a href={pc.officialUrl} target="_blank" rel="noopener noreferrer" class="wd-off-link">
+                    {pc.officialLabel} ↗
+                  </a>
+                </td>
                 <td>
                   <div class="wd-prop-tags">
                     <span class="wd-ptag">{L('Bien formé', 'Well-formed')}</span>
@@ -740,6 +751,19 @@
             {/each}
           </tbody>
         </table>
+      </div>
+
+      <!-- Institutional & Legal Primary Sources -->
+      <div class="wd-subhead">
+        <h3>{L('Sources primaires internationales & textes officiels', 'Primary Institutional & Statutory Sources')}</h3>
+      </div>
+      <div class="wd-src-grid">
+        {#each worldLeanProofs.institutionalSources as src}
+          <a href={src.url} target="_blank" rel="noopener noreferrer" class="wd-src-card">
+            <strong>{src.name} ↗</strong>
+            <span>{isEn ? src.scopeEn : src.scopeFr}</span>
+          </a>
+        {/each}
       </div>
     </div>
   {/if}
@@ -1351,7 +1375,53 @@
     font-family: var(--mono);
     font-size: 0.68rem;
     color: var(--muted);
+    text-decoration: none;
   }
+  .wd-trap-law:hover { color: var(--blue); text-decoration: underline; }
+  .wd-cov-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 8px;
+  }
+  .wd-cov-badges span {
+    font-family: var(--mono);
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--bg);
+    border: 1px solid rgba(15, 107, 75, 0.28);
+    color: var(--green);
+  }
+  .wd-off-link {
+    display: inline-block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--blue);
+    text-decoration: none;
+  }
+  .wd-off-link:hover { text-decoration: underline; }
+  .wd-src-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+  }
+  .wd-src-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .wd-src-card:hover { border-color: var(--blue); text-decoration: none; }
+  .wd-src-card strong { font-size: 0.82rem; color: var(--blue); }
+  .wd-src-card span { font-size: 0.75rem; color: var(--text-soft); line-height: 1.4; }
   .wd-trap-card h4 { margin: 0; font-size: 0.92rem; line-height: 1.32; color: var(--text); }
   .wd-trap-card p { margin: 0; font-size: 0.81rem; line-height: 1.48; color: var(--text-soft); flex: 1; }
   .wd-trap-link {

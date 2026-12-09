@@ -764,7 +764,10 @@
 
       {#if activeLean}
         <div class="wg-statute">
-          <span>{L('Texte légal prouvé en Lean 4', 'Lean 4 Verified Statute')}</span>
+          <div class="wg-statute-head">
+            <span>{L('Texte légal prouvé en Lean 4', 'Lean 4 Verified Statute')}</span>
+            <a href={activeLean.officialUrl} target="_blank" rel="noopener noreferrer">{activeLean.officialLabel} ↗</a>
+          </div>
           <p>{activeLean.statutorySource}</p>
         </div>
       {/if}
@@ -782,7 +785,7 @@
         {/if}
         {#if activeLean && onOpenProofs}
           <button type="button" class="btn btn-ghost wg-act-btn" onclick={onOpenProofs}>
-            {L('Voir les 67 théorèmes Lean 4 →', 'View all 67 Lean 4 theorems →')}
+            {L(`Voir les ${worldLeanProofs.theoremCount} théorèmes Lean 4 →`, `View all ${worldLeanProofs.theoremCount} Lean 4 theorems →`)}
           </button>
         {/if}
       </div>
@@ -1027,14 +1030,28 @@
     background: rgba(15, 107, 75, 0.05);
     border: 1px solid rgba(15, 107, 75, 0.18);
   }
-  .wg-statute span {
-    display: block;
+  .wg-statute-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin-bottom: 3px;
+  }
+  .wg-statute-head span {
     font-family: var(--mono);
     font-size: 0.66rem;
     font-weight: 700;
     color: var(--green);
-    margin-bottom: 2px;
   }
+  .wg-statute-head a {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: var(--blue);
+    text-decoration: none;
+  }
+  .wg-statute-head a:hover { text-decoration: underline; }
   .wg-statute p { margin: 0; font-size: 0.74rem; color: var(--text-soft); line-height: 1.38; }
 
   .wg-side-actions { display: flex; flex-direction: column; gap: 6px; }

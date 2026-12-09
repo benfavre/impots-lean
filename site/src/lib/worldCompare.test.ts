@@ -10,10 +10,11 @@ import {
 } from './worldCompare';
 
 describe('European & World Tax, Salary & Inequality Engine (211 Countries)', () => {
-  test('Loads all 211 World Bank countries, 60 detailed tax models, and all 27 EU states', () => {
+  test('Loads all 211 World Bank countries, 80 detailed tax models, 27 EU & 38 OECD states', () => {
     expect(ALL_WORLD_COUNTRIES.length).toBeGreaterThanOrEqual(200);
-    expect(DETAILED_COUNTRIES.length).toBe(60);
+    expect(DETAILED_COUNTRIES.length).toBe(80);
     expect(ALL_WORLD_COUNTRIES.filter((c) => c.eu27).length).toBe(27);
+    expect(DETAILED_COUNTRIES.filter((c) => c.oecd).length).toBe(38);
     expect(countryFlag('FR')).toBe('🇫🇷');
   });
 
@@ -45,14 +46,21 @@ describe('European & World Tax, Salary & Inequality Engine (211 Countries)', () 
     expect(high.topPct).toBeLessThanOrEqual(1);
   });
 
-  test('Lean 4 World proof registry matches all 60 detailed countries with 0 sorrys', () => {
+  test('Lean 4 World proof registry matches all 80 detailed countries with official URLs & 0 sorrys', () => {
     expect(worldLeanProofs.sorryCount).toBe(0);
-    expect(worldLeanProofs.countryCount).toBe(60);
+    expect(worldLeanProofs.countryCount).toBe(80);
     expect(worldLeanProofs.eu27Count).toBe(27);
-    expect(worldLeanProofs.theoremCount).toBeGreaterThanOrEqual(65);
+    expect(worldLeanProofs.oecdCount).toBe(38);
+    expect(worldLeanProofs.g20Count).toBe(19);
+    expect(worldLeanProofs.gccCount).toBe(6);
+    expect(worldLeanProofs.theoremCount).toBeGreaterThanOrEqual(80);
     const leanIsoSet = new Set(worldLeanProofs.countries.map((c) => c.iso3));
     for (const c of DETAILED_COUNTRIES) {
       expect(leanIsoSet.has(c.iso3)).toBe(true);
+    }
+    for (const c of worldLeanProofs.countries) {
+      expect(c.officialUrl.startsWith('http')).toBe(true);
+      expect(c.officialLabel.length).toBeGreaterThan(3);
     }
   });
 });
