@@ -37,6 +37,10 @@
   } from '../lib/pqVault';
   import { runImpotsAudit, runImpotsCalc, runImpotsPq } from '../lib/unkernelCommands';
   import { downloadFiscalDossierPdf, printFiscalDossier } from '../lib/pdfReport';
+  import { computeFranceBenchmarks2026 } from '../lib/franceBenchmarks2026';
+  import { parseShareFragment, decryptShareFragment, type SharedDossierPayload } from '../lib/encryptedShare';
+  import type { SocialCardSpec } from '../lib/socialCard';
+  import ShareCardModal from './ShareCardModal.svelte';
   import DockResultCard, { type RichCalcKind, type RichCalcRun } from './DockResultCard.svelte';
   import ov from '../data/overview.json';
 
@@ -619,6 +623,182 @@
       },
     ];
   });
+
+  let benchmarks = $derived.by(() => {
+    const netMoBeforeIr = synth ? synth.sal.netAvantIREuros / 12 : draft.salaireBrutAnnuel * 0.77 / 12;
+    const effIrPct = synth && synth.sal.netAvantIREuros > 0
+      ? (synth.irApresNiches / synth.sal.netAvantIREuros) * 100
+      : 0;
+    const netWealthTotal = estate ? Math.max(0, estate.patrimoineNetTotal) : 0;
+    return computeFranceBenchmarks2026({
+      netMonthlyBeforeIr: netMoBeforeIr,
+      effectiveIrPct: effIrPct,
+      netWealthTotal,
+    });
+  });
+
+  // Social Share Modal & Zero-Server Encrypted Link State
+  let shareModalOpen = $state(false);
+  let shareModalInitialTab = $state<'card' | 'encrypted'>('card');
+
+  let incomingSharePassRaw = $state<string | null>(null);
+  let incomingSharePass = $state('');
+  let incomingShareErr = $state('');
+  let incomingShareBusy = $state(false);
+  let sharedBanner = $state<{
+    note?: string;
+    createdAt: string;
+    includeWealth: boolean;
+    previousDraft: FiscalProfile2026;
+  } | null>(null);
+
+  let cockpitCardSpec = $derived.by((): SocialCardSpec => {
+    const isEn = lang === 'en';
+    const netMo = synth ? `${fmtEur(synth.sal.netMensuelApresIR, lang, 0)}/m` : '—';
+    const coinFiscal = synth && synth.sal.superbrutEuros > 0
+      ? `${(((synth.sal.superbrutEuros - synth.sal.netApresIREuros) / synth.sal.superbrutEuros) * 100).toFixed(1)}\u202f%`
+      : '—';
+    const optTotal = totalEurosUnlocked;
+    const irVal = synth ? fmtEur(synth.irApresNiches, lang, 0) : '—';
+    return {
+      kicker: isEn ? '2026 FRENCH TAX ASSESSMENT · LEAN 4' : 'BILAN FISCAL 2026 · VÉRIFIÉ LEAN 4',
+      title: isEn ? 'My 2026 French Tax & Benefits Summary' : 'Mon bilan fiscal, aides & salaire net 2026',
+      subtitle: isEn
+        ? `${benchmarks.salaryNetMonthly.labelEn} · Computed 100% locally in browser`
+        : `${benchmarks.salaryNetMonthly.labelFr} · Calculé 100 % localement sans serveur`,
+      metrics: [
+        { label: isEn ? 'Net take-home / month' : 'Net en poche / mois', value: netMo, tone: 'good' },
+        { label: isEn ? 'Income tax (IR 2026)' : 'Impôt sur le revenu 2026', value: irVal, tone: 'default' },
+        { label: isEn ? 'Total tax wedge' : 'Coin socio-fiscal total', value: coinFiscal, tone: 'blue' },
+        {
+          label: isEn ? 'Aides & tax savings spotted' : 'Aides & économies détectées',
+          value: optTotal > 0 ? `+${fmtEur(optTotal, lang, 0)}` : '0\u202f€',
+          tone: optTotal > 0 ? 'good' : 'default',
+        },
+      ],
+      highlightBar: {
+        label: isEn ? 'France net salary position (INSEE EQTP)' : 'Positionnement salaire net France (INSEE EQTP)',
+        pct: benchmarks.salaryNetMonthly.percentile,
+        rightLabel: isEn ? benchmarks.salaryNetMonthly.labelEn : benchmarks.salaryNetMonthly.labelFr,
+      },
+      footerLeft: isEn ? 'Free · No account · 0 bytes uploaded' : 'Gratuit · Sans compte · 0 donnée envoyée',
+      footerRight: 'impots.dev/cockpit',
+    };
+  });
+
+  let cockpitAnonCardSpec = $derived.by((): SocialCardSpec => {
+    const isEn = lang === 'en';
+    const coinFiscal = synth && synth.sal.superbrutEuros > 0
+      ? `${(((synth.sal.superbrutEuros - synth.sal.netApresIREuros) / synth.sal.superbrutEuros) * 100).toFixed(1)}\u202f%`
+      : '—';
+    const effIr = synth && synth.sal.netAvantIREuros > 0
+      ? `${((synth.irApresNiches / synth.sal.netAvantIREuros) * 100).toFixed(1)}\u202f%`
+      : '0,0\u202f%';
+    const aidesCount = aidesSummary?.aides.filter((a) => a.status === 'eligible').length ?? 0;
+    const leversCount = optSummary?.suggestions.length ?? 0;
+    return {
+      kicker: isEn ? 'ANONYMIZED 2026 TAX SNAPSHOT (%)' : 'BILAN FISCAL 2026 ANONYMISÉ (%)',
+      title: isEn ? 'Where I stand on 2026 French taxes' : 'Mon profil fiscal 2026 en pourcentages',
+      subtitle: isEn
+        ? 'Amounts hidden · Official 2026 tax tables & INSEE / DGFiP benchmarks'
+        : 'Montants masqués · Barèmes officiels 2026 & repères INSEE / DGFiP',
+      metrics: [
+        { label: isEn ? 'Total tax wedge' : 'Coin socio-fiscal', value: coinFiscal, tone: 'blue' },
+        { label: isEn ? 'Effective IR rate' : 'Taux effectif d’IR', value: effIr, tone: 'default' },
+        { label: isEn ? 'Salary decile (INSEE)' : 'Décile salaire (INSEE)', value: `Top ${benchmarks.salaryNetMonthly.topPct}\u202f%`, tone: 'good' },
+        {
+          label: isEn ? 'Aides & levers detected' : 'Aides & pistes détectées',
+          value: `${aidesCount + leversCount}`,
+          tone: 'good',
+        },
+      ],
+      highlightBar: {
+        label: isEn ? 'France net salary position (INSEE EQTP)' : 'Positionnement salaire net France (INSEE EQTP)',
+        pct: benchmarks.salaryNetMonthly.percentile,
+        rightLabel: isEn ? benchmarks.salaryNetMonthly.labelEn : benchmarks.salaryNetMonthly.labelFr,
+      },
+      footerLeft: isEn ? 'Amounts masked · 100% client-side' : 'Montants masqués · 100 % local',
+      footerRight: 'impots.dev/cockpit',
+    };
+  });
+
+  function openShareModal(tab: 'card' | 'encrypted' = 'card') {
+    shareModalInitialTab = tab;
+    shareModalOpen = true;
+  }
+
+  function applyDecryptedShare(payload: SharedDossierPayload) {
+    const prev = normalizeProfile(JSON.parse(JSON.stringify(draft)));
+    sharedBanner = {
+      note: payload.note,
+      createdAt: payload.createdAt,
+      includeWealth: payload.includeWealth,
+      previousDraft: prev,
+    };
+    draft = normalizeProfile(payload.profile);
+    syncDerivedProfileTotals(draft);
+    activeTab = 'calc';
+    runProfileAction('profile');
+    if (!standalone && dockMode === 'minimized') setMode('sidepanel');
+  }
+
+  async function inspectHashForShare() {
+    if (typeof window === 'undefined') return;
+    const parsed = parseShareFragment(window.location.hash);
+    if (!parsed) return;
+    if (parsed.mode === 'passphrase') {
+      incomingSharePassRaw = parsed.raw;
+      incomingShareErr = '';
+      if (!standalone && dockMode === 'minimized') setMode('sidepanel');
+      return;
+    }
+    try {
+      const payload = await decryptShareFragment(parsed.raw);
+      applyDecryptedShare(payload);
+    } catch {
+      incomingShareErr = lang === 'en' ? 'Invalid or corrupted encrypted link.' : 'Lien chiffré invalide ou tronqué.';
+    }
+  }
+
+  async function unlockIncomingShare() {
+    if (!incomingSharePassRaw || incomingShareBusy) return;
+    incomingShareBusy = true;
+    incomingShareErr = '';
+    try {
+      const payload = await decryptShareFragment(incomingSharePassRaw, incomingSharePass);
+      incomingSharePassRaw = null;
+      incomingSharePass = '';
+      applyDecryptedShare(payload);
+    } catch {
+      incomingShareErr = lang === 'en' ? 'Wrong code — decryption failed.' : 'Code incorrect — échec du déchiffrement AES-256-GCM.';
+    } finally {
+      incomingShareBusy = false;
+    }
+  }
+
+  function adoptSharedDossier() {
+    if (!sharedBanner) return;
+    sharedBanner = null;
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#share=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    onDraftEdited('profile');
+  }
+
+  function dismissSharedDossier() {
+    if (sharedBanner) {
+      draft = sharedBanner.previousDraft;
+      syncDerivedProfileTotals(draft);
+      sharedBanner = null;
+      runProfileAction('profile');
+    }
+    incomingSharePassRaw = null;
+    incomingSharePass = '';
+    incomingShareErr = '';
+    if (typeof window !== 'undefined' && window.location.hash.startsWith('#share=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
 
   let topInsight = $derived.by(() => {
     const isEn = lang === 'en';
@@ -1449,6 +1629,8 @@
     window.addEventListener('impots:dock-open', onExternalDockOpen);
     window.addEventListener('impots:dock-lock', onExternalDockLock);
     window.addEventListener('keydown', onGlobalKeydown);
+    window.addEventListener('hashchange', inspectHashForShare);
+    inspectHashForShare();
   });
 
   onDestroy(() => {
@@ -1460,6 +1642,7 @@
       window.removeEventListener('impots:dock-open', onExternalDockOpen);
       window.removeEventListener('impots:dock-lock', onExternalDockLock);
       window.removeEventListener('keydown', onGlobalKeydown);
+      window.removeEventListener('hashchange', inspectHashForShare);
     }
     if (typeof document !== 'undefined') {
       document.documentElement.classList.remove('has-unkernel-sidepanel', 'has-unkernel-fullscreen');
@@ -1570,6 +1753,9 @@
               /cockpit ↗
             </a>
           {/if}
+          <button type="button" class="uk-pill-btn" onclick={() => openShareModal('card')} title={lang === 'en' ? 'Share PNG card or encrypted link' : 'Partager carte PNG ou lien chiffré'}>
+            {lang === 'en' ? 'Share' : lang === 'de' ? 'Teilen' : lang === 'es' ? 'Compartir' : 'Partager'}
+          </button>
           <button type="button" class="uk-pill-btn" onclick={handleDownloadPdf} title={t.pdfTitle} aria-label={t.pdfTitle}>
             {t.pdfBtn}
           </button>
@@ -1639,6 +1825,46 @@
           {activeTab === 'profile' ? `← ${t.backToOverview}` : `${t.editShort} ✎`}
         </button>
       </div>
+
+      <!-- Incoming Passphrase-Protected Encrypted Share Prompt -->
+      {#if incomingSharePassRaw}
+        <div class="uk-share-banner is-locked" role="region">
+          <div class="uk-sb-copy">
+            <strong>{lang === 'en' ? 'Encrypted dossier received (AES-256-GCM)' : 'Dossier partagé chiffré reçu (AES-256-GCM)'}</strong>
+            <span>{lang === 'en' ? 'Enter the secret code shared by the sender to decrypt locally:' : 'Saisissez le code secret transmis par l’expéditeur pour déchiffrer localement :'}</span>
+          </div>
+          <div class="uk-sb-form">
+            <input
+              type="password"
+              bind:value={incomingSharePass}
+              placeholder={lang === 'en' ? 'Secret code…' : 'Code secret…'}
+              onkeydown={(e) => { if (e.key === 'Enter') unlockIncomingShare(); }}
+            />
+            <button type="button" class="uk-sb-btn is-primary" onclick={unlockIncomingShare} disabled={incomingShareBusy}>
+              {incomingShareBusy ? '…' : lang === 'en' ? 'Decrypt' : 'Déchiffrer'}
+            </button>
+            <button type="button" class="uk-sb-btn" onclick={dismissSharedDossier}>✕</button>
+          </div>
+          {#if incomingShareErr}<span class="uk-sb-err">{incomingShareErr}</span>{/if}
+        </div>
+      {:else if sharedBanner}
+        <div class="uk-share-banner" role="status">
+          <div class="uk-sb-copy">
+            <strong>{lang === 'en' ? 'Shared dossier (read-only preview · decrypted locally)' : 'Dossier partagé chiffré (aperçu · déchiffré en local)'}</strong>
+            <span>
+              {sharedBanner.note ? `« ${sharedBanner.note} » · ` : ''}{sharedBanner.includeWealth ? (lang === 'en' ? 'With wealth' : 'Avec patrimoine') : (lang === 'en' ? 'Income only' : 'Revenus seuls')}
+            </span>
+          </div>
+          <div class="uk-sb-actions">
+            <button type="button" class="uk-sb-btn is-primary" onclick={adoptSharedDossier}>
+              {lang === 'en' ? 'Import into my profile' : 'Importer dans mon profil'}
+            </button>
+            <button type="button" class="uk-sb-btn" onclick={dismissSharedDossier}>
+              {lang === 'en' ? 'Exit preview' : 'Quitter l’aperçu'}
+            </button>
+          </div>
+        </div>
+      {/if}
 
       <!-- Profile Situation Summary + Interactive Mastery & Savings Strip -->
       <div class="uk-gamify">
@@ -1761,17 +1987,74 @@
             </div>
           </div>
 
+          <!-- Anonymous Official France Benchmarks (INSEE / DGFiP — 100% Local) -->
+          <div class="bl-bench-card">
+            <div class="bl-bench-head">
+              <div>
+                <span class="bl-bench-title">{lang === 'en' ? 'Where you stand in France (INSEE / DGFiP)' : 'Où vous situez-vous en France (INSEE / DGFiP)'}</span>
+                <span class="bl-bench-sub">{lang === 'en' ? '100% local comparison · 0 data sent' : 'Comparaison 100 % locale · 0 donnée envoyée'}</span>
+              </div>
+              <button type="button" class="bl-bench-share" onclick={() => openShareModal('card')}>
+                {lang === 'en' ? 'Share card →' : 'Partager ma carte →'}
+              </button>
+            </div>
+
+            <div class="bl-bench-rows">
+              <div class="bl-bench-row">
+                <div class="bl-bench-row-top">
+                  <span>{lang === 'en' ? 'Net monthly salary' : 'Salaire net mensuel'}</span>
+                  <strong>{lang === 'en' ? benchmarks.salaryNetMonthly.labelEn : benchmarks.salaryNetMonthly.labelFr}</strong>
+                </div>
+                <div class="bl-bench-track">
+                  <div class="bl-bench-fill" style={`width:${benchmarks.salaryNetMonthly.percentile}%;`}></div>
+                  <span class="bl-bench-med" style="left:50%;" title="Médiane France (~2 240 €/m)"></span>
+                </div>
+              </div>
+
+              <div class="bl-bench-row">
+                <div class="bl-bench-row-top">
+                  <span>{lang === 'en' ? 'Effective income tax (IR)' : 'Taux effectif d’impôt (IR)'}</span>
+                  <strong>{lang === 'en' ? benchmarks.effectiveIrRate.labelEn : benchmarks.effectiveIrRate.labelFr}</strong>
+                </div>
+                <div class="bl-bench-track">
+                  <div class="bl-bench-fill is-ir" style={`width:${benchmarks.effectiveIrRate.percentile}%;`}></div>
+                </div>
+              </div>
+
+              {#if benchmarks.netWealth}
+                <div class="bl-bench-row">
+                  <div class="bl-bench-row-top">
+                    <span>{lang === 'en' ? 'Household net wealth' : 'Patrimoine net du foyer'}</span>
+                    <strong>{lang === 'en' ? benchmarks.netWealth.labelEn : benchmarks.netWealth.labelFr}</strong>
+                  </div>
+                  <div class="bl-bench-track">
+                    <div class="bl-bench-fill is-wealth" style={`width:${benchmarks.netWealth.percentile}%;`}></div>
+                    <span class="bl-bench-med" style="left:50%;" title="Médiane France (~132 000 €)"></span>
+                  </div>
+                </div>
+              {/if}
+            </div>
+
+            <div class="bl-bench-foot">{lang === 'en' ? benchmarks.sourceEn : benchmarks.sourceFr}</div>
+          </div>
+
           <!-- Quick Dossier & Navigation Strip -->
           <div class="bl-actions-bar">
+            <button type="button" class="bl-act-btn is-accent" onclick={() => openShareModal('card')}>
+              {lang === 'en' ? 'PNG Card & Share' : 'Carte PNG & Partager'}
+            </button>
+            <button type="button" class="bl-act-btn" onclick={() => openShareModal('encrypted')}>
+              {lang === 'en' ? 'Encrypted link' : 'Lien chiffré'}
+            </button>
             <button type="button" class="bl-act-btn" onclick={handleDownloadPdf}>PDF A4</button>
             <button type="button" class="bl-act-btn" onclick={handlePrintDossier}>Imprimer</button>
             {#if session || lockedVault}
               <button type="button" class="bl-act-btn" onclick={exportEncryptedVault}>{t.exportBtn}</button>
             {/if}
             {#if !standalone}
-              <a href={localePath(lang, '/cockpit')} class="bl-act-btn is-accent">{t.openCockpit}</a>
+              <a href={localePath(lang, '/cockpit')} class="bl-act-btn">{t.openCockpit}</a>
             {:else}
-              <a href={localePath(lang, '/profile')} class="bl-act-btn is-accent">{session ? t.fullProfile : 'Sceller Coffre PQ →'}</a>
+              <a href={localePath(lang, '/profile')} class="bl-act-btn">{session ? t.fullProfile : 'Sceller Coffre PQ →'}</a>
             {/if}
           </div>
 
@@ -2435,6 +2718,21 @@
       </div>
     </aside>
 {/if}
+
+<ShareCardModal
+  open={shareModalOpen}
+  {lang}
+  cardSpec={cockpitCardSpec}
+  anonymizedCardSpec={cockpitAnonCardSpec}
+  shareUrl={`https://impots.dev${localePath(lang, '/cockpit')}`}
+  shareText={lang === 'en'
+    ? `I checked my 2026 French taxes, net pay & claimable benefits locally on impots.dev (${benchmarks.salaryNetMonthly.labelEn})`
+    : `J’ai calculé mon bilan fiscal, salaire net et aides 2026 en local sur impots.dev (${benchmarks.salaryNetMonthly.labelFr})`}
+  filename="impots-dev-bilan-2026.png"
+  profile={draft}
+  initialTab={shareModalInitialTab}
+  onClose={() => { shareModalOpen = false; }}
+/>
 
 <style>
   .uk-dock {
@@ -4450,6 +4748,170 @@
       min-height: 42px;
     }
   }
+  /* Shared Encrypted Dossier Banner */
+  .uk-share-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0, 0, 145, 0.05);
+  }
+  .uk-share-banner.is-locked {
+    background: rgba(15, 107, 75, 0.06);
+  }
+  .uk-sb-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .uk-sb-copy strong {
+    font-size: 0.8rem;
+    color: var(--blue);
+  }
+  .uk-sb-copy span {
+    font-size: 0.74rem;
+    color: var(--text-soft);
+  }
+  .uk-sb-form,
+  .uk-sb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .uk-sb-form input {
+    flex: 1 1 160px;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+  }
+  .uk-sb-btn {
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .uk-sb-btn.is-primary {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: #ffffff;
+  }
+  .uk-sb-err {
+    font-size: 0.74rem;
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  /* INSEE / DGFiP Anonymous Benchmark Card */
+  .bl-bench-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bl-bench-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .bl-bench-title {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .bl-bench-sub {
+    display: block;
+    font-size: 0.71rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .bl-bench-share {
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--blue);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .bl-bench-share:hover {
+    border-color: var(--blue);
+    background: var(--surface);
+  }
+  .bl-bench-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .bl-bench-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .bl-bench-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.75rem;
+  }
+  .bl-bench-row-top span {
+    color: var(--text-soft);
+  }
+  .bl-bench-row-top strong {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--text);
+    text-align: right;
+  }
+  .bl-bench-track {
+    position: relative;
+    height: 7px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .bl-bench-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--blue);
+    transition: width 0.25s ease;
+  }
+  .bl-bench-fill.is-ir {
+    background: #475569;
+  }
+  .bl-bench-fill.is-wealth {
+    background: var(--green);
+  }
+  .bl-bench-med {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: rgba(15, 23, 42, 0.45);
+  }
+  .bl-bench-foot {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
   @media (max-width: 340px) {
     .uk-hero-grid { grid-template-columns: 1fr; }
   }

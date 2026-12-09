@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import DefectExplorer from '../components/DefectExplorer.svelte';
+import CitizenReportModal from '../components/CitizenReportModal.svelte';
 import ov from '../data/overview.json';
 import defects from '../data/defects.json';
 import { TRANSLATIONS, fmtNum, type Locale } from '../i18n/translations';
@@ -53,7 +54,31 @@ const radarCopy = {
   <header class="page-mast">
     <div class="page-mast-copy">
       <h1>{t.h1}</h1>
-      <p class="lead" style="max-width:62ch; margin-bottom:0;">{t.lead}</p>
+      <p class="lead" style="max-width:62ch; margin-bottom:14px;">{t.lead}</p>
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+        <CitizenReportModal
+          lang={lang}
+          defaultKind="bug"
+          buttonClass="btn btn-primary"
+          client:load
+        />
+        <a
+          href={`https://x.com/intent/tweet?text=${encodeURIComponent(lang === 'en' ? `${ov.dangling_repealed_total} dead repealed references & ${ov.unicode_typos} Turkish İ typos formally verified in live French tax codes via Lean 4:` : `${ov.dangling_repealed_total} renvois abrogés et ${ov.unicode_typos} typos « İ » turcs vérifiés formellement dans les codes fiscaux français :`)}&url=${encodeURIComponent('https://impots.dev/bugs/')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost"
+        >
+          {lang === 'en' ? 'Share on X ↗' : 'Partager sur X ↗'}
+        </a>
+        <a
+          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://impots.dev/bugs/')}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-ghost"
+        >
+          LinkedIn ↗
+        </a>
+      </div>
     </div>
     <figure class="page-mast-art" aria-hidden="true">
       <img src="/art/plate-bugs.webp" alt="" width="760" height="519" decoding="async" style="max-width:300px;" />

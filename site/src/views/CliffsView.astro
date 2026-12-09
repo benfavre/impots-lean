@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CitizenReportModal from '../components/CitizenReportModal.svelte';
 import ov from '../data/overview.json';
 import { TRANSLATIONS, fmtNum, localePath, type Locale } from '../i18n/translations';
 import { SIM_UI, type SimDomain } from '../i18n/simulators';
@@ -205,6 +206,13 @@ const domainToHrefMap = Object.fromEntries(
       <p class="lead">{copy.lead}</p>
       <div class="sims-hero-actions">
         <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{copy.ctaCockpit}</a>
+        <CitizenReportModal
+          lang={lang}
+          defaultKind="simulator"
+          buttonLabel={lang === 'en' ? 'Suggest a simulator or report a bug' : lang === 'de' ? 'Simulator vorschlagen' : lang === 'es' ? 'Proponer un simulador' : 'Proposer un simulateur / Signaler un bug'}
+          buttonClass="btn btn-ghost"
+          client:load
+        />
       </div>
     </div>
     <figure class="sims-hero-art">

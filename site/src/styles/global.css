@@ -2589,6 +2589,23 @@ a .art-ref {
   font-size: 0.86rem;
   font-weight: 600;
 }
+.sim-share-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--blue);
+  background: var(--blue);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sim-share-pill:hover {
+  opacity: 0.92;
+}
 .sim-cockpit-pill {
   display: inline-flex;
   align-items: center;
@@ -2634,6 +2651,7 @@ a .art-ref {
     min-height: 44px;
     font-size: 0.92rem;
   }
+  .sim-share-pill,
   .sim-cockpit-pill {
     justify-content: center;
     min-height: 40px;

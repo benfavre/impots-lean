@@ -38,6 +38,8 @@
   import { SIM_EXTRA } from '../i18n/simExtra';
   import { SIM_NEW4 } from '../i18n/simNew4';
   import { simPagePath } from '../i18n/simSlugs';
+  import type { SocialCardSpec } from '../lib/socialCard';
+  import ShareCardModal from './ShareCardModal.svelte';
 
   interface Props {
     lang?: Locale;
@@ -55,6 +57,7 @@
   let active = $state<SimDomain>(untrack(() => initialSim));
   let mounted = $state(false);
   let copiedLink = $state(false);
+  let simShareOpen = $state(false);
 
   // --- State for all 21 simulators ---
   let irR = $state(29585);
@@ -478,13 +481,116 @@
     return pts.map(([b, sb]) => `${salX(b).toFixed(1)},${salY(sb).toFixed(1)}`).join(' ');
   });
 
-  const switcherCopy: Record<Locale, { back: string; switchLbl: string; cockpit: string }> = {
-    fr: { back: '← Tous les simulateurs', switchLbl: 'Changer de simulateur\u202f:', cockpit: 'Mon bilan complet 2026 →' },
-    en: { back: '← All simulators', switchLbl: 'Switch simulator:', cockpit: 'Full 2026 assessment →' },
-    de: { back: '← Alle Simulatoren', switchLbl: 'Simulator wechseln:', cockpit: 'Steuerbilanz 2026 →' },
-    es: { back: '← Todos los simuladores', switchLbl: 'Cambiar simulador:', cockpit: 'Mi balance 2026 →' },
+  const switcherCopy: Record<Locale, { back: string; switchLbl: string; sharePng: string; cockpit: string }> = {
+    fr: { back: '← Tous les simulateurs', switchLbl: 'Changer de simulateur\u202f:', sharePng: 'Partager / PNG', cockpit: 'Mon bilan complet 2026 →' },
+    en: { back: '← All simulators', switchLbl: 'Switch simulator:', sharePng: 'Share / PNG', cockpit: 'Full 2026 assessment →' },
+    de: { back: '← Alle Simulatoren', switchLbl: 'Simulator wechseln:', sharePng: 'Teilen / PNG', cockpit: 'Steuerbilanz 2026 →' },
+    es: { back: '← Todos los simuladores', switchLbl: 'Cambiar simulador:', sharePng: 'Compartir / PNG', cockpit: 'Mi balance 2026 →' },
   };
   let sw = $derived(switcherCopy[lang]);
+
+  let simShareUrl = $derived.by(() => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://impots.dev';
+    const url = new URL(simPagePath(active, lang), origin);
+    for (const [k, v] of Object.entries(getActiveParams())) {
+      url.searchParams.set(k, v);
+    }
+    return url.toString();
+  });
+
+  let simCardSpec = $derived.by((): SocialCardSpec => {
+    const isEn = lang === 'en';
+    const baseTitle = su.tabs[active].label;
+    const tag = su.tabs[active].tag;
+    const footerRight = `impots.dev${simPagePath(active, lang)}`;
+    const footerLeft = isEn ? 'Verified Lean 4 · 2026 French Tax Law' : 'Vérifié Lean 4 · Barèmes officiels 2026';
+
+    switch (active) {
+      case 'SALAIRE':
+        return {
+          kicker: 'CSS L241-13 · RGDU 2026',
+          title: isEn ? `Gross ${fmtEur(salBrut, lang, 0)} → Net Salary 2026` : `Salaire ${fmtEur(salBrut, lang, 0)} brut → Net 2026`,
+          subtitle: isEn ? 'Exact take-home pay, income tax & employer Superbrut cost' : 'Net en poche, impôt sur le revenu & coût total employeur (Superbrut)',
+          metrics: [
+            { label: isEn ? 'Net after IR / month' : 'Net après IR / mois', value: fmtEur(salRes.netMensuelApresIR, lang, 0), tone: 'good' },
+            { label: isEn ? 'Net before IR / yr' : 'Net avant IR / an', value: fmtEur(salRes.netAvantIREuros, lang, 0), tone: 'default' },
+            { label: isEn ? 'Employer Superbrut' : 'Coût employeur', value: fmtEur(salRes.superbrutEuros, lang, 0), tone: salRes.above3Smic ? 'alert' : 'blue' },
+            { label: isEn ? 'Income tax (IR)' : 'IR estimé / an', value: fmtEur(salRes.irEuros, lang, 0), tone: 'default' },
+          ],
+          footerLeft,
+          footerRight,
+        };
+      case 'IR':
+        return {
+          kicker: 'CGI ART. 197 · IR 2026',
+          title: isEn ? `French Income Tax 2026 — ${fmtEur(irR, lang, 0)}` : `Impôt sur le revenu 2026 — ${fmtEur(irR, lang, 0)}`,
+          subtitle: isEn ? 'Brackets, décote, overseas relief & CEHR' : 'Barème progressif, décote, DOM & CEHR',
+          metrics: [
+            { label: isEn ? 'Total IR 2026' : 'Impôt total', value: fmtEur(irRes.totalCents / 100, lang, 0), tone: 'blue' },
+            { label: isEn ? 'Effective rate' : 'Taux moyen', value: `${irEffRate.toFixed(1)}\u202f%`, tone: 'default' },
+            { label: isEn ? 'Local marginal rate' : 'Taux marginal local', value: `${irMtr.toFixed(1)}\u202f%`, tone: irMtr > 40 ? 'alert' : 'default' },
+            { label: isEn ? 'Net after IR' : 'Net après IR', value: fmtEur(Math.max(0, irR - irRes.totalCents / 100), lang, 0), tone: 'good' },
+          ],
+          footerLeft,
+          footerRight,
+        };
+      case 'CDHR':
+        return {
+          kicker: 'CGI ART. 224 · LFSS 2026',
+          title: isEn ? `CDHR 20% Minimum Tax — ${fmtEur(cdhrR, lang, 0)}` : `Contribution CDHR 20 % — ${fmtEur(cdhrR, lang, 0)}`,
+          subtitle: isEn ? 'Proven 101.1% combined marginal plateau (82.5% + 18.6% PS)' : 'Plateau marginal confiscatoire prouvé à 101,1 %',
+          metrics: [
+            { label: isEn ? 'Total tax' : 'Impôt total', value: fmtEur(cdhrRes.totalEuros, lang, 0), tone: 'default' },
+            { label: 'CDHR Art. 224', value: fmtEur(cdhrRes.cdhrEuros, lang, 0), tone: cdhrRes.cdhrEuros > 0 ? 'alert' : 'good' },
+            { label: isEn ? 'Local marginal rate' : 'Taux marginal local', value: `${cdhrMtr.toFixed(1)}\u202f%`, tone: cdhrMtr >= 90 ? 'alert' : 'blue' },
+            { label: isEn ? 'Net after tax' : 'Net après impôt', value: fmtEur(Math.max(0, cdhrR - cdhrRes.totalEuros), lang, 0), tone: 'good' },
+          ],
+          footerLeft,
+          footerRight,
+        };
+      case 'DMTO':
+        return {
+          kicker: 'CGI ART. 1594 D · LF 2025/2026',
+          title: isEn ? `Notary Fees 2026 — ${fmtEur(dmtoPrix, lang, 0)}` : `Frais de Notaire 2026 — ${fmtEur(dmtoPrix, lang, 0)}`,
+          subtitle: isEn ? 'Transfer duties (DMTO), notary fees & VEFA comparison' : 'Droits de mutation (DMTO), émoluments & comparaison neuf VEFA',
+          metrics: [
+            { label: isEn ? 'Total closing fees' : 'Total frais de notaire', value: fmtEur(dmtoRes.totalEuros, lang, 0), tone: 'blue' },
+            { label: isEn ? '% of price' : '% du prix', value: `${dmtoRes.totalPct.toFixed(2)}\u202f%`, tone: 'default' },
+            { label: isEn ? 'DMTO tax' : 'Droits DMTO', value: fmtEur(dmtoRes.dmtoEuros, lang, 0), tone: 'default' },
+            { label: isEn ? 'New build (VEFA)' : 'Équivalent neuf VEFA', value: fmtEur(dmtoNeufCmp.totalEuros, lang, 0), tone: 'good' },
+          ],
+          footerLeft,
+          footerRight,
+        };
+      case 'SUCC':
+        return {
+          kicker: 'CGI ART. 777 & 779 · SUCCESSION 2026',
+          title: isEn ? `Inheritance Tax 2026 — ${fmtEur(succPart, lang, 0)}` : `Droits de Succession 2026 — ${fmtEur(succPart, lang, 0)}`,
+          subtitle: isEn ? 'Statutory allowances & progressive brackets' : 'Abattements légaux et barème progressif',
+          metrics: [
+            { label: isEn ? 'Inheritance tax' : 'Droits de succession', value: fmtEur(succRes.taxEuros, lang, 0), tone: succRes.taxEuros > 0 ? 'alert' : 'good' },
+            { label: isEn ? 'Effective rate' : 'Taux moyen', value: `${succEffRate.toFixed(1)}\u202f%`, tone: 'blue' },
+            { label: isEn ? 'Allowance' : 'Abattement', value: fmtEur(succRes.abattement, lang, 0), tone: 'default' },
+            { label: isEn ? 'Net inherited' : 'Net transmis', value: fmtEur(Math.max(0, succPart - succRes.taxEuros), lang, 0), tone: 'good' },
+          ],
+          footerLeft,
+          footerRight,
+        };
+      default:
+        return {
+          kicker: `SIMULATEUR 2026 · ${active}`,
+          title: `${baseTitle} (${tag})`,
+          subtitle: isEn ? 'Exact 2026 French tax simulator formally verified in Lean 4' : 'Simulateur fiscal français 2026 vérifié mathématiquement en Lean 4',
+          metrics: [
+            { label: isEn ? 'Domain' : 'Domaine', value: active, tone: 'blue' },
+            { label: isEn ? 'Key highlight' : 'Repère clé', value: tag, tone: 'alert' },
+            { label: isEn ? 'Privacy' : 'Confidentialité', value: isEn ? '100% local' : '100 % local', tone: 'good' },
+          ],
+          footerLeft,
+          footerRight,
+        };
+    }
+  });
 
   const groups: { id: CatGroup; items: SimDomain[] }[] = [
     { id: 'PARTICULIERS', items: ['SALAIRE', 'IR', 'NICHES', 'PER', 'PFU', 'CRYPTO', 'BSPCE', 'CDHR'] },
@@ -628,6 +734,9 @@
         {/each}
       </select>
     </label>
+    <button type="button" class="sim-share-pill" onclick={() => { simShareOpen = true; }}>
+      {sw.sharePng}
+    </button>
     <a href={localePath(lang, '/cockpit')} class="sim-cockpit-pill">{sw.cockpit}</a>
   </div>
 </div>
@@ -2973,3 +3082,13 @@
     {/if}
   </section>
 </div>
+
+<ShareCardModal
+  open={simShareOpen}
+  {lang}
+  cardSpec={simCardSpec}
+  shareUrl={simShareUrl}
+  shareText={`${simCardSpec.title} — ${simCardSpec.subtitle}`}
+  filename={`impots-dev-${active.toLowerCase()}-2026.png`}
+  onClose={() => { simShareOpen = false; }}
+/>

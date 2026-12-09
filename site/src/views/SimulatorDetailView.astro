@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import TaxCliffSimulator from '../components/TaxCliffSimulator.svelte';
+import CitizenReportModal from '../components/CitizenReportModal.svelte';
 import ov from '../data/overview.json';
 import { TRANSLATIONS, localePath, type Locale } from '../i18n/translations';
 import { SIM_UI, type SimDomain } from '../i18n/simulators';
@@ -108,7 +109,17 @@ const breadcrumbJsonLd = {
 
   <TaxCliffSimulator lang={lang} initialSim={domain} standalone={true} client:load />
 
-  <p class="sim-detail-disclaimer">{tc.disclaimer}</p>
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-top:14px;">
+    <p class="sim-detail-disclaimer" style="margin:0; flex:1 1 360px;">{tc.disclaimer}</p>
+    <CitizenReportModal
+      lang={lang}
+      defaultKind="bug"
+      contextRef={`${su.tabs[domain].label} (${meta.statutes[0] || domain})`}
+      buttonLabel={lang === 'en' ? 'Report an issue on this simulator' : 'Signaler une anomalie sur ce simulateur'}
+      buttonClass="sim-reset-btn"
+      client:load
+    />
+  </div>
 
   <section class="editorial-panel" style="margin-top:32px;">
     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:28px;">
