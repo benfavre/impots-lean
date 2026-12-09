@@ -1,0 +1,26 @@
+---
+import CorridorCompareView from '../../../views/CorridorCompareView.astro';
+import { LOCALES, type Locale } from '../../../i18n/translations';
+import { getAllCorridorPaths } from '../../../lib/corridorSlugs';
+import type { WorldCountry } from '../../../lib/worldCompare';
+
+export function getStaticPaths() {
+  const paths: { params: { lang: Locale; peer: string }; props: { peer: WorldCountry } }[] = [];
+  for (const lang of LOCALES.filter((l) => l !== 'fr')) {
+    for (const { peerSlug, country } of getAllCorridorPaths(lang)) {
+      paths.push({
+        params: { lang, peer: peerSlug },
+        props: { peer: country },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  peer: WorldCountry;
+}
+const { lang } = Astro.params as { lang: Locale };
+const { peer } = Astro.props;
+---
+<CorridorCompareView lang={lang} peer={peer} />

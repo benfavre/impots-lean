@@ -1,0 +1,11 @@
+---
+import TreatiesView from '../../views/TreatiesView.astro';
+import { LOCALES, type Locale } from '../../i18n/translations';
+
+export function getStaticPaths() {
+  return LOCALES.filter((l) => l !== 'fr').map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Locale };
+---
+<TreatiesView lang={lang} />

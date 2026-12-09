@@ -8,8 +8,8 @@
   }
   let { iso3, lang = 'fr' }: Props = $props();
 
-  const isEn = $derived(lang === 'en');
-  const L = (fr: string, en: string) => (isEn ? en : fr);
+  const L = (fr: string, en: string, de: string, es: string) =>
+    lang === 'en' ? en : lang === 'de' ? de : lang === 'es' ? es : fr;
 
   let grossEur = $state(60000);
 
@@ -22,7 +22,12 @@
 <div class="cqc-box">
   <div class="cqc-top">
     <label for="cqc-slider">
-      <span>{L(`Simuler votre salaire brut annuel en ${getCountryName(country, lang)} :`, `Simulate your annual gross salary in ${getCountryName(country, lang)}:`)}</span>
+      <span>{L(
+        `Simuler votre salaire brut annuel (${getCountryName(country, lang)}) :`,
+        `Simulate your annual gross salary (${getCountryName(country, lang)}):`,
+        `Jahresbrutto simulieren (${getCountryName(country, lang)}):`,
+        `Simula tu salario bruto anual (${getCountryName(country, lang)}):`,
+      )}</span>
       <strong>{fmtEur(grossEur, lang, 0)}</strong>
     </label>
     <div class="cqc-row">
@@ -40,30 +45,30 @@
 
   <div class="cqc-kpis">
     <div class="cqc-kpi">
-      <span>{countryFlag(country.iso2)} {L('Net en poche / mois', 'Net take-home / mo')}</span>
+      <span>{countryFlag(country.iso2)} {L('Net en poche / mois', 'Net take-home / mo', 'Netto / Monat', 'Neto en mano / mes')}</span>
       <strong>{fmtEur(sim.netMonthlyEur, lang, 0)}</strong>
       {#if country.iso3 !== 'FRA'}
         <em class={deltaMo >= 0 ? 'is-good' : 'is-alert'}>
           {deltaMo >= 0 ? '+' : '−'}{fmtEur(Math.abs(deltaMo), lang, 0)}/m vs France
         </em>
       {:else}
-        <em>{L('Noyau exact Lean 4 2026', 'Exact Lean 4 2026 kernel')}</em>
+        <em>{L('Noyau exact Lean 4 2026', 'Exact Lean 4 2026 kernel', 'Exakter Lean-4-Kern 2026', 'Núcleo exacto Lean 4 2026')}</em>
       {/if}
     </div>
     <div class="cqc-kpi">
-      <span>{L('Pouvoir d’achat (PPA FR)', 'Purchasing power (FR PPP)')}</span>
+      <span>{L('Pouvoir d’achat (PPA FR)', 'Purchasing power (FR PPP)', 'Kaufkraft (KKP FR)', 'Poder adquisitivo (PPA FR)')}</span>
       <strong style="color:var(--blue);">{fmtEur(sim.netMonthlyPppFrEur, lang, 0)}/m</strong>
-      <em>{sim.costOfLivingVsFrPct === 0 ? L('Base France', 'France baseline') : `${sim.costOfLivingVsFrPct > 0 ? '+' : ''}${sim.costOfLivingVsFrPct}\u202f% ${L('coût de la vie', 'living cost')}`}</em>
+      <em>{sim.costOfLivingVsFrPct === 0 ? L('Base France', 'France baseline', 'Basis Frankreich', 'Base Francia') : `${sim.costOfLivingVsFrPct > 0 ? '+' : ''}${sim.costOfLivingVsFrPct}\u202f% ${L('coût de la vie', 'living cost', 'Lebenskosten', 'coste de vida')}`}</em>
     </div>
     <div class="cqc-kpi">
-      <span>{L('Coin fiscal (sal. + pat.)', 'Total tax wedge')}</span>
+      <span>{L('Coin fiscal (sal. + pat.)', 'Total tax wedge', 'Steuerkeil gesamt', 'Cuña fiscal total')}</span>
       <strong>{sim.taxWedgePct.toFixed(1)}&#8239;%</strong>
-      <em>{L('IR', 'PIT')}: {fmtEur(sim.pitEur, lang, 0)} · {L('Cotis. sal.', 'Emp SS')}: {fmtEur(sim.empSsEur, lang, 0)}</em>
+      <em>{L('IR', 'PIT', 'ESt', 'IR')}: {fmtEur(sim.pitEur, lang, 0)} · {L('Cotis. sal.', 'Emp SS', 'AN-SV', 'Cotiz.')}: {fmtEur(sim.empSsEur, lang, 0)}</em>
     </div>
     <div class="cqc-kpi">
-      <span>{L('Coût employeur (Superbrut)', 'Employer total cost')}</span>
-      <strong>{fmtEur(sim.superbrutEur, lang, 0)}/an</strong>
-      <em>{L('Cotis. pat.', 'Employer SS')}: {fmtEur(sim.erSsEur, lang, 0)}</em>
+      <span>{L('Coût employeur (Superbrut)', 'Employer total cost', 'Arbeitgeberkosten', 'Coste empleador')}</span>
+      <strong>{fmtEur(sim.superbrutEur, lang, 0)}/{L('an', 'yr', 'J.', 'año')}</strong>
+      <em>{L('Cotis. pat.', 'Employer SS', 'AG-SV', 'Cotiz. emp.')}: {fmtEur(sim.erSsEur, lang, 0)}</em>
     </div>
   </div>
 </div>

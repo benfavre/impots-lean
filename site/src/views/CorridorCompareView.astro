@@ -1,0 +1,405 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CountryQuickCalc from '../components/CountryQuickCalc.svelte';
+import { fmtEur, fmtNum, localePath, type Locale } from '../i18n/translations';
+import {
+  COUNTRY_BY_ISO3,
+  countryFlag,
+  getCountryName,
+  simulateCountrySalary,
+  type WorldCountry,
+} from '../lib/worldCompare';
+import { countryPagePath } from '../lib/countrySlugs';
+import { CORRIDOR_PEER_ISO3, corridorPagePath } from '../lib/corridorSlugs';
+import { calcCountryEstateTaxOneChild, calcCountryWealthTax } from '../lib/expatriationEngine';
+import worldLeanProofs from '../data/world_lean_proofs.json';
+import treatiesData from '../data/bilateral_treaties.json';
+
+interface Props {
+  lang: Locale;
+  peer: WorldCountry;
+}
+const { lang, peer } = Astro.props;
+
+const L = (fr: string, en: string, de: string, es: string) =>
+  lang === 'en' ? en : lang === 'de' ? de : lang === 'es' ? es : fr;
+
+const fra = COUNTRY_BY_ISO3.FRA;
+const peerName = getCountryName(peer, lang);
+const peerFlag = countryFlag(peer.iso2);
+
+const treaty = treatiesData.treaties.find((t) => t.partnerIso3 === peer.iso3);
+const peerLean = worldLeanProofs.countries.find((c) => c.iso3 === peer.iso3);
+const fraLean = worldLeanProofs.countries.find((c) => c.iso3 === 'FRA');
+
+const SALARIES = [35000, 60000, 100000, 180000];
+const rows = SALARIES.map((gross) => ({
+  gross,
+  fr: simulateCountrySalary(fra, gross),
+  peer: simulateCountrySalary(peer, gross),
+}));
+
+const sim60Fr = rows[1].fr;
+const sim60Peer = rows[1].peer;
+const delta60Net = sim60Peer.netMonthlyEur - sim60Fr.netMonthlyEur;
+const delta60Ppp = sim60Peer.netMonthlyPppFrEur - sim60Fr.netMonthlyPppFrEur;
+
+const estateFr = calcCountryEstateTaxOneChild('FRA', 500000);
+const estatePeer = calcCountryEstateTaxOneChild(peer.iso3, 500000);
+const wealthFr = calcCountryWealthTax('FRA', 1500000, 500000);
+const wealthPeer = calcCountryWealthTax(peer.iso3, 1500000, 500000);
+
+const otherCorridors = CORRIDOR_PEER_ISO3.filter((iso) => iso !== peer.iso3)
+  .map((iso) => COUNTRY_BY_ISO3[iso])
+  .filter(Boolean)
+  .slice(0, 10);
+
+const title = L(
+  `France vs ${peerName} 2026 : Salaires nets, Impôts, Pouvoir d’achat & Convention — Lean 4`,
+  `France vs ${peerName} Tax & Salary 2026: Net Pay, Purchasing Power & Treaty — Lean 4`,
+  `Frankreich vs. ${peerName} 2026: Nettogehalt, Steuern, Kaufkraft & DBA — Lean 4`,
+  `Francia vs ${peerName} 2026: Salario neto, Impuestos, Poder adquisitivo y Convenio — Lean 4`,
+);
+
+const metaDesc = L(
+  `Comparatif chiffré France vs ${peerName} (2026) vérifié en Lean 4 : salaire brut → net à 35k/60k/100k/180k €, pouvoir d’achat PPA, TVA (${peer.tax?.vat} % vs 20 %), plus-values (${peer.tax?.cgt} % vs 31,4 %), successions et convention fiscale.`,
+  `Exact 2026 France vs ${peerName} tax & salary comparison verified in Lean 4: net take-home at €35k/€60k/€100k/€180k, PPP purchasing power, VAT (${peer.tax?.vat}% vs 20%), capital gains (${peer.tax?.cgt}% vs 31.4%), estate tax & bilateral treaty.`,
+  `Exakter Vergleich Frankreich vs. ${peerName} (2026) in Lean 4 verifiziert: Nettogehalt bei 35k/60k/100k/180k €, Kaufkraft (KKP), MwSt. (${peer.tax?.vat} % vs. 20 %), Kapitalerträge, Erbschaftsteuer & DBA.`,
+  `Comparativa exacta Francia vs ${peerName} (2026) verificada en Lean 4: salario neto en 35k/60k/100k/180k €, poder adquisitivo PPA, IVA (${peer.tax?.vat} % vs 20 %), plusvalías, sucesiones y convenio fiscal.`,
+);
+---
+
+<Layout title={title} lang={lang} description={metaDesc}>
+  <nav class="cc-crumb" aria-label="Breadcrumb">
+    <a href={localePath(lang, '/')}>{L('Accueil', 'Home', 'Start', 'Inicio')}</a> /
+    <a href={localePath(lang, '/monde')}>{L('Monde', 'World', 'Welt', 'Mundo')}</a> /
+    <span>France vs {peerName}</span>
+  </nav>
+
+  <header class="cc-hero">
+    <div class="cc-flags">
+      <span>🇫🇷</span>
+      <span class="cc-vs">VS</span>
+      <span>{peerFlag}</span>
+    </div>
+    <h1>
+      {L(
+        `France vs ${peerName} (2026) : où reste-t-il le plus en poche ?`,
+        `France vs ${peerName} (2026): Net Salary, Taxes & Purchasing Power`,
+        `Frankreich vs. ${peerName} (2026): Netto, Steuern & Kaufkraft`,
+        `Francia vs ${peerName} (2026): Salario neto, Impuestos y Poder adquisitivo`,
+      )}
+    </h1>
+    <p class="cc-lead">
+      {L(
+        `À 60 000 € brut/an, un salarié touche ${fmtEur(sim60Peer.netMonthlyEur, lang, 0)}/mois net en ${peerName} contre ${fmtEur(sim60Fr.netMonthlyEur, lang, 0)}/mois en France (${delta60Net >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Net), lang, 0)}/m nominal · ${delta60Ppp >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Ppp), lang, 0)}/m corrigé du coût de la vie PPA).`,
+        `On a €60,000 gross salary, take-home pay is ${fmtEur(sim60Peer.netMonthlyEur, lang, 0)}/mo in ${peerName} vs ${fmtEur(sim60Fr.netMonthlyEur, lang, 0)}/mo in France (${delta60Net >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Net), lang, 0)}/mo nominal · ${delta60Ppp >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Ppp), lang, 0)}/mo PPP-adjusted).`,
+        `Bei 60.000 € Jahresbrutto bleiben ${fmtEur(sim60Peer.netMonthlyEur, lang, 0)}/Monat netto in ${peerName} gegenüber ${fmtEur(sim60Fr.netMonthlyEur, lang, 0)}/Monat in Frankreich (${delta60Net >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Net), lang, 0)}/M. nominal · ${delta60Ppp >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Ppp), lang, 0)}/M. KKP-bereinigt).`,
+        `Con 60.000 € brutos/año, el neto mensual es de ${fmtEur(sim60Peer.netMonthlyEur, lang, 0)}/mes en ${peerName} frente a ${fmtEur(sim60Fr.netMonthlyEur, lang, 0)}/mes en Francia (${delta60Net >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Net), lang, 0)}/m nominal · ${delta60Ppp >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Ppp), lang, 0)}/m ajustado por PPA).`,
+      )}
+    </p>
+    <div class="cc-actions">
+      <a href={`${localePath(lang, '/expatriation')}?to=${peer.iso3}`} class="btn btn-primary">
+        {L(`Simuler une expatriation FR → ${peerName} →`, `Simulate FR → ${peerName} Expatriation →`, `Auswanderung FR → ${peerName} simulieren →`, `Simular expatriación FR → ${peerName} →`)}
+      </a>
+      <a href={countryPagePath(peer, lang)} class="btn btn-ghost">
+        {L(`Fiche complète ${peerName}`, `Full ${peerName} Dossier`, `${peerName}-Dossier`, `Ficha completa ${peerName}`)}
+      </a>
+      <a href={localePath(lang, '/reforme')} class="btn btn-ghost">
+        {L('Et si la France adoptait ce système ?', 'What if France adopted this system?', 'Steuerreform-Sandbox', '¿Y si Francia adoptara este sistema?')}
+      </a>
+    </div>
+  </header>
+
+  <!-- Live Interactive Salary Slider -->
+  <section class="cc-section">
+    <h2>
+      {L(
+        `Calculateur interactif brut → net : France vs ${peerName}`,
+        `Interactive Gross → Net Calculator: France vs ${peerName}`,
+        `Interaktiver Brutto-Netto-Rechner: Frankreich vs. ${peerName}`,
+        `Calculadora interactiva bruto → neto: Francia vs ${peerName}`,
+      )}
+    </h2>
+    <CountryQuickCalc iso3={peer.iso3} lang={lang} client:load />
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{L('Salaire brut / an', 'Annual Gross', 'Jahresbrutto', 'Bruto anual')}</th>
+            <th class="num">🇫🇷 {L('Net / mois', 'Net / mo', 'Netto / M.', 'Neto / mes')}</th>
+            <th class="num">{peerFlag} {L('Net / mois', 'Net / mo', 'Netto / M.', 'Neto / mes')}</th>
+            <th class="num">{L('Écart nominal', 'Nominal Delta', 'Nominal-Delta', 'Dif. nominal')}</th>
+            <th class="num">{L('Équiv. PPA France', 'FR PPP Equiv.', 'KKP-Äquivalent FR', 'Equiv. PPA FR')}</th>
+            <th class="num">{L('Coin fiscal', 'Tax Wedge', 'Steuerkeil', 'Cuña fiscal')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const dNom = r.peer.netMonthlyEur - r.fr.netMonthlyEur;
+            const dPpp = r.peer.netMonthlyPppFrEur - r.fr.netMonthlyPppFrEur;
+            return (
+              <tr>
+                <td><strong>{fmtEur(r.gross, lang, 0)}</strong></td>
+                <td class="num">{fmtEur(r.fr.netMonthlyEur, lang, 0)}</td>
+                <td class="num"><strong>{fmtEur(r.peer.netMonthlyEur, lang, 0)}</strong></td>
+                <td class={`num ${dNom >= 0 ? 'is-good' : 'is-alert'}`}>
+                  <strong>{dNom >= 0 ? '+' : '−'}{fmtEur(Math.abs(dNom), lang, 0)}/m</strong>
+                </td>
+                <td class={`num ${dPpp >= 0 ? 'is-good' : 'is-alert'}`}>
+                  {fmtEur(r.peer.netMonthlyPppFrEur, lang, 0)}/m ({dPpp >= 0 ? '+' : '−'}{fmtEur(Math.abs(dPpp), lang, 0)})
+                </td>
+                <td class="num">{r.peer.taxWedgePct.toFixed(1)}&#8239;% vs {r.fr.taxWedgePct.toFixed(1)}&#8239;%</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Full 8-Pillar Side-by-Side Comparison -->
+  <section class="cc-section">
+    <h2>
+      {L(
+        `Comparatif fiscal & macroéconomique : 🇫🇷 France vs ${peerFlag} ${peerName}`,
+        `Full Tax & Macro Scorecard: 🇫🇷 France vs ${peerFlag} ${peerName}`,
+        `Steuer- & Makro-Vergleich: 🇫🇷 Frankreich vs. ${peerFlag} ${peerName}`,
+        `Comparativa fiscal y macroeconómica: 🇫🇷 Francia vs ${peerFlag} ${peerName}`,
+      )}
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{L('Indicateur (2026)', 'Indicator (2026)', 'Indikator (2026)', 'Indicador (2026)')}</th>
+            <th class="num">🇫🇷 France</th>
+            <th class="num">{peerFlag} {peerName}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>{L('Taux marginal supérieur IR', 'Top Marginal PIT Rate', 'Spitzensteuersatz ESt', 'Tipo marginal máximo IR')}</td>
+            <td class="num">{fra.tax?.topPit}&#8239;%</td>
+            <td class="num"><strong>{peer.tax?.topPit}&#8239;%</strong></td>
+          </tr>
+          <tr>
+            <td>{L('Plus-values actions / capital (CGT / PFU)', 'Equity Capital Gains Tax', 'Kapitalertragsteuer', 'Plusvalías acciones')}</td>
+            <td class="num">31,4&#8239;% (PFU LFSS 2026)</td>
+            <td class="num"><strong>{peer.tax?.cgt}&#8239;%</strong></td>
+          </tr>
+          <tr>
+            <td>{L('Impôt sur les sociétés (IS)', 'Corporate Income Tax (CIT)', 'Körperschaftsteuer', 'Impuesto de Sociedades')}</td>
+            <td class="num">{fra.tax?.cit}&#8239;%</td>
+            <td class="num"><strong>{peer.tax?.cit}&#8239;%</strong></td>
+          </tr>
+          <tr>
+            <td>{L('TVA standard', 'Standard VAT / GST', 'Regel-MwSt.', 'IVA general')}</td>
+            <td class="num">{fra.tax?.vat}&#8239;%</td>
+            <td class="num"><strong>{peer.tax?.vat}&#8239;%</strong></td>
+          </tr>
+          <tr>
+            <td>{L('Succession directe sur 500 000 € (1 enfant)', 'Direct-Line Estate Tax on €500k (1 child)', 'Erbschaftsteuer auf 500.000 € (1 Kind)', 'Sucesión directa sobre 500.000 € (1 hijo)')}</td>
+            <td class="num">{fmtEur(estateFr, lang, 0)}</td>
+            <td class="num"><strong>{fmtEur(estatePeer, lang, 0)}</strong></td>
+          </tr>
+          <tr>
+            <td>{L('Impôt annuel fortune sur 2 M€ (1,5 M€ immo + 500k € fin.)', 'Annual Wealth Tax on €2M (€1.5M RE + €500k fin.)', 'Vermögensteuer auf 2 Mio. €', 'Impuesto patrimonio sobre 2 M€')}</td>
+            <td class="num">{fmtEur(wealthFr, lang, 0)}/an (IFI)</td>
+            <td class="num"><strong>{fmtEur(wealthPeer, lang, 0)}/an</strong></td>
+          </tr>
+          <tr>
+            <td>{L('Prélèvements obligatoires / PIB', 'Total Tax / GDP', 'Steuerquote / BIP', 'Presión fiscal / PIB')}</td>
+            <td class="num">{fra.tax?.totalTaxGdp}&#8239;%</td>
+            <td class="num"><strong>{peer.tax?.totalTaxGdp}&#8239;%</strong></td>
+          </tr>
+          <tr>
+            <td>{L('PIB / habitant (PPA) · Gini · Espérance de vie', 'GDP / capita (PPP) · Gini · Life Exp.', 'BIP / Kopf (KKP) · Gini · Lebenserwartung', 'PIB / cápita (PPA) · Gini · Esp. vida')}</td>
+            <td class="num">${fmtNum(fra.gdpPpp ?? 0, lang)} · {fra.gini?.toFixed(1) ?? '—'} · {fra.lifeExp?.toFixed(1) ?? '—'} a</td>
+            <td class="num">
+              <strong>
+                {peer.gdpPpp ? `$${fmtNum(peer.gdpPpp, lang)}` : '—'} · {peer.gini != null ? peer.gini.toFixed(1) : '—'} · {peer.lifeExp != null ? `${peer.lifeExp.toFixed(1)} a` : '—'}
+              </strong>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Bilateral Tax Treaty Card (when covered in our 15 Lean-4 treaties) -->
+  {treaty && (
+    <section class="cc-section">
+      <div class="cc-treaty-box">
+        <div>
+          <span class="cc-badge-green">Lean 4 ✓ · {L(`Convention bilatérale ${treaty.treatyYear}`, `${treaty.treatyYear} Bilateral Treaty`, `DBA ${treaty.treatyYear}`, `Convenio ${treaty.treatyYear}`)}</span>
+          <h2>
+            {L(
+              `Convention fiscale France ↔ ${peerName} (${treaty.treatyYear})`,
+              `France ↔ ${peerName} Bilateral Tax Treaty (${treaty.treatyYear})`,
+              `Doppelbesteuerungsabkommen Frankreich ↔ ${peerName} (${treaty.treatyYear})`,
+              `Convenio Fiscal Francia ↔ ${peerName} (${treaty.treatyYear})`,
+            )}
+          </h2>
+          <div class="cc-treaty-rates">
+            <span>{L('Dividendes portefeuille', 'Portfolio Dividends', 'Streubesitz-Div.', 'Div. cartera')}: <strong>{treaty.divPortfolioPct}&#8239;%</strong></span>
+            <span>{L('Dividendes mère-fille', 'Qualifying Dividends', 'Schachtel-Div.', 'Div. matriz')}: <strong>{treaty.divQualifyingPct}&#8239;%</strong></span>
+            <span>{L('Intérêts', 'Interest', 'Zinsen', 'Intereses')}: <strong>{treaty.interestPct}&#8239;%</strong></span>
+            <span>{L('Redevances', 'Royalties', 'Lizenzen', 'Cánones')}: <strong>{treaty.royaltyPct}&#8239;%</strong></span>
+          </div>
+          <p><strong>{L('Pensions :', 'Pensions:', 'Renten:', 'Pensiones:')}</strong> {lang === 'en' ? treaty.pensionEn : treaty.pensionFr}</p>
+          <p><strong>{L('Télétravail / Frontaliers :', 'Telework / Commuters:', 'Homeoffice / Grenzgänger:', 'Teletrabajo / Fronterizos:')}</strong> {lang === 'en' ? treaty.teleworkEn : treaty.teleworkFr}</p>
+        </div>
+        <div class="cc-treaty-links">
+          <a href={localePath(lang, '/traites')} class="btn btn-primary">
+            {L('Calculateur Crédit Art. 23B →', 'Art. 23B Credit Calculator →', 'Art. 23B Anrechnungsrechner →', 'Calculadora Crédito Art. 23B →')}
+          </a>
+          <a href={treaty.leanUrl} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+            Lean 4 ({treaty.leanDef}) ↗
+          </a>
+          <a href={treaty.officialUrl} target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+            {L('Texte officiel ↗', 'Official Treaty ↗', 'Offizieller Text ↗', 'Texto oficial ↗')}
+          </a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Formal Verification Sources for Both Countries -->
+  <section class="cc-section">
+    <h2>{L('Preuves formelles Lean 4 (0 sorry)', 'Lean 4 Formal Verification (0 sorry)', 'Formale Lean-4-Beweise (0 sorry)', 'Verificación formal Lean 4 (0 sorry)')}</h2>
+    <div class="cc-proofs-split">
+      {fraLean && (
+        <div class="cc-proof-card">
+          <strong>🇫🇷 France — {fraLean.statutorySource}</strong>
+          <p>{fraLean.file} (L{fraLean.line}) · LF 2026 & LFSS 2026</p>
+          <div class="cc-proof-links">
+            <a href={fraLean.url} target="_blank" rel="noopener noreferrer">Lean 4 ↗</a>
+            <a href={fraLean.officialUrl} target="_blank" rel="noopener noreferrer">{fraLean.officialLabel} ↗</a>
+          </div>
+        </div>
+      )}
+      {peerLean && (
+        <div class="cc-proof-card">
+          <strong>{peerFlag} {peerName} — {peerLean.statutorySource}</strong>
+          <p>{peerLean.file} (L{peerLean.line})</p>
+          <div class="cc-proof-links">
+            <a href={peerLean.url} target="_blank" rel="noopener noreferrer">Lean 4 ↗</a>
+            <a href={peerLean.officialUrl} target="_blank" rel="noopener noreferrer">{peerLean.officialLabel} ↗</a>
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Other Popular France vs Country Corridors -->
+  <section class="cc-section">
+    <h2>{L('Autres comparatifs populaires depuis la France', 'Other Popular France Comparisons', 'Weitere beliebte Vergleiche ab Frankreich', 'Otras comparativas populares desde Francia')}</h2>
+    <div class="cc-peers">
+      {otherCorridors.map((c) => {
+        const href = corridorPagePath(c, lang);
+        return href ? (
+          <a href={href} class="cc-peer-link">
+            <span>🇫🇷 vs {countryFlag(c.iso2)} {getCountryName(c, lang)}</span>
+            <em>TVA {c.tax?.vat}% · CGT {c.tax?.cgt}%</em>
+          </a>
+        ) : null;
+      })}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .cc-crumb { font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+  .cc-crumb a { color: var(--text-soft); text-decoration: none; }
+  .cc-crumb a:hover { color: var(--blue); text-decoration: underline; }
+
+  .cc-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .cc-flags { display: inline-flex; align-items: center; gap: 10px; font-size: 2rem; margin-bottom: 8px; }
+  .cc-vs {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--blue);
+    background: rgba(0, 0, 145, 0.08);
+    padding: 3px 8px;
+    border-radius: 99px;
+  }
+  .cc-hero h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.15; }
+  .cc-lead { margin: 0 0 14px; color: var(--text-soft); max-width: 72ch; line-height: 1.56; }
+  .cc-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .cc-section { margin-top: 24px; }
+  .cc-section h2 { margin: 0 0 12px; font-size: 1.24rem; }
+
+  .cc-treaty-box {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 20px;
+    border: 1px solid rgba(15, 107, 75, 0.3);
+    border-radius: var(--radius);
+    background: rgba(15, 107, 75, 0.04);
+  }
+  .cc-badge-green {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 6px;
+  }
+  .cc-treaty-box h2 { margin: 0 0 8px; font-size: 1.15rem; }
+  .cc-treaty-rates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    margin-bottom: 10px;
+    color: var(--text-soft);
+  }
+  .cc-treaty-rates strong { color: var(--text); }
+  .cc-treaty-box p { margin: 0 0 5px; font-size: 0.83rem; color: var(--text-soft); max-width: 68ch; line-height: 1.48; }
+  .cc-treaty-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .cc-proofs-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .cc-proof-card {
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .cc-proof-card strong { display: block; font-size: 0.92rem; margin-bottom: 4px; }
+  .cc-proof-card p { margin: 0 0 8px; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+  .cc-proof-links { display: flex; flex-wrap: wrap; gap: 12px; font-family: var(--mono); font-size: 0.76rem; }
+  .cc-proof-links a { color: var(--blue); text-decoration: none; font-weight: 600; }
+  .cc-proof-links a:hover { text-decoration: underline; }
+
+  .cc-peers { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 8px; }
+  .cc-peer-link {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .cc-peer-link:hover { border-color: var(--blue); }
+  .cc-peer-link span { font-size: 0.84rem; font-weight: 600; }
+  .cc-peer-link em { font-style: normal; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+
+  .is-good { color: var(--green); }
+  .is-alert { color: var(--red); }
+</style>

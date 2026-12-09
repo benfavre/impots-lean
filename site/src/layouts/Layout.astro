@@ -198,10 +198,36 @@ const allPagesNav: NavItem[] = [
   { route: '/monde', label: extraNav.monde, desc: extraNav.mondeDesc },
   {
     route: '/expatriation',
-    label: lang === 'en' ? 'Expatriation & Commuter' : 'Expatriation & Frontalier',
+    label: lang === 'en' ? 'Expatriation & Commuter' : lang === 'de' ? 'Auswanderung & Grenzgänger' : lang === 'es' ? 'Expatriación y Transfronterizo' : 'Expatriation & Frontalier',
     desc: lang === 'en'
-      ? 'Compare France vs 79 countries (salary, crypto, wealth, Exit Tax, estate)'
-      : 'Salaire, crypto, patrimoine, Exit Tax & successions (80 pays)',
+      ? 'Compare France vs 99 countries (salary, crypto, wealth, Exit Tax, estate)'
+      : lang === 'de'
+        ? 'Frankreich vs. 99 Länder (Netto, Krypto, Vermögen, Exit Tax, Erbschaft)'
+        : lang === 'es'
+          ? 'Francia vs 99 países (salario, cripto, patrimonio, Exit Tax, sucesiones)'
+          : 'Salaire, crypto, patrimoine, Exit Tax & successions (100 pays)',
+  },
+  {
+    route: '/traites',
+    label: lang === 'en' ? 'Bilateral Treaties (15)' : lang === 'de' ? 'DBA-Matrix (15)' : lang === 'es' ? 'Convenios Bilaterales (15)' : 'Conventions bilatérales (15)',
+    desc: lang === 'en'
+      ? 'Dividend WHT, OECD Art. 23B credit calculator, pensions & telework caps'
+      : lang === 'de'
+        ? 'Quellensteuer, OECD Art. 23B Anrechnungsrechner, Renten & Homeoffice'
+        : lang === 'es'
+          ? 'Retenciones, calculadora OCDE Art. 23B, pensiones y teletrabajo'
+          : 'Retenues à la source, crédit OCDE Art. 23B, pensions & télétravail',
+  },
+  {
+    route: '/reforme',
+    label: lang === 'en' ? 'Tax Reform Sandbox' : lang === 'de' ? 'Steuerreform-Sandbox' : lang === 'es' ? 'Laboratorio de Reforma' : 'Bac à sable Réforme',
+    desc: lang === 'en'
+      ? 'What if France adopted Switzerland, Estonia, or your own 2026 schedule?'
+      : lang === 'de'
+        ? 'Was wäre, wenn Frankreich das System der Schweiz oder Estlands übernähme?'
+        : lang === 'es'
+          ? '¿Y si Francia adoptara Suiza, Estonia o tu propia escala 2026?'
+          : 'Et si la France adoptait un autre pays ou votre barème 2026 ?',
   },
   { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
   ...auditSubNav,

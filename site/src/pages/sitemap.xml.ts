@@ -4,6 +4,8 @@ import { LOCALES, localePath } from '../i18n/translations';
 import { SIM_CATALOG } from '../i18n/simSlugs';
 import { DETAILED_COUNTRIES } from '../lib/worldCompare';
 import { countrySlug } from '../lib/countrySlugs';
+import { CORRIDOR_PEER_ISO3, corridorPeerSlug } from '../lib/corridorSlugs';
+import { COUNTRY_BY_ISO3 } from '../lib/worldCompare';
 
 const BASE_ROUTES = [
   '/',
@@ -12,6 +14,8 @@ const BASE_ROUTES = [
   '/reperes',
   '/monde',
   '/expatriation',
+  '/traites',
+  '/reforme',
   '/bofip',
   '/plf',
   '/cockpit',
@@ -40,7 +44,7 @@ export const GET: APIRoute = () => {
     }
   }
 
-  // Dedicated SEO pages for all 80 Lean-4-verified countries across all 4 locales (320 URLs)
+  // Dedicated SEO pages for all 100 Lean-4-verified countries across all 4 locales (400 URLs)
   for (const c of DETAILED_COUNTRIES) {
     const alternates = LOCALES.map(
       (loc) =>
@@ -50,6 +54,24 @@ export const GET: APIRoute = () => {
 
     for (const loc of LOCALES) {
       const href = `https://impots.dev${localePath(loc, `/monde/${countrySlug(c, loc)}`)}`;
+      urls.push(
+        `  <url>\n    <loc>${href}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alternates}\n${xDefault}\n  </url>`,
+      );
+    }
+  }
+
+  // Dedicated SEO head-to-head corridor pages: France vs top 24 destinations across 4 locales (96 URLs)
+  for (const iso3 of CORRIDOR_PEER_ISO3) {
+    const c = COUNTRY_BY_ISO3[iso3];
+    if (!c) continue;
+    const alternates = LOCALES.map(
+      (loc) =>
+        `    <xhtml:link rel="alternate" hreflang="${loc}" href="https://impots.dev${localePath(loc, `/monde/france-vs-${corridorPeerSlug(c, loc)}`)}" />`,
+    ).join('\n');
+    const xDefault = `    <xhtml:link rel="alternate" hreflang="x-default" href="https://impots.dev${localePath('fr', `/monde/france-vs-${corridorPeerSlug(c, 'fr')}`)}" />`;
+
+    for (const loc of LOCALES) {
+      const href = `https://impots.dev${localePath(loc, `/monde/france-vs-${corridorPeerSlug(c, loc)}`)}`;
       urls.push(
         `  <url>\n    <loc>${href}</loc>\n    <lastmod>${lastmod}</lastmod>\n${alternates}\n${xDefault}\n  </url>`,
       );

@@ -1,0 +1,93 @@
+---
+import Layout from '../layouts/Layout.astro';
+import BilateralTreatyExplorer from '../components/BilateralTreatyExplorer.svelte';
+import treatiesData from '../data/bilateral_treaties.json';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Conventions fiscales bilatérales de la France (15 traités vérifiés en Lean 4) — Retenues à la source, Pensions & Télétravail',
+    metaDesc: 'Matrice interactive des 15 grandes conventions fiscales bilatérales de la France (Suisse, USA, Royaume-Uni, Allemagne, Espagne, Luxembourg, Singapour, Émirats, Monaco…) prouvées en Lean 4 : dividendes, crédit d’impôt OCDE Art. 23B, pensions et plafonds télétravail.',
+    trust: `${treatiesData.treatyCount} conventions majeures prouvées en Lean 4 · 0 sorry · API JSON publique /api/treaties.json`,
+    h1: 'Conventions fiscales bilatérales de la France',
+    lead: 'Retenues à la source (dividendes, intérêts, redevances), crédit d’impôt OCDE Art. 23B, imposition des pensions et plafonds de télétravail frontalier pour les 15 conventions les plus utilisées — formalisés et vérifiés en Lean 4.',
+    ctaExp: 'Simulateur Expatriation & Frontalier →',
+    ctaReform: 'Bac à sable Réforme Fiscale →',
+    ctaApi: 'API JSON (/api/treaties.json) ↗',
+  },
+  en: {
+    title: 'France Bilateral Tax Treaties Matrix (15 Treaties Verified in Lean 4) — WHT, Pensions & Telework',
+    metaDesc: 'Interactive matrix of France’s 15 flagship bilateral tax treaties (US, Switzerland, UK, Germany, Spain, Luxembourg, Singapore, UAE, Monaco…) formally verified in Lean 4: dividend WHT, OECD Art. 23B credit calculator, pensions, and commuter telework caps.',
+    trust: `${treatiesData.treatyCount} flagship bilateral treaties proved in Lean 4 · 0 sorry · Open JSON /api/treaties.json`,
+    h1: 'France Bilateral Tax Treaties Matrix',
+    lead: 'Withholding tax ceilings (dividends, interest, royalties), OECD Art. 23B credit neutralization, pension taxation, and cross-border telework day caps across France’s 15 major treaties — formally checked in Lean 4.',
+    ctaExp: 'Expatriation & Commuter Simulator →',
+    ctaReform: 'Tax Reform Sandbox →',
+    ctaApi: 'JSON API (/api/treaties.json) ↗',
+  },
+  de: {
+    title: 'Doppelbesteuerungsabkommen Frankreich (15 DBA in Lean 4 verifiziert) — Quellensteuer, Renten & Homeoffice',
+    metaDesc: 'Interaktive Matrix der 15 wichtigsten Doppelbesteuerungsabkommen Frankreichs (Schweiz, Deutschland, USA, UK, Luxemburg, Singapur, VAE…) in Lean 4 verifiziert: Dividenden-Quellensteuer, OECD Art. 23B Anrechnung und Grenzgänger-Homeoffice.',
+    trust: `${treatiesData.treatyCount} zentrale DBA in Lean 4 verifiziert · 0 sorry · Offene JSON-API /api/treaties.json`,
+    h1: 'Doppelbesteuerungsabkommen Frankreichs (DBA)',
+    lead: 'Quellensteuer-Obergrenzen (Dividenden, Zinsen, Lizenzen), OECD Art. 23B Anrechnungsrechner, Rentenbesteuerung und Grenzgänger-Homeoffice-Grenzen für die 15 wichtigsten Abkommen — formal geprüft in Lean 4.',
+    ctaExp: 'Auswanderungs- & Grenzgänger-Rechner →',
+    ctaReform: 'Steuerreform-Sandbox →',
+    ctaApi: 'JSON-API (/api/treaties.json) ↗',
+  },
+  es: {
+    title: 'Convenios de Doble Imposición de Francia (15 tratados verificados en Lean 4) — Retenciones, Pensiones y Teletrabajo',
+    metaDesc: 'Matriz interactiva de los 15 principales convenios fiscales bilaterales de Francia (España, Suiza, EE. UU., Reino Unido, Alemania, Luxemburgo, Singapur, EAU…) verificados en Lean 4: retención de dividendos, crédito OCDE Art. 23B y teletrabajo.',
+    trust: `${treatiesData.treatyCount} convenios bilaterales verificados en Lean 4 · 0 sorry · API JSON /api/treaties.json`,
+    h1: 'Convenios Fiscales Bilaterales de Francia',
+    lead: 'Límites de retención en origen (dividendos, intereses, cánones), calculadora de crédito fiscal OCDE Art. 23B, fiscalidad de pensiones y topes de teletrabajo transfronterizo — formalmente verificados en Lean 4.',
+    ctaExp: 'Simulador Expatriación y Transfronterizo →',
+    ctaReform: 'Laboratorio de Reforma Fiscal →',
+    ctaApi: 'API JSON (/api/treaties.json) ↗',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="tr-hero">
+    <div class="tr-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="tr-actions">
+      <a href={localePath(lang, '/expatriation')} class="btn btn-primary">{copy.ctaExp}</a>
+      <a href={localePath(lang, '/reforme')} class="btn btn-ghost">{copy.ctaReform}</a>
+      <a href="/api/treaties.json" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{copy.ctaApi}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <BilateralTreatyExplorer lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .tr-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .tr-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .tr-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .tr-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .tr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

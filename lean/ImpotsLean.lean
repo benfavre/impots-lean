@@ -38,4 +38,5 @@ import ImpotsLean.World.EstateAndWealth
 import ImpotsLean.World.CapitalAndCrypto
 import ImpotsLean.World.BenefitCliffs
 import ImpotsLean.World.TaxOptimizationAndArbitrage
+import ImpotsLean.World.BilateralTreaties
 import ImpotsLean.World.Registry

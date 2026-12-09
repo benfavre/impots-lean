@@ -1,0 +1,18 @@
+---
+import CorridorCompareView from '../../views/CorridorCompareView.astro';
+import { getAllCorridorPaths } from '../../lib/corridorSlugs';
+import type { WorldCountry } from '../../lib/worldCompare';
+
+export function getStaticPaths() {
+  return getAllCorridorPaths('fr').map(({ peerSlug, country }) => ({
+    params: { peer: peerSlug },
+    props: { peer: country },
+  }));
+}
+
+interface Props {
+  peer: WorldCountry;
+}
+const { peer } = Astro.props;
+---
+<CorridorCompareView lang="fr" peer={peer} />

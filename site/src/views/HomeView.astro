@@ -490,29 +490,40 @@ const pqHome = {
   <section class="home-world-band" aria-labelledby="home-world-title">
     <div class="home-world-copy">
       <div class="home-world-pills">
-        <span>211 {lang === 'en' ? 'countries (World Bank)' : 'pays (Banque Mondiale)'}</span>
-        <span>100 {lang === 'en' ? 'Lean 4 verified' : 'prouvés en Lean 4'}</span>
-        <span>100&#8239;% UE-27 · OCDE · G20</span>
+        <span>211 {lang === 'en' ? 'countries (World Bank)' : lang === 'de' ? 'Länder (Weltbank)' : lang === 'es' ? 'países (Banco Mundial)' : 'pays (Banque Mondiale)'}</span>
+        <span>100 {lang === 'en' ? 'Lean 4 verified' : lang === 'de' ? 'in Lean 4 bewiesen' : lang === 'es' ? 'verificados en Lean 4' : 'prouvés en Lean 4'}</span>
+        <span>15 {lang === 'en' ? 'bilateral treaties' : lang === 'de' ? 'DBA-Abkommen' : lang === 'es' ? 'convenios bilaterales' : 'conventions bilatérales'}</span>
       </div>
       <h2 id="home-world-title">
         {lang === 'en'
-          ? 'Europe & World 3D Tax Globe, Expatriation & 100 Country Dossiers'
-          : 'Globe fiscal 3D, Expatriation & 100 fiches pays prouvées en Lean 4'}
+          ? 'Europe & World 3D Tax Globe, Bilateral Treaties & Tax Reform Sandbox'
+          : lang === 'de'
+            ? '3D-Steuerglobus, Doppelbesteuerungsabkommen & Steuerreform-Sandbox'
+            : lang === 'es'
+              ? 'Globo Fiscal 3D, Convenios Bilaterales y Laboratorio de Reforma'
+              : 'Globe fiscal 3D, Conventions bilatérales & Bac à sable Réforme'}
       </h2>
       <p>
         {lang === 'en'
-          ? 'Spin the 3D globe (2000–2024 time series), compare take-home pay, PPP purchasing power, crypto & estate taxes across 100 formally verified countries, or simulate relocating / cross-border commuting from France.'
-          : 'Explorez le globe 3D (historique 2000–2024), comparez le net en poche, le pouvoir d’achat PPA, la crypto et les successions dans 100 pays vérifiés en Lean 4, ou simulez une expatriation / statut frontalier.'}
+          ? 'Spin the 3D globe (2000–2024 time series), compare 100 Lean 4 verified tax models, inspect France’s 15 bilateral treaties with OECD Art. 23B credit checks, or test “What if France adopted Switzerland or Estonia?”.'
+          : lang === 'de'
+            ? 'Drehen Sie den 3D-Globus (2000–2024), vergleichen Sie 100 Lean-4-Steuermodelle, prüfen Sie 15 französische DBA inkl. OECD Art. 23B oder testen Sie Steuerreform-Szenarien.'
+            : lang === 'es'
+              ? 'Explora el globo 3D (2000–2024), compara 100 sistemas fiscales verificados en Lean 4, analiza los 15 convenios bilaterales de Francia o simula reformas fiscales contrafactuales.'
+              : 'Explorez le globe 3D (historique 2000–2024), comparez 100 pays vérifiés en Lean 4, vérifiez 15 conventions fiscales (crédit OCDE Art. 23B) ou testez « Et si la France adoptait la Suisse ou l’Estonie ? ».'}
       </p>
       <div class="home-world-actions">
         <a href={localePath(lang, '/monde')} class="btn btn-primary">
-          {lang === 'en' ? 'Open 3D Globe & 100 countries →' : 'Ouvrir le Globe 3D (100 pays) →'}
+          {lang === 'en' ? 'Open 3D Globe (100 countries) →' : lang === 'de' ? '3D-Globus (100 Länder) →' : lang === 'es' ? 'Globo 3D (100 países) →' : 'Ouvrir le Globe 3D (100 pays) →'}
         </a>
         <a href={localePath(lang, '/expatriation')} class="btn btn-ghost">
-          {lang === 'en' ? 'Expatriation & Commuter Simulator →' : 'Simulateur Expatriation & Frontalier →'}
+          {lang === 'en' ? 'Expatriation & Commuter →' : lang === 'de' ? 'Auswanderung & Grenzgänger →' : lang === 'es' ? 'Expatriación y Transfronterizo →' : 'Expatriation & Frontalier →'}
         </a>
-        <a href={`${localePath(lang, '/monde')}#proofs`} class="btn btn-ghost">
-          {lang === 'en' ? '106 Lean 4 International Proofs →' : '106 preuves Lean 4 internationales →'}
+        <a href={localePath(lang, '/traites')} class="btn btn-ghost">
+          {lang === 'en' ? '15 Bilateral Treaties →' : lang === 'de' ? '15 DBA-Abkommen →' : lang === 'es' ? '15 Convenios Bilaterales →' : '15 Conventions bilatérales →'}
+        </a>
+        <a href={localePath(lang, '/reforme')} class="btn btn-ghost">
+          {lang === 'en' ? 'Tax Reform Sandbox →' : lang === 'de' ? 'Steuerreform-Sandbox →' : lang === 'es' ? 'Laboratorio Reforma →' : 'Bac à sable Réforme →'}
         </a>
       </div>
     </div>

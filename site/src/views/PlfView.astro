@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PlfPersonalImpact from '../components/PlfPersonalImpact.svelte';
 import PlfLinter from '../components/PlfLinter.svelte';
 import ov from '../data/overview.json';
 import { TRANSLATIONS, fmtNum, type Locale } from '../i18n/translations';
@@ -27,6 +28,8 @@ const t = TRANSLATIONS[lang].plf;
     <div class="kpi"><div class="val">{ov.plf_findings_total}</div><div class="lbl">{t.kpiTotal}</div></div>
     <div class="kpi"><div class="val" style="color:var(--red)">{ov.plf_adopted_with_findings}</div><div class="lbl">{t.kpiAdopted}</div></div>
   </div>
+
+  <PlfPersonalImpact lang={lang} client:load />
 
   <PlfLinter lang={lang} client:load />
 </Layout>

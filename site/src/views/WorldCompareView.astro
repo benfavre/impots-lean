@@ -58,9 +58,16 @@ const copy = {
       <h1>{copy.h1}</h1>
       <p class="lead">{copy.lead}</p>
       <div class="wd-hero-actions">
-        <a href={localePath(lang, '/expatriation')} class="btn btn-primary">{lang === 'en' ? 'Expatriation & Commuter Simulator →' : 'Simulateur Expatriation & Frontalier →'}</a>
+        <a href={localePath(lang, '/expatriation')} class="btn btn-primary">
+          {lang === 'en' ? 'Expatriation & Commuter Simulator →' : lang === 'de' ? 'Auswanderungs-Rechner →' : lang === 'es' ? 'Simulador Expatriación →' : 'Simulateur Expatriation & Frontalier →'}
+        </a>
+        <a href={localePath(lang, '/traites')} class="btn btn-ghost">
+          {lang === 'en' ? '15 Bilateral Treaties →' : lang === 'de' ? '15 DBA-Abkommen →' : lang === 'es' ? '15 Convenios Bilaterales →' : '15 Conventions bilatérales →'}
+        </a>
+        <a href={localePath(lang, '/reforme')} class="btn btn-ghost">
+          {lang === 'en' ? 'Tax Reform Sandbox →' : lang === 'de' ? 'Steuerreform-Sandbox →' : lang === 'es' ? 'Reforma Fiscal →' : 'Bac à sable Réforme →'}
+        </a>
         <a href={localePath(lang, '/reperes')} class="btn btn-ghost">{copy.ctaReperes}</a>
-        <a href={localePath(lang, '/cockpit')} class="btn btn-ghost">{copy.ctaCockpit}</a>
       </div>
     </div>
     <figure class="wd-hero-art">

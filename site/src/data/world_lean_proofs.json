@@ -6,8 +6,8 @@
   "oecdCount": 38,
   "g20Count": 19,
   "gccCount": 6,
-  "theoremCount": 106,
-  "moduleCount": 12,
+  "theoremCount": 114,
+  "moduleCount": 13,
   "repoBaseUrl": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World",
   "institutionalSources": [
     {
@@ -1958,6 +1958,54 @@
       "file": "BenefitCliffs.lean",
       "line": 64,
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BenefitCliffs.lean#L64"
+    },
+    {
+      "name": "france_treaties_exact_15",
+      "file": "BilateralTreaties.lean",
+      "line": 129,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BilateralTreaties.lean#L129"
+    },
+    {
+      "name": "france_treaties_all_15_portfolio_div_le_15pct",
+      "file": "BilateralTreaties.lean",
+      "line": 134,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BilateralTreaties.lean#L134"
+    },
+    {
+      "name": "eu_parent_subsidiary_zero_wht_all_7",
+      "file": "BilateralTreaties.lean",
+      "line": 140,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BilateralTreaties.lean#L140"
+    },
+    {
+      "name": "france_treaties_interest_royalty_le_10pct",
+      "file": "BilateralTreaties.lean",
+      "line": 145,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BilateralTreaties.lean#L145"
+    },
+    {
+      "name": "oecd_dividend_wht_credit_exact_neutrality",
+      "file": "BilateralTreaties.lean",
+      "line": 159,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BilateralTreaties.lean#L159"
+    },
+    {
+      "name": "fr_uae_and_monaco_zero_wht_all_flows",
+      "file": "BilateralTreaties.lean",
+      "line": 169,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BilateralTreaties.lean#L169"
+    },
+    {
+      "name": "counterfactual_60k_ch_est_fr_be_ordering",
+      "file": "BilateralTreaties.lean",
+      "line": 180,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BilateralTreaties.lean#L180"
+    },
+    {
+      "name": "counterfactual_180k_estonia_over_130k_net",
+      "file": "BilateralTreaties.lean",
+      "line": 189,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/BilateralTreaties.lean#L189"
     },
     {
       "name": "de_crypto_zero_after_1_year",

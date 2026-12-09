@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import worldLeanProofs from '../data/world_lean_proofs.json';
+import treatiesData from '../data/bilateral_treaties.json';
+import { getAllCorridorPaths } from './corridorSlugs';
 import {
   ALL_WORLD_COUNTRIES,
   COUNTRY_BY_ISO3,
@@ -53,7 +55,7 @@ describe('European & World Tax, Salary & Inequality Engine (211 Countries)', () 
     expect(worldLeanProofs.oecdCount).toBe(38);
     expect(worldLeanProofs.g20Count).toBe(19);
     expect(worldLeanProofs.gccCount).toBe(6);
-    expect(worldLeanProofs.theoremCount).toBeGreaterThanOrEqual(105);
+    expect(worldLeanProofs.theoremCount).toBeGreaterThanOrEqual(114);
     const leanIsoSet = new Set(worldLeanProofs.countries.map((c) => c.iso3));
     for (const c of DETAILED_COUNTRIES) {
       expect(leanIsoSet.has(c.iso3)).toBe(true);
@@ -62,5 +64,26 @@ describe('European & World Tax, Salary & Inequality Engine (211 Countries)', () 
       expect(c.officialUrl.startsWith('http')).toBe(true);
       expect(c.officialLabel.length).toBeGreaterThan(3);
     }
+  });
+
+  test('15 flagship bilateral tax treaties & 24 head-to-head corridors match Lean 4 invariants', () => {
+    expect(treatiesData.treatyCount).toBe(15);
+    expect(treatiesData.treaties.length).toBe(15);
+    for (const t of treatiesData.treaties) {
+      expect(t.divPortfolioPct).toBeLessThanOrEqual(15);
+      expect(t.interestPct).toBeLessThanOrEqual(10);
+      expect(t.royaltyPct).toBeLessThanOrEqual(10);
+      expect(t.officialUrl.startsWith('http')).toBe(true);
+      expect(t.leanUrl.includes('BilateralTreaties.lean')).toBe(true);
+    }
+    const euTreaties = treatiesData.treaties.filter((t) => t.euMember);
+    expect(euTreaties.length).toBe(7);
+    for (const t of euTreaties) {
+      expect(t.divQualifyingPct).toBe(0);
+    }
+    expect(getAllCorridorPaths('fr').length).toBe(24);
+    expect(getAllCorridorPaths('en').length).toBe(24);
+    expect(getAllCorridorPaths('de').length).toBe(24);
+    expect(getAllCorridorPaths('es').length).toBe(24);
   });
 });

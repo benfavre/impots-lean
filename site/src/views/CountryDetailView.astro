@@ -11,6 +11,7 @@ import {
   type WorldCountry,
 } from '../lib/worldCompare';
 import { countryPagePath } from '../lib/countrySlugs';
+import { corridorPagePath } from '../lib/corridorSlugs';
 import { calcCountryEstateTaxOneChild, calcCountryWealthTax } from '../lib/expatriationEngine';
 import worldLeanProofs from '../data/world_lean_proofs.json';
 
@@ -20,11 +21,13 @@ interface Props {
 }
 const { lang, country } = Astro.props;
 const isEn = lang === 'en';
-const L = (fr: string, en: string) => (isEn ? en : fr);
+const L = (fr: string, en: string, de?: string, es?: string) =>
+  lang === 'en' ? en : lang === 'de' ? (de ?? en) : lang === 'es' ? (es ?? en) : fr;
 
 const name = getCountryName(country, lang);
 const flag = countryFlag(country.iso2);
 const fra = COUNTRY_BY_ISO3.FRA;
+const corridorHref = corridorPagePath(country, lang);
 const leanEntry = worldLeanProofs.countries.find((c) => c.iso3 === country.iso3);
 const countryTraps = worldLeanProofs.featuredTraps.filter((t) => t.iso3 === country.iso3);
 
@@ -45,18 +48,24 @@ const peers = DETAILED_COUNTRIES.filter(
   (c) => c.iso3 !== country.iso3 && (c.region === country.region || (country.eu27 && c.eu27)),
 ).slice(0, 8);
 
-const title = isEn
-  ? `${name} Tax & Salary Guide 2026 vs France — Lean 4 Verified`
-  : `Fiscalité & Salaire ${name} 2026 vs France — Vérifié en Lean 4`;
-const metaDesc = isEn
-  ? `Net take-home salary, tax wedge, VAT (${country.tax?.vat}%), corporate tax (${country.tax?.cit}%), capital gains (${country.tax?.cgt}%), purchasing power (PPP), and Lean 4 formal proofs for ${name} vs France.`
-  : `Salaire net en poche, coin fiscal, TVA (${country.tax?.vat} %), IS (${country.tax?.cit} %), plus-values (${country.tax?.cgt} %), pouvoir d’achat PPA et preuves formelles Lean 4 : ${name} comparé à la France.`;
+const title = L(
+  `Fiscalité & Salaire ${name} 2026 vs France — Vérifié en Lean 4`,
+  `${name} Tax & Salary Guide 2026 vs France — Lean 4 Verified`,
+  `Steuern & Gehalt ${name} 2026 vs. Frankreich — In Lean 4 verifiziert`,
+  `Fiscalidad y Salario ${name} 2026 vs Francia — Verificado en Lean 4`,
+);
+const metaDesc = L(
+  `Salaire net en poche, coin fiscal, TVA (${country.tax?.vat} %), IS (${country.tax?.cit} %), plus-values (${country.tax?.cgt} %), pouvoir d’achat PPA et preuves formelles Lean 4 : ${name} comparé à la France.`,
+  `Net take-home salary, tax wedge, VAT (${country.tax?.vat}%), corporate tax (${country.tax?.cit}%), capital gains (${country.tax?.cgt}%), purchasing power (PPP), and Lean 4 formal proofs for ${name} vs France.`,
+  `Nettogehalt, Steuerkeil, MwSt. (${country.tax?.vat} %), Körperschaftsteuer (${country.tax?.cit} %), Kapitalerträge (${country.tax?.cgt} %), Kaufkraft (KKP) & Lean-4-Beweise: ${name} vs. Frankreich.`,
+  `Salario neto, cuña fiscal, IVA (${country.tax?.vat} %), IS (${country.tax?.cit} %), plusvalías (${country.tax?.cgt} %), poder adquisitivo PPA y pruebas Lean 4: ${name} vs Francia.`,
+);
 ---
 
 <Layout title={title} lang={lang} description={metaDesc}>
   <nav class="cd-crumb" aria-label="Breadcrumb">
-    <a href={localePath(lang, '/')}>{L('Accueil', 'Home')}</a> /
-    <a href={localePath(lang, '/monde')}>{L('Monde', 'World')}</a> /
+    <a href={localePath(lang, '/')}>{L('Accueil', 'Home', 'Start', 'Inicio')}</a> /
+    <a href={localePath(lang, '/monde')}>{L('Monde', 'World', 'Welt', 'Mundo')}</a> /
     <span>{name}</span>
   </nav>
 
@@ -65,15 +74,15 @@ const metaDesc = isEn
       <span class="cd-flag" aria-hidden="true">{flag}</span>
       <div>
         <div class="cd-badges">
-          {country.eu27 && <span class="cd-badge is-blue">{L('UE-27', 'EU-27')}</span>}
-          {country.oecd && <span class="cd-badge">{L('OCDE', 'OECD')}</span>}
+          {country.eu27 && <span class="cd-badge is-blue">{L('UE-27', 'EU-27', 'EU-27', 'UE-27')}</span>}
+          {country.oecd && <span class="cd-badge">{L('OCDE', 'OECD', 'OECD', 'OCDE')}</span>}
           {leanEntry && (
             <a href={leanEntry.url} target="_blank" rel="noopener noreferrer" class="cd-badge is-green">
               Lean 4 ✓ · 0 sorry ↗
             </a>
           )}
         </div>
-        <h1>{L(`Fiscalité & salaires : ${name} (2026)`, `${name} Tax & Salary Dossier (2026)`)}</h1>
+        <h1>{L(`Fiscalité & salaires : ${name} (2026)`, `${name} Tax & Salary Dossier (2026)`, `Steuern & Gehälter: ${name} (2026)`, `Fiscalidad y salarios: ${name} (2026)`)}</h1>
       </div>
     </div>
 
@@ -85,16 +94,21 @@ const metaDesc = isEn
     </p>
 
     <div class="cd-hero-actions">
+      {corridorHref && (
+        <a href={corridorHref} class="btn btn-primary">
+          {L(`Duel France vs ${name} →`, `France vs ${name} Head-to-Head →`, `Frankreich vs. ${name} →`, `Francia vs ${name} →`)}
+        </a>
+      )}
       {country.iso3 !== 'FRA' && (
-        <a href={`${localePath(lang, '/expatriation')}?to=${country.iso3}`} class="btn btn-primary">
-          {L(`Simuler une expatriation vers ${name} →`, `Simulate relocating to ${name} →`)}
+        <a href={`${localePath(lang, '/expatriation')}?to=${country.iso3}`} class={corridorHref ? 'btn btn-ghost' : 'btn btn-primary'}>
+          {L(`Simuler une expatriation vers ${name} →`, `Simulate relocating to ${name} →`, `Auswanderung nach ${name} →`, `Simular expatriación a ${name} →`)}
         </a>
       )}
       <a href={localePath(lang, '/monde')} class="btn btn-ghost">
-        {L(`Globe 3D & comparateur (${worldLeanProofs.countryCount} pays)`, `3D Globe & ${worldLeanProofs.countryCount}-country comparator`)}
+        {L(`Globe 3D & comparateur (${worldLeanProofs.countryCount} pays)`, `3D Globe & ${worldLeanProofs.countryCount}-country comparator`, `3D-Globus (${worldLeanProofs.countryCount} Länder)`, `Globo 3D (${worldLeanProofs.countryCount} países)`)}
       </a>
       <a href={`${localePath(lang, '/monde')}#proofs`} class="btn btn-ghost">
-        {L(`Preuves Lean 4 (${worldLeanProofs.theoremCount})`, `Lean 4 Proofs (${worldLeanProofs.theoremCount})`)}
+        {L(`Preuves Lean 4 (${worldLeanProofs.theoremCount})`, `Lean 4 Proofs (${worldLeanProofs.theoremCount})`, `Lean-4-Beweise (${worldLeanProofs.theoremCount})`, `Pruebas Lean 4 (${worldLeanProofs.theoremCount})`)}
       </a>
     </div>
   </header>

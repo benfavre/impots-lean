@@ -1,0 +1,93 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TaxReformSandbox from '../components/TaxReformSandbox.svelte';
+import worldLeanProofs from '../data/world_lean_proofs.json';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: `Bac à sable Réforme Fiscale : Et si la France adoptait… ? (${worldLeanProofs.countryCount} modèles Lean 4)`,
+    metaDesc: 'Simulateur contrefactuel de réforme fiscale : appliquez le système de la Suisse, de l’Estonie, de l’Allemagne ou des 100 pays vérifiés en Lean 4 sur votre foyer français, ou construisez votre propre barème 2026 du SMIC au Top 1 %.',
+    trust: `${worldLeanProofs.countryCount} modèles Lean 4 · 5 archétypes (SMIC → P99) · Synchronisable avec votre coffre PQ · 100 % local`,
+    h1: 'Et si la France adoptait un autre système fiscal ?',
+    lead: 'Testez un scénario contrefactuel complet sur votre propre foyer et sur 5 profils français (SMIC, Médiane D5, Cadre D8, D9, Top 1 %) : importez l’un des 100 systèmes fiscaux vérifiés en Lean 4, ou concevez votre propre barème 2026.',
+    ctaTreaties: 'Conventions bilatérales (15) →',
+    ctaPlf: 'Impact PLF 2027 sur mon foyer →',
+    ctaMonde: 'Globe 3D & 211 pays →',
+  },
+  en: {
+    title: `Tax Reform Sandbox: What If France Adopted…? (${worldLeanProofs.countryCount} Lean 4 Models)`,
+    metaDesc: 'Counterfactual tax-reform simulator: apply Switzerland, Estonia, Germany, Singapore, or any of 100 Lean 4 verified tax models to a French household, or design your own 2026 French schedule from SMIC to Top 1%.',
+    trust: `${worldLeanProofs.countryCount} Lean 4 models · 5 income archetypes (SMIC → Top 1%) · Syncs with local PQ Vault · 100% local`,
+    h1: 'What If France Adopted Another Tax System?',
+    lead: 'Run a full counterfactual simulation on your own income and across 5 canonical French households (SMIC, Median D5, Manager D8, D9, Top 1%): import any of 100 Lean 4 verified countries, or tune your own 2026 French brackets.',
+    ctaTreaties: 'Bilateral Tax Treaties (15) →',
+    ctaPlf: 'Personal PLF 2027 Impact →',
+    ctaMonde: '3D Globe & 211 Countries →',
+  },
+  de: {
+    title: `Steuerreform-Sandbox: Was wäre, wenn Frankreich…? (${worldLeanProofs.countryCount} Lean-4-Modelle)`,
+    metaDesc: 'Kontrafaktischer Steuerreform-Simulator: Wenden Sie das System der Schweiz, Estlands, Deutschlands oder von 100 Lean-4-Ländern auf einen französischen Haushalt an oder entwerfen Sie Ihren eigenen Tarif 2026.',
+    trust: `${worldLeanProofs.countryCount} Lean-4-Modelle · 5 Einkommensprofile (SMIC → Top 1 %) · 100 % lokal`,
+    h1: 'Was wäre, wenn Frankreich ein anderes Steuersystem hätte?',
+    lead: 'Testen Sie ein vollständiges Reform-Szenario für Ihren Haushalt und 5 französische Profile (SMIC, Median D5, D8, D9, Top 1 %): Übernehmen Sie eines von 100 Lean-4-Ländern oder bauen Sie Ihren eigenen Tarif 2026.',
+    ctaTreaties: 'Doppelbesteuerungsabkommen (15) →',
+    ctaPlf: 'Persönliche PLF-2027-Wirkung →',
+    ctaMonde: '3D-Globus & 211 Länder →',
+  },
+  es: {
+    title: `Laboratorio de Reforma Fiscal: ¿Y si Francia adoptara…? (${worldLeanProofs.countryCount} modelos Lean 4)`,
+    metaDesc: 'Simulador contrafactual de reforma fiscal: aplica el sistema de Suiza, Estonia, Alemania o cualquiera de los 100 países verificados en Lean 4 a un hogar francés, o diseña tu propia escala 2026 del SMI al Top 1 %.',
+    trust: `${worldLeanProofs.countryCount} modelos Lean 4 · 5 perfiles (SMI → Top 1 %) · 100 % local`,
+    h1: '¿Y si Francia adoptara otro sistema fiscal?',
+    lead: 'Ejecuta un escenario contrafactual sobre tu hogar y 5 perfiles franceses (SMI, Mediana D5, Directivo D8, D9, Top 1 %): importa cualquiera de los 100 países verificados en Lean 4 o diseña tu propia escala 2026.',
+    ctaTreaties: 'Convenios bilaterales (15) →',
+    ctaPlf: 'Impacto personal PLF 2027 →',
+    ctaMonde: 'Globo 3D y 211 países →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="rf-hero">
+    <div class="rf-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="rf-actions">
+      <a href={localePath(lang, '/traites')} class="btn btn-primary">{copy.ctaTreaties}</a>
+      <a href={localePath(lang, '/plf')} class="btn btn-ghost">{copy.ctaPlf}</a>
+      <a href={localePath(lang, '/monde')} class="btn btn-ghost">{copy.ctaMonde}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <TaxReformSandbox lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .rf-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .rf-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .rf-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .rf-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .rf-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>
