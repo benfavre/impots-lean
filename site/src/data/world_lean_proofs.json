@@ -1,13 +1,13 @@
 {
   "leanToolchain": "leanprover/lean4:v4.33.1",
   "sorryCount": 0,
-  "countryCount": 80,
+  "countryCount": 100,
   "eu27Count": 27,
   "oecdCount": 38,
   "g20Count": 19,
   "gccCount": 6,
-  "theoremCount": 101,
-  "moduleCount": 11,
+  "theoremCount": 106,
+  "moduleCount": 12,
   "repoBaseUrl": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World",
   "institutionalSources": [
     {
@@ -55,28 +55,28 @@
   ],
   "universalTheorems": [
     {
-      "name": "world_registry_all_80_well_formed",
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L51",
-      "labelFr": "80/80 barèmes bien formés (27/27 UE · 38/38 OCDE · 19/19 G20 · 6/6 CCG)",
-      "labelEn": "80/80 well-formed schedules (27/27 EU · 38/38 OECD · 19/19 G20 · 6/6 GCC)"
+      "name": "world_registry_all_100_well_formed",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L52",
+      "labelFr": "100/100 barèmes bien formés (27/27 UE · 38/38 OCDE · 19/19 G20 · 6/6 CCG)",
+      "labelEn": "100/100 well-formed schedules (27/27 EU · 38/38 OECD · 19/19 G20 · 6/6 GCC)"
     },
     {
-      "name": "world_registry_all_80_pit_monotone",
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L58",
-      "labelFr": "Monotonie universelle de l’IR (∀ 80 pays, ∀ x ≤ y, IR(x) ≤ IR(y))",
-      "labelEn": "Universal PIT monotonicity (∀ 80 countries, ∀ x ≤ y, PIT(x) ≤ PIT(y))"
+      "name": "world_registry_all_100_pit_monotone",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L59",
+      "labelFr": "Monotonie universelle de l’IR (∀ 100 pays, ∀ x ≤ y, IR(x) ≤ IR(y))",
+      "labelEn": "Universal PIT monotonicity (∀ 100 countries, ∀ x ≤ y, PIT(x) ≤ PIT(y))"
     },
     {
-      "name": "world_registry_all_80_marginal_le_top",
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L72",
+      "name": "world_registry_all_100_marginal_le_top",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L73",
       "labelFr": "Borne marginale universelle (+1 € n’ajoute jamais plus que le taux max)",
       "labelEn": "Universal marginal rate bound (+€1 never exceeds top bracket rate)"
     },
     {
       "name": "world_registry_capped_ss_zero_marginal",
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L98",
-      "labelFr": "46 pays à cotisations plafonnées : taux marginal SS = 0 % au-delà du plafond",
-      "labelEn": "46 capped-SS countries: marginal SS drops strictly to 0% above statutory cap"
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L99",
+      "labelFr": "55 pays à cotisations plafonnées : taux marginal SS = 0 % au-delà du plafond",
+      "labelEn": "55 capped-SS countries: marginal SS drops strictly to 0% above statutory cap"
     },
     {
       "name": "pillar_two_15pct_floor_universal",
@@ -391,6 +391,51 @@
       "titleEn": "UK Childcare Cliff: +£1 past £100,000 destroys £7,500 in funded hours (+ 58% HICBC at £60k–£80k)",
       "descFr": "Au-delà du piège marginal de 60 %, franchir £100 000 d’un seul pound supprime instantanément les aides garde d’enfants (~£7 500/an). Entre £60k et £80k, le HICBC porte déjà le taux marginal à > 57 % pour 3 enfants.",
       "descEn": "On top of the 60% Personal Allowance trap, crossing £100,000 by £1 instantly forfeits ~£7,500/yr in childcare funding, while HICBC pushes 3-child families past 57% marginal tax at £60k–£80k."
+    },
+    {
+      "id": "uk-sipp-escape",
+      "iso3": "GBR",
+      "iso2": "GB",
+      "theorem": "uk_sipp_20k_at_120k_recovers_19500_gbp",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/TaxOptimizationAndArbitrage.lean#L41",
+      "law": "ITA 2007 s.35 · Pension Relief (SIPP)",
+      "lawUrl": "https://www.legislation.gov.uk/ukpga/2007/3/contents",
+      "badgeFr": "Optimisation SIPP 97,5 %",
+      "badgeEn": "97.5% SIPP Relief",
+      "titleFr": "Optimisation UK : verser £20 000 en retraite SIPP à £120k récupère £19 500 immédiats !",
+      "titleEn": "UK Optimization: putting £20,000 into a SIPP at £120k recovers £19,500 immediately!",
+      "descFr": "Prouvé dans Lean 4 : ramener son revenu imposable de £120k à £100k via un versement SIPP récupère £12 000 d’impôt (60 %) + £7 500 de garde d’enfants = £500 de coût net pour £20 000 épargnés.",
+      "descEn": "Proven in Lean 4: reducing Adjusted Net Income from £120k to £100k via a £20k pension contribution recovers £12,000 Income Tax (60%) + £7,500 childcare = £500 net cost for £20,000 saved."
+    },
+    {
+      "id": "fr-per-45pct",
+      "iso3": "FRA",
+      "iso2": "FR",
+      "theorem": "fr_per_1000_saves_exact_450_in_top_bracket",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/TaxOptimizationAndArbitrage.lean#L56",
+      "law": "CGI Art. 163 quatervicies & Art. 197",
+      "lawUrl": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053542636",
+      "badgeFr": "PER France : −450 € / 1 k€",
+      "badgeEn": "France PER: −€450 / €1k",
+      "titleFr": "France PER : chaque tranche de 1 000 € versée en tranche 45 % réduit l’IR d’exactement 450,00 € (∀ r)",
+      "titleEn": "France PER: every €1,000 contributed in the 45% bracket cuts IR by strictly €450.00 (∀ r)",
+      "descFr": "Prouvé universellement pour tout revenu imposable par part r ≥ 182 917 € : la déduction PER abaisse exactement l’impôt de 45 000 centimes par tranche de 1 000 € versée.",
+      "descEn": "Proven universally for all per-share taxable income r ≥ €182,917: PER deduction lowers 2026 CGI Art. 197 tax by strictly €450.00 per €1,000 contributed."
+    },
+    {
+      "id": "paraguay-triple-10",
+      "iso3": "PRY",
+      "iso2": "PY",
+      "theorem": "paraguay_triple_10_verified",
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/TaxOptimizationAndArbitrage.lean#L78",
+      "law": "Ley No. 6380/2019 (Triple-10)",
+      "lawUrl": "https://www.dnit.gov.py/",
+      "badgeFr": "Triple 10 % (IR·IS·TVA)",
+      "badgeEn": "Triple-10% (PIT·CIT·VAT)",
+      "titleFr": "Paraguay : système « Triple 10 » (10 % max IR, 10 % IS, 10 % TVA) prouvé pour tout revenu ∀ x",
+      "titleEn": "Paraguay: 'Triple-10' system (10% max PIT, 10% CIT, 10% VAT) proven universally ∀ x",
+      "descFr": "Prouvé universellement dans Lean 4 : aucun taux marginal IR ne dépasse 10,0 % (0 % < 10 k€), avec une TVA et un IS alignés à 10,0 % et une imposition strictement territoriale.",
+      "descEn": "Proven universally in Lean 4: marginal PIT never exceeds 10.0% (0% < €10k), paired with 10.0% VAT, 10.0% CIT, and strict territoriality."
     }
   ],
   "countries": [
@@ -1593,6 +1638,306 @@
       "hasSsCap": true,
       "ssCapEur": 72000,
       "bracketCount": 1
+    },
+    {
+      "iso3": "ALB",
+      "leanDef": "albania",
+      "file": "GlobalModels.lean",
+      "line": 491,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L491",
+      "statutorySource": "Law No. 29/2023 on Income Tax (0/13/23% PIT)",
+      "officialLabel": "General Directorate of Taxation Albania · Law 29/2023",
+      "officialUrl": "https://www.tatime.gov.al/eng/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": true,
+      "ssCapEur": 22000,
+      "bracketCount": 3
+    },
+    {
+      "iso3": "BIH",
+      "leanDef": "bosnia",
+      "file": "GlobalModels.lean",
+      "line": 500,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L500",
+      "statutorySource": "Law on Personal Income Tax (FBiH/RS — 10% Flat PIT & CIT)",
+      "officialLabel": "Indirect Taxation Authority BiH",
+      "officialUrl": "https://www.uino.gov.ba/portal/en/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 2
+    },
+    {
+      "iso3": "ARM",
+      "leanDef": "armenia",
+      "file": "GlobalModels.lean",
+      "line": 509,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L509",
+      "statutorySource": "Tax Code of Armenia Art. 150 (20% Flat PIT)",
+      "officialLabel": "State Revenue Committee Armenia · Tax Code",
+      "officialUrl": "https://www.petekamutner.am/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": true,
+      "ssCapEur": 28000,
+      "bracketCount": 1
+    },
+    {
+      "iso3": "AZE",
+      "leanDef": "azerbaijan",
+      "file": "GlobalModels.lean",
+      "line": 518,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L518",
+      "statutorySource": "Tax Code of Azerbaijan Art. 101 (14% / 25% PIT)",
+      "officialLabel": "State Tax Service Azerbaijan · Tax Code",
+      "officialUrl": "https://www.taxes.gov.az/en",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 2
+    },
+    {
+      "iso3": "BLR",
+      "leanDef": "belarus",
+      "file": "GlobalModels.lean",
+      "line": 527,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L527",
+      "statutorySource": "Tax Code of Belarus Art. 214 (13% / 25% PIT)",
+      "officialLabel": "Ministry of Taxes Belarus · Tax Code",
+      "officialUrl": "https://nalog.gov.by/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": true,
+      "ssCapEur": 42000,
+      "bracketCount": 2
+    },
+    {
+      "iso3": "MUS",
+      "leanDef": "mauritius",
+      "file": "GlobalModels.lean",
+      "line": 536,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L536",
+      "statutorySource": "Income Tax Act 1995 (0% CGT & 0% Estate · 15% CIT)",
+      "officialLabel": "Mauritius Revenue Authority · Income Tax Act 1995",
+      "officialUrl": "https://www.mra.mu/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 5
+    },
+    {
+      "iso3": "JOR",
+      "leanDef": "jordan",
+      "file": "GlobalModels.lean",
+      "line": 545,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L545",
+      "statutorySource": "Income Tax Law No. 34/2014 (as amended Law 38/2018)",
+      "officialLabel": "Income & Sales Tax Dept. Jordan · Law 34/2014",
+      "officialUrl": "https://www.istd.gov.jo/En",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": true,
+      "ssCapEur": 52000,
+      "bracketCount": 7
+    },
+    {
+      "iso3": "PAK",
+      "leanDef": "pakistan",
+      "file": "GlobalModels.lean",
+      "line": 554,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L554",
+      "statutorySource": "Income Tax Ordinance 2001 (Finance Act 2024–25 1st Schedule)",
+      "officialLabel": "Federal Board of Revenue Pakistan · ITO 2001",
+      "officialUrl": "https://www.fbr.gov.pk/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": true,
+      "ssCapEur": 3000,
+      "bracketCount": 6
+    },
+    {
+      "iso3": "BGD",
+      "leanDef": "bangladesh",
+      "file": "GlobalModels.lean",
+      "line": 563,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L563",
+      "statutorySource": "Income Tax Act 2023 (Finance Act 2024 — 0% Payroll · 5%–30% PIT)",
+      "officialLabel": "National Board of Revenue Bangladesh · ITA 2023",
+      "officialUrl": "https://nbr.gov.bd/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 7
+    },
+    {
+      "iso3": "LKA",
+      "leanDef": "sriLanka",
+      "file": "GlobalModels.lean",
+      "line": 572,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L572",
+      "statutorySource": "Inland Revenue Act No. 24/2017 (Amendment 45/2022 — 6%–36% PIT)",
+      "officialLabel": "Inland Revenue Dept. Sri Lanka · Act 24/2017",
+      "officialUrl": "https://www.ird.gov.lk/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 7
+    },
+    {
+      "iso3": "DOM",
+      "leanDef": "dominicanRepublic",
+      "file": "GlobalModels.lean",
+      "line": 581,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L581",
+      "statutorySource": "Código Tributario Ley 11-92 Art. 296 (15%–25% PIT)",
+      "officialLabel": "DGII República Dominicana · Ley 11-92",
+      "officialUrl": "https://dgii.gov.do/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": true,
+      "ssCapEur": 36000,
+      "bracketCount": 4
+    },
+    {
+      "iso3": "ECU",
+      "leanDef": "ecuador",
+      "file": "GlobalModels.lean",
+      "line": 590,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L590",
+      "statutorySource": "Ley de Régimen Tributario Interno Art. 36 (LORTI — 5%–37% PIT)",
+      "officialLabel": "SRI Ecuador · LORTI Art. 36",
+      "officialUrl": "https://www.sri.gob.ec/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 9
+    },
+    {
+      "iso3": "PRY",
+      "leanDef": "paraguay",
+      "file": "GlobalModels.lean",
+      "line": 599,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L599",
+      "statutorySource": "Ley No. 6380/2019 (Triple-10 System: 10% max PIT · 10% CIT · 10% VAT)",
+      "officialLabel": "DNIT Paraguay · Ley 6380/2019 (Triple 10)",
+      "officialUrl": "https://www.dnit.gov.py/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 4
+    },
+    {
+      "iso3": "SEN",
+      "leanDef": "senegal",
+      "file": "GlobalModels.lean",
+      "line": 608,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L608",
+      "statutorySource": "Code Général des Impôts du Sénégal Art. 173 (IR 20%–43%)",
+      "officialLabel": "DGID Sénégal · Code Général des Impôts",
+      "officialUrl": "https://www.impotsetdomaines.gouv.sn/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": true,
+      "ssCapEur": 12000,
+      "bracketCount": 7
+    },
+    {
+      "iso3": "CIV",
+      "leanDef": "coteDIvoire",
+      "file": "GlobalModels.lean",
+      "line": 617,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L617",
+      "statutorySource": "Code Général des Impôts Côte d'Ivoire (Réforme ITS 2024)",
+      "officialLabel": "DGI Côte d’Ivoire · Réforme ITS 2024",
+      "officialUrl": "https://www.dgi.gouv.ci/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": true,
+      "ssCapEur": 50000,
+      "bracketCount": 7
+    },
+    {
+      "iso3": "GHA",
+      "leanDef": "ghana",
+      "file": "GlobalModels.lean",
+      "line": 626,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L626",
+      "statutorySource": "Income Tax Act 2015 (Act 896 1st Schedule — PAYE 5%–35%)",
+      "officialLabel": "Ghana Revenue Authority · Act 896",
+      "officialUrl": "https://gra.gov.gh/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 7
+    },
+    {
+      "iso3": "TZA",
+      "leanDef": "tanzania",
+      "file": "GlobalModels.lean",
+      "line": 635,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L635",
+      "statutorySource": "Income Tax Act (Cap. 332 1st Schedule — PAYE 8%–30%)",
+      "officialLabel": "Tanzania Revenue Authority · Income Tax Act",
+      "officialUrl": "https://www.tra.go.tz/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 5
+    },
+    {
+      "iso3": "ETH",
+      "leanDef": "ethiopia",
+      "file": "GlobalModels.lean",
+      "line": 644,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L644",
+      "statutorySource": "Federal Income Tax Proclamation No. 979/2016 Art. 11",
+      "officialLabel": "Ministry of Revenue Ethiopia · Proc. 979/2016",
+      "officialUrl": "https://www.mor.gov.et/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 7
+    },
+    {
+      "iso3": "UZB",
+      "leanDef": "uzbekistan",
+      "file": "GlobalModels.lean",
+      "line": 653,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L653",
+      "statutorySource": "Tax Code of Uzbekistan Art. 381 (12% Flat PIT & 12% VAT)",
+      "officialLabel": "State Tax Committee Uzbekistan · Tax Code",
+      "officialUrl": "https://soliq.uz/",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": false,
+      "ssCapEur": 0,
+      "bracketCount": 1
+    },
+    {
+      "iso3": "KHM",
+      "leanDef": "cambodia",
+      "file": "GlobalModels.lean",
+      "line": 662,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L662",
+      "statutorySource": "Law on Taxation (Tax on Salary — 5%–20% PIT & 10% VAT)",
+      "officialLabel": "General Dept. of Taxation Cambodia · Tax on Salary",
+      "officialUrl": "https://www.tax.gov.kh/en",
+      "eu27": false,
+      "oecd": false,
+      "hasSsCap": true,
+      "ssCapEur": 3600,
+      "bracketCount": 5
     }
   ],
   "theorems": [
@@ -1819,7 +2164,7 @@
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateAndConsumption.lean#L127"
     },
     {
-      "name": "zero_cgt_18_economies_verified",
+      "name": "zero_cgt_20_economies_verified",
       "file": "CorporateAndConsumption.lean",
       "line": 133,
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateAndConsumption.lean#L133"
@@ -2025,92 +2370,92 @@
     {
       "name": "global_non_eu_exact_count",
       "file": "GlobalModels.lean",
-      "line": 503,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L503"
+      "line": 699,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L699"
     },
     {
       "name": "global_non_eu_all_well_formed",
       "file": "GlobalModels.lean",
-      "line": 505,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L505"
+      "line": 701,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/GlobalModels.lean#L701"
     },
     {
-      "name": "world_registry_exact_80",
+      "name": "world_registry_exact_100",
       "file": "Registry.lean",
-      "line": 35,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L35"
+      "line": 36,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L36"
     },
     {
       "name": "world_registry_eu27_complete",
       "file": "Registry.lean",
-      "line": 38,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L38"
+      "line": 39,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L39"
     },
     {
       "name": "world_registry_oecd_38_complete",
       "file": "Registry.lean",
-      "line": 42,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L42"
+      "line": 43,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L43"
     },
     {
       "name": "world_registry_unique_iso3",
       "file": "Registry.lean",
-      "line": 46,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L46"
+      "line": 47,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L47"
     },
     {
-      "name": "world_registry_all_80_well_formed",
+      "name": "world_registry_all_100_well_formed",
       "file": "Registry.lean",
-      "line": 51,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L51"
+      "line": 52,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L52"
     },
     {
-      "name": "world_registry_all_80_pit_monotone",
+      "name": "world_registry_all_100_pit_monotone",
       "file": "Registry.lean",
-      "line": 58,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L58"
+      "line": 59,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L59"
     },
     {
-      "name": "world_registry_all_80_emp_ss_monotone",
+      "name": "world_registry_all_100_emp_ss_monotone",
       "file": "Registry.lean",
-      "line": 64,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L64"
+      "line": 65,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L65"
     },
     {
-      "name": "world_registry_all_80_marginal_le_top",
+      "name": "world_registry_all_100_marginal_le_top",
       "file": "Registry.lean",
-      "line": 72,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L72"
+      "line": 73,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L73"
     },
     {
-      "name": "world_registry_all_80_zero_gross_zero_pit",
+      "name": "world_registry_all_100_zero_gross_zero_pit",
       "file": "Registry.lean",
-      "line": 83,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L83"
+      "line": 84,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L84"
     },
     {
-      "name": "world_registry_all_80_net_le_gross",
+      "name": "world_registry_all_100_net_le_gross",
       "file": "Registry.lean",
-      "line": 88,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L88"
+      "line": 89,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L89"
     },
     {
       "name": "world_registry_capped_ss_count",
       "file": "Registry.lean",
-      "line": 95,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L95"
+      "line": 96,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L96"
     },
     {
       "name": "world_registry_capped_ss_zero_marginal",
       "file": "Registry.lean",
-      "line": 98,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L98"
+      "line": 99,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L99"
     },
     {
-      "name": "world_registry_all_80_non_confiscatory_at_60k",
+      "name": "world_registry_all_100_non_confiscatory_at_60k",
       "file": "Registry.lean",
-      "line": 113,
-      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L113"
+      "line": 117,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/Registry.lean#L117"
     },
     {
       "name": "uk_personal_allowance_60pct_trap",
@@ -2201,6 +2546,36 @@
       "file": "StatutoryTraps.lean",
       "line": 257,
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/StatutoryTraps.lean#L257"
+    },
+    {
+      "name": "uk_sipp_20k_at_120k_recovers_19500_gbp",
+      "file": "TaxOptimizationAndArbitrage.lean",
+      "line": 41,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/TaxOptimizationAndArbitrage.lean#L41"
+    },
+    {
+      "name": "fr_per_1000_saves_exact_450_in_top_bracket",
+      "file": "TaxOptimizationAndArbitrage.lean",
+      "line": 56,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/TaxOptimizationAndArbitrage.lean#L56"
+    },
+    {
+      "name": "paraguay_triple_10_verified",
+      "file": "TaxOptimizationAndArbitrage.lean",
+      "line": 78,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/TaxOptimizationAndArbitrage.lean#L78"
+    },
+    {
+      "name": "mauritius_zero_cgt_pillar2_aligned",
+      "file": "TaxOptimizationAndArbitrage.lean",
+      "line": 91,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/TaxOptimizationAndArbitrage.lean#L91"
+    },
+    {
+      "name": "global_flat_tax_10_nations_exact",
+      "file": "TaxOptimizationAndArbitrage.lean",
+      "line": 108,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/TaxOptimizationAndArbitrage.lean#L108"
     }
   ]
 }

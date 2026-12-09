@@ -129,9 +129,9 @@ theorem oecd_all_38_members_verified :
   decide
 
 /-- Theorem 8 (Zero Equity Capital Gains Jurisdictions):
-    Exactly 18 modeled economies levy 0% statutory equity capital gains tax. -/
-theorem zero_cgt_18_economies_verified :
-    ((eu27Models ++ globalNonEUModels).filter (fun m => m.cgtBps == 0)).length = 18 := by
+    Exactly 20 modeled economies levy 0% statutory equity capital gains tax. -/
+theorem zero_cgt_20_economies_verified :
+    ((eu27Models ++ globalNonEUModels).filter (fun m => m.cgtBps == 0)).length = 20 := by
   decide
 
 end ImpotsLean.World.CorporateAndConsumption

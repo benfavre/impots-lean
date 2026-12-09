@@ -488,21 +488,220 @@ def northMacedonia : CountryModel := {
   pit := [⟨none, 1000⟩]
 }
 
-/-- Complete list of 53 non-EU European & global economies (27 EU + 53 = 80 total). -/
-def globalNonEUModels : List CountryModel := [
+def albania : CountryModel := {
+  iso3 := "ALB", nameEn := "Albania"
+  statutorySource := "Law No. 29/2023 on Income Tax (0/13/23% PIT)"
+  eu27 := false, oecd := false
+  empSsBps := 1120, erSsBps := 1670, ssCapEur := 22000
+  vatBps := 2000, citBps := 1500, cgtBps := 1500
+  pit := [⟨some 6000, 0⟩, ⟨some 20000, 1300⟩, ⟨none, 2300⟩]
+}
+
+def bosnia : CountryModel := {
+  iso3 := "BIH", nameEn := "Bosnia and Herzegovina"
+  statutorySource := "Law on Personal Income Tax (FBiH/RS — 10% Flat PIT & CIT)"
+  eu27 := false, oecd := false
+  empSsBps := 3100, erSsBps := 1050, ssCapEur := 0
+  vatBps := 1700, citBps := 1000, cgtBps := 1000
+  pit := [⟨some 1800, 0⟩, ⟨none, 1000⟩]
+}
+
+def armenia : CountryModel := {
+  iso3 := "ARM", nameEn := "Armenia"
+  statutorySource := "Tax Code of Armenia Art. 150 (20% Flat PIT)"
+  eu27 := false, oecd := false
+  empSsBps := 500, erSsBps := 0, ssCapEur := 28000
+  vatBps := 2000, citBps := 1800, cgtBps := 1000
+  pit := [⟨none, 2000⟩]
+}
+
+def azerbaijan : CountryModel := {
+  iso3 := "AZE", nameEn := "Azerbaijan"
+  statutorySource := "Tax Code of Azerbaijan Art. 101 (14% / 25% PIT)"
+  eu27 := false, oecd := false
+  empSsBps := 1000, erSsBps := 1500, ssCapEur := 0
+  vatBps := 1800, citBps := 2000, cgtBps := 1400
+  pit := [⟨some 50000, 1400⟩, ⟨none, 2500⟩]
+}
+
+def belarus : CountryModel := {
+  iso3 := "BLR", nameEn := "Belarus"
+  statutorySource := "Tax Code of Belarus Art. 214 (13% / 25% PIT)"
+  eu27 := false, oecd := false
+  empSsBps := 100, erSsBps := 3400, ssCapEur := 42000
+  vatBps := 2000, citBps := 2000, cgtBps := 1300
+  pit := [⟨some 60000, 1300⟩, ⟨none, 2500⟩]
+}
+
+def mauritius : CountryModel := {
+  iso3 := "MUS", nameEn := "Mauritius"
+  statutorySource := "Income Tax Act 1995 (0% CGT & 0% Estate · 15% CIT)"
+  eu27 := false, oecd := false
+  empSsBps := 300, erSsBps := 600, ssCapEur := 0
+  vatBps := 1500, citBps := 1500, cgtBps := 0
+  pit := [⟨some 8000, 0⟩, ⟨some 12000, 1000⟩, ⟨some 18000, 1200⟩, ⟨some 40000, 1500⟩, ⟨none, 2000⟩]
+}
+
+def jordan : CountryModel := {
+  iso3 := "JOR", nameEn := "Jordan"
+  statutorySource := "Income Tax Law No. 34/2014 (as amended Law 38/2018)"
+  eu27 := false, oecd := false
+  empSsBps := 750, erSsBps := 1425, ssCapEur := 52000
+  vatBps := 1600, citBps := 2000, cgtBps := 0
+  pit := [⟨some 12000, 0⟩, ⟨some 18500, 500⟩, ⟨some 25000, 1000⟩, ⟨some 31500, 1500⟩, ⟨some 38000, 2000⟩, ⟨some 130000, 2500⟩, ⟨none, 3000⟩]
+}
+
+def pakistan : CountryModel := {
+  iso3 := "PAK", nameEn := "Pakistan"
+  statutorySource := "Income Tax Ordinance 2001 (Finance Act 2024–25 1st Schedule)"
+  eu27 := false, oecd := false
+  empSsBps := 100, erSsBps := 500, ssCapEur := 3000
+  vatBps := 1800, citBps := 2900, cgtBps := 1500
+  pit := [⟨some 2000, 0⟩, ⟨some 4000, 500⟩, ⟨some 7500, 1500⟩, ⟨some 11000, 2500⟩, ⟨some 14000, 3000⟩, ⟨none, 3500⟩]
+}
+
+def bangladesh : CountryModel := {
+  iso3 := "BGD", nameEn := "Bangladesh"
+  statutorySource := "Income Tax Act 2023 (Finance Act 2024 — 0% Payroll · 5%–30% PIT)"
+  eu27 := false, oecd := false
+  empSsBps := 0, erSsBps := 0, ssCapEur := 0
+  vatBps := 1500, citBps := 2750, cgtBps := 1500
+  pit := [⟨some 2800, 0⟩, ⟨some 3600, 500⟩, ⟨some 6800, 1000⟩, ⟨some 10800, 1500⟩, ⟨some 15000, 2000⟩, ⟨some 30000, 2500⟩, ⟨none, 3000⟩]
+}
+
+def sriLanka : CountryModel := {
+  iso3 := "LKA", nameEn := "Sri Lanka"
+  statutorySource := "Inland Revenue Act No. 24/2017 (Amendment 45/2022 — 6%–36% PIT)"
+  eu27 := false, oecd := false
+  empSsBps := 800, erSsBps := 1500, ssCapEur := 0
+  vatBps := 1800, citBps := 3000, cgtBps := 1000
+  pit := [⟨some 5500, 0⟩, ⟨some 8500, 600⟩, ⟨some 11500, 1200⟩, ⟨some 14500, 1800⟩, ⟨some 17500, 2400⟩, ⟨some 20500, 3000⟩, ⟨none, 3600⟩]
+}
+
+def dominicanRepublic : CountryModel := {
+  iso3 := "DOM", nameEn := "Dominican Republic"
+  statutorySource := "Código Tributario Ley 11-92 Art. 296 (15%–25% PIT)"
+  eu27 := false, oecd := false
+  empSsBps := 591, erSsBps := 1520, ssCapEur := 36000
+  vatBps := 1800, citBps := 2700, cgtBps := 2700
+  pit := [⟨some 6800, 0⟩, ⟨some 10200, 1500⟩, ⟨some 14200, 2000⟩, ⟨none, 2500⟩]
+}
+
+def ecuador : CountryModel := {
+  iso3 := "ECU", nameEn := "Ecuador"
+  statutorySource := "Ley de Régimen Tributario Interno Art. 36 (LORTI — 5%–37% PIT)"
+  eu27 := false, oecd := false
+  empSsBps := 945, erSsBps := 1215, ssCapEur := 0
+  vatBps := 1500, citBps := 2500, cgtBps := 1000
+  pit := [⟨some 11000, 0⟩, ⟨some 14000, 500⟩, ⟨some 18000, 1000⟩, ⟨some 24000, 1500⟩, ⟨some 32000, 2000⟩, ⟨some 48000, 2500⟩, ⟨some 75000, 3000⟩, ⟨some 100000, 3500⟩, ⟨none, 3700⟩]
+}
+
+def paraguay : CountryModel := {
+  iso3 := "PRY", nameEn := "Paraguay"
+  statutorySource := "Ley No. 6380/2019 (Triple-10 System: 10% max PIT · 10% CIT · 10% VAT)"
+  eu27 := false, oecd := false
+  empSsBps := 900, erSsBps := 1650, ssCapEur := 0
+  vatBps := 1000, citBps := 1000, cgtBps := 800
+  pit := [⟨some 10000, 0⟩, ⟨some 20000, 800⟩, ⟨some 30000, 900⟩, ⟨none, 1000⟩]
+}
+
+def senegal : CountryModel := {
+  iso3 := "SEN", nameEn := "Senegal"
+  statutorySource := "Code Général des Impôts du Sénégal Art. 173 (IR 20%–43%)"
+  eu27 := false, oecd := false
+  empSsBps := 560, erSsBps := 1540, ssCapEur := 12000
+  vatBps := 1800, citBps := 3000, cgtBps := 1500
+  pit := [⟨some 960, 0⟩, ⟨some 2300, 2000⟩, ⟨some 6100, 3000⟩, ⟨some 12200, 3500⟩, ⟨some 20600, 3700⟩, ⟨some 76000, 4000⟩, ⟨none, 4300⟩]
+}
+
+def coteDIvoire : CountryModel := {
+  iso3 := "CIV", nameEn := "Côte d'Ivoire"
+  statutorySource := "Code Général des Impôts Côte d'Ivoire (Réforme ITS 2024)"
+  eu27 := false, oecd := false
+  empSsBps := 630, erSsBps := 1545, ssCapEur := 50000
+  vatBps := 1800, citBps := 2500, cgtBps := 1500
+  pit := [⟨some 1350, 0⟩, ⟨some 4400, 1600⟩, ⟨some 14500, 2100⟩, ⟨some 44000, 2400⟩, ⟨some 88000, 2800⟩, ⟨some 145000, 3200⟩, ⟨none, 3600⟩]
+}
+
+def ghana : CountryModel := {
+  iso3 := "GHA", nameEn := "Ghana"
+  statutorySource := "Income Tax Act 2015 (Act 896 1st Schedule — PAYE 5%–35%)"
+  eu27 := false, oecd := false
+  empSsBps := 550, erSsBps := 1300, ssCapEur := 0
+  vatBps := 1500, citBps := 2500, cgtBps := 1500
+  pit := [⟨some 450, 0⟩, ⟨some 700, 500⟩, ⟨some 1200, 1000⟩, ⟨some 4000, 1750⟩, ⟨some 18000, 2500⟩, ⟨some 40000, 3000⟩, ⟨none, 3500⟩]
+}
+
+def tanzania : CountryModel := {
+  iso3 := "TZA", nameEn := "Tanzania"
+  statutorySource := "Income Tax Act (Cap. 332 1st Schedule — PAYE 8%–30%)"
+  eu27 := false, oecd := false
+  empSsBps := 1000, erSsBps := 1000, ssCapEur := 0
+  vatBps := 1800, citBps := 3000, cgtBps := 1000
+  pit := [⟨some 1200, 0⟩, ⟨some 2400, 800⟩, ⟨some 3500, 2000⟩, ⟨some 4600, 2500⟩, ⟨none, 3000⟩]
+}
+
+def ethiopia : CountryModel := {
+  iso3 := "ETH", nameEn := "Ethiopia"
+  statutorySource := "Federal Income Tax Proclamation No. 979/2016 Art. 11"
+  eu27 := false, oecd := false
+  empSsBps := 700, erSsBps := 1100, ssCapEur := 0
+  vatBps := 1500, citBps := 3000, cgtBps := 1500
+  pit := [⟨some 150, 0⟩, ⟨some 400, 1000⟩, ⟨some 800, 1500⟩, ⟨some 1300, 2000⟩, ⟨some 1900, 2500⟩, ⟨some 2700, 3000⟩, ⟨none, 3500⟩]
+}
+
+def uzbekistan : CountryModel := {
+  iso3 := "UZB", nameEn := "Uzbekistan"
+  statutorySource := "Tax Code of Uzbekistan Art. 381 (12% Flat PIT & 12% VAT)"
+  eu27 := false, oecd := false
+  empSsBps := 0, erSsBps := 1200, ssCapEur := 0
+  vatBps := 1200, citBps := 1500, cgtBps := 1200
+  pit := [⟨none, 1200⟩]
+}
+
+def cambodia : CountryModel := {
+  iso3 := "KHM", nameEn := "Cambodia"
+  statutorySource := "Law on Taxation (Tax on Salary — 5%–20% PIT & 10% VAT)"
+  eu27 := false, oecd := false
+  empSsBps := 200, erSsBps := 460, ssCapEur := 3600
+  vatBps := 1000, citBps := 2000, cgtBps := 2000
+  pit := [⟨some 4200, 0⟩, ⟨some 5600, 500⟩, ⟨some 24000, 1000⟩, ⟨some 35000, 1500⟩, ⟨none, 2000⟩]
+}
+
+/-- Split into 2 compact batches so kernel `decide` stays instantaneous on 100 models. -/
+def globalNonEUModelsPart1 : List CountryModel := [
   unitedKingdom, switzerland, norway, iceland, unitedStates, canada, japan,
   southKorea, australia, newZealand, singapore, uae, israel, china, india,
   brazil, mexico, morocco, turkey, argentina,
   monaco, andorra, serbia, ukraine, hongKong, saudiArabia, qatar,
   southAfrica, chile, colombia, thailand, vietnam, indonesia,
-  costaRica, russia, kuwait, oman, bahrain, malaysia, philippines, kazakhstan,
-  uruguay, peru, panama, egypt, tunisia, algeria, nigeria, kenya,
-  georgia, moldova, montenegro, northMacedonia
+  costaRica, russia, kuwait, oman, bahrain
 ]
 
-theorem global_non_eu_exact_count : globalNonEUModels.length = 53 := by decide
+def globalNonEUModelsPart2 : List CountryModel := [
+  malaysia, philippines, kazakhstan, uruguay, peru, panama, egypt, tunisia,
+  algeria, nigeria, kenya, georgia, moldova, montenegro, northMacedonia,
+  albania, bosnia, armenia, azerbaijan, belarus, mauritius, jordan,
+  pakistan, bangladesh, sriLanka, dominicanRepublic, ecuador, paraguay,
+  senegal, coteDIvoire, ghana, tanzania, ethiopia, uzbekistan, cambodia
+]
+
+/-- Complete list of 73 non-EU European & global economies (27 EU + 73 = 100 total). -/
+def globalNonEUModels : List CountryModel :=
+  globalNonEUModelsPart1 ++ globalNonEUModelsPart2
+
+private theorem global_part1_well_formed :
+    globalNonEUModelsPart1.all CountryModel.isWellFormedBool = true := by decide
+
+private theorem global_part2_well_formed :
+    globalNonEUModelsPart2.all CountryModel.isWellFormedBool = true := by decide
+
+theorem global_non_eu_exact_count : globalNonEUModels.length = 73 := by decide
 
 theorem global_non_eu_all_well_formed :
-    globalNonEUModels.all CountryModel.isWellFormedBool = true := by decide
+    globalNonEUModels.all CountryModel.isWellFormedBool = true := by
+  unfold globalNonEUModels
+  rw [List.all_append, global_part1_well_formed, global_part2_well_formed]
+  rfl
 
 end ImpotsLean.World.Global

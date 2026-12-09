@@ -644,6 +644,18 @@
         });
         geoCount = parsedCountries.length;
         geoLoaded = true;
+        // Support embed/deep-link query params: ?country=CHE&lens=lean
+        if (typeof window !== 'undefined') {
+          const qs = new URLSearchParams(window.location.search);
+          const qLens = qs.get('lens');
+          if (qLens === 'net' || qLens === 'lean' || qLens === 'tax' || qLens === 'gini' || qLens === 'gdp') {
+            lens = qLens;
+          }
+          const qCountry = qs.get('country')?.toUpperCase();
+          if (qCountry && COUNTRY_BY_ISO3[qCountry]) {
+            focusCountry(qCountry);
+          }
+        }
         needsRedraw = true;
       }
     } catch {

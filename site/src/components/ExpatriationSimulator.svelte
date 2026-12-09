@@ -86,7 +86,7 @@
   <div class="ex-top">
     <div class="ex-modes" role="tablist">
       <button type="button" role="tab" aria-selected={mode === 'relocate'} class="ex-mode-btn {mode === 'relocate' ? 'is-active' : ''}" onclick={() => setMode('relocate')}>
-        {L('Expatriation complète (79 pays)', 'Full Relocation (79 countries)')}
+        {L(`Expatriation complète (${DETAILED_COUNTRIES.length - 1} pays)`, `Full Relocation (${DETAILED_COUNTRIES.length - 1} countries)`)}
       </button>
       <button type="button" role="tab" aria-selected={mode === 'frontalier'} class="ex-mode-btn {mode === 'frontalier' ? 'is-active' : ''}" onclick={() => setMode('frontalier')}>
         {L('Frontalier (résident FR → CH/LU/BE/DE/MC)', 'Cross-border Commuter (FR → CH/LU/BE/DE/MC)')}

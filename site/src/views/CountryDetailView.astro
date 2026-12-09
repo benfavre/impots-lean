@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CountryQuickCalc from '../components/CountryQuickCalc.svelte';
 import { fmtEur, fmtNum, localePath, type Locale } from '../i18n/translations';
 import {
   COUNTRY_BY_ISO3,
@@ -90,7 +91,7 @@ const metaDesc = isEn
         </a>
       )}
       <a href={localePath(lang, '/monde')} class="btn btn-ghost">
-        {L('Globe 3D & comparateur (80 pays)', '3D Globe & 80-country comparator')}
+        {L(`Globe 3D & comparateur (${worldLeanProofs.countryCount} pays)`, `3D Globe & ${worldLeanProofs.countryCount}-country comparator`)}
       </a>
       <a href={`${localePath(lang, '/monde')}#proofs`} class="btn btn-ghost">
         {L(`Preuves Lean 4 (${worldLeanProofs.theoremCount})`, `Lean 4 Proofs (${worldLeanProofs.theoremCount})`)}
@@ -139,6 +140,7 @@ const metaDesc = isEn
   <!-- 4-Salary France vs Country Comparison Table -->
   <section class="cd-section">
     <h2>{L(`Salaire brut → net : ${name} comparé à la France`, `Gross → Net Salary: ${name} vs France`)}</h2>
+    <CountryQuickCalc iso3={country.iso3} lang={lang} client:load />
     <div class="table-wrap">
       <table>
         <thead>

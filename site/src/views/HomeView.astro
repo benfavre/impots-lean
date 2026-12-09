@@ -486,6 +486,38 @@ const pqHome = {
     </div>
   </section>
 
+  <!-- 4c. Europe & World 3D Globe + 100 Lean-4-Verified Countries Highlight -->
+  <section class="home-world-band" aria-labelledby="home-world-title">
+    <div class="home-world-copy">
+      <div class="home-world-pills">
+        <span>211 {lang === 'en' ? 'countries (World Bank)' : 'pays (Banque Mondiale)'}</span>
+        <span>100 {lang === 'en' ? 'Lean 4 verified' : 'prouvés en Lean 4'}</span>
+        <span>100&#8239;% UE-27 · OCDE · G20</span>
+      </div>
+      <h2 id="home-world-title">
+        {lang === 'en'
+          ? 'Europe & World 3D Tax Globe, Expatriation & 100 Country Dossiers'
+          : 'Globe fiscal 3D, Expatriation & 100 fiches pays prouvées en Lean 4'}
+      </h2>
+      <p>
+        {lang === 'en'
+          ? 'Spin the 3D globe (2000–2024 time series), compare take-home pay, PPP purchasing power, crypto & estate taxes across 100 formally verified countries, or simulate relocating / cross-border commuting from France.'
+          : 'Explorez le globe 3D (historique 2000–2024), comparez le net en poche, le pouvoir d’achat PPA, la crypto et les successions dans 100 pays vérifiés en Lean 4, ou simulez une expatriation / statut frontalier.'}
+      </p>
+      <div class="home-world-actions">
+        <a href={localePath(lang, '/monde')} class="btn btn-primary">
+          {lang === 'en' ? 'Open 3D Globe & 100 countries →' : 'Ouvrir le Globe 3D (100 pays) →'}
+        </a>
+        <a href={localePath(lang, '/expatriation')} class="btn btn-ghost">
+          {lang === 'en' ? 'Expatriation & Commuter Simulator →' : 'Simulateur Expatriation & Frontalier →'}
+        </a>
+        <a href={`${localePath(lang, '/monde')}#proofs`} class="btn btn-ghost">
+          {lang === 'en' ? '106 Lean 4 International Proofs →' : '106 preuves Lean 4 internationales →'}
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- 5. Humanized Privacy & Local Vault Explainer -->
   <section class="home-pq-band" aria-labelledby="home-pq-title">
     <div class="home-pq-head">
@@ -1029,4 +1061,30 @@ const pqHome = {
     color: var(--text-soft);
     transition: transform 0.16s ease;
   }
+  .home-world-band {
+    margin: 22px 0;
+    padding: 20px 22px;
+    border: 1px solid rgba(0, 0, 145, 0.22);
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(0, 0, 145, 0.03) 0%, rgba(15, 107, 75, 0.03) 100%);
+  }
+  .home-world-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .home-world-pills span {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--blue);
+  }
+  .home-world-copy h2 { margin: 0 0 8px; font-size: 1.35rem; }
+  .home-world-copy p { margin: 0 0 14px; max-width: 72ch; color: var(--text-soft); line-height: 1.55; }
+  .home-world-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>
