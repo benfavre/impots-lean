@@ -139,11 +139,11 @@ cd site && bun install && bun run check && bun run build`;
         <div class="spec-row-body">
           <p>
             {lang === 'en'
-              ? `Formal Lean 4 encoding of all 27 EU Member States + 20 major world economies (47 countries total), proving universal PIT monotonicity, marginal rate ceilings, EU VAT Directive Art. 97 compliance, and real statutory traps (UK 60% £100k taper, Germany Soli 11.9% Milderungszone, US FICA cap drop).`
-              : `Formalisation en Lean 4 des 27 États membres de l’UE et de 20 grandes économies mondiales (47 pays), prouvant la monotonie universelle, la borne marginale, la conformité à la directive TVA UE (Art. 97) et des pièges réels (taux marginal de 60 % au Royaume-Uni entre £100k et £125k, Milderungszone allemande à 11,9 %, chute FICA américaine).`}
+              ? `Formal Lean 4 encoding of all 27 EU Member States + ${worldLeanProofs.countryCount - 27} major world economies (${worldLeanProofs.countryCount} countries total), proving universal PIT monotonicity, OECD Art. 23B double-taxation credit equivalence, EU VAT Directive Art. 97 compliance, and real statutory traps (UK 60% £100k taper, Germany Soli 11.9% Milderungszone, Hong Kong 15% cap, US FICA drop).`
+              : `Formalisation en Lean 4 des 27 États membres de l’UE et de ${worldLeanProofs.countryCount - 27} grandes économies mondiales (${worldLeanProofs.countryCount} pays), prouvant la monotonie universelle, l’équivalence du crédit d’impôt OCDE Art. 23B, la directive TVA UE (Art. 97) et des pièges réels (taux marginal de 60 % au Royaume-Uni, Milderungszone allemande à 11,9 %, plafond Hong Kong 15 %, chute FICA américaine).`}
           </p>
           <a href={`${localePath(lang, '/monde')}#proofs`} class="section-link">
-            {lang === 'en' ? 'Inspect all 47 Lean 4 country proofs →' : 'Inspecter les 47 preuves pays Lean 4 →'}
+            {lang === 'en' ? `Inspect all ${worldLeanProofs.countryCount} Lean 4 country proofs →` : `Inspecter les ${worldLeanProofs.countryCount} preuves pays Lean 4 →`}
           </a>
         </div>
       </div>

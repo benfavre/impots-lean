@@ -10,7 +10,12 @@ from pathlib import Path
 RAW_PATH = Path("/home/pc1/dev/impots-lean/site/src/data/world_bank_raw.json")
 OUT_PATH = Path("/home/pc1/dev/impots-lean/site/src/data/world_benchmarks.json")
 
-raw = json.loads(RAW_PATH.read_text(encoding="utf-8"))
+if RAW_PATH.exists():
+    raw = json.loads(RAW_PATH.read_text(encoding="utf-8"))
+    from_raw = True
+else:
+    raw = json.loads(OUT_PATH.read_text(encoding="utf-8"))
+    from_raw = False
 
 # Proper French names for major & European countries (Intl.DisplayNames fallback in browser handles any remaining)
 FR_NAMES = {
@@ -250,6 +255,58 @@ DETAILED = {
                 empSs=17.0, erSs=24.0, ssCap=40000,
                 pit=[[22000,0],[35000,15],[60000,27],[None,35]],
                 noteFr="TVA 21 % · Cotisations salariales 17 % · Impôt Bienes Personales", noteEn="21% VAT · 17% employee SS · Net wealth tax"),
+    "MCO": dict(totalTaxGdp=18.5, taxWedge=35.0, topPit=0.0, vat=20.0, cit=25.0, cgt=0.0, medNetMo=4200,
+                empSs=13.5, erSs=28.5, ssCap=0,
+                pit=[[None,0]],
+                noteFr="0 % IR (résidents non-français, Conv. 1963) · TVA 20 % (union France) · Cotisations CSM", noteEn="0% PIT (non-French residents, 1963 treaty) · 20% VAT · Social charges apply"),
+    "AND": dict(totalTaxGdp=21.0, taxWedge=21.5, topPit=10.0, vat=4.5, cit=10.0, cgt=10.0, medNetMo=2450,
+                empSs=6.5, erSs=15.5, ssCap=0,
+                pit=[[24000,0],[40000,5],[None,10]],
+                noteFr="IRPF plafonné à 10 % (0 % < 24 k€) · IGI (TVA) la plus basse d’Europe (4,5 %)", noteEn="IRPF capped at 10% (0% < €24k) · Lowest VAT in Europe (4.5% IGI)"),
+    "SRB": dict(totalTaxGdp=37.0, taxWedge=38.5, topPit=25.0, vat=20.0, cit=15.0, cgt=15.0, medNetMo=820,
+                empSs=19.9, erSs=15.15, ssCap=60000,
+                pit=[[40000,10],[75000,20],[None,25]],
+                noteFr="IR salaire 10 % (+ surtaxe hauts revenus 10–15 %) · IS 15 %", noteEn="10% base PIT (+ 10–15% high-income surtax) · 15% CIT"),
+    "UKR": dict(totalTaxGdp=32.0, taxWedge=36.0, topPit=23.0, vat=20.0, cit=18.0, cgt=23.0, medNetMo=460,
+                empSs=0.0, erSs=22.0, ssCap=36000,
+                pit=[[None,23]],
+                noteFr="IR flat 18 % + contribution militaire 5 % (= 23 %) · Cotisation employeur 22 %", noteEn="18% flat PIT + 5% military levy (= 23%) · 22% employer SS"),
+    "HKG": dict(totalTaxGdp=13.5, taxWedge=14.5, topPit=16.0, vat=0.0, cit=16.5, cgt=0.0, medNetMo=2900,
+                empSs=5.0, erSs=5.0, ssCap=43000,
+                pit=[[16000,0],[22000,2],[28000,6],[34000,10],[40000,14],[None,15]],
+                noteFr="0 % TVA · 0 % plus-value & dividendes · Salaries Tax plafonnée à 15 % (16 % > 5 M HK$)", noteEn="0% VAT · 0% CGT & dividends · Salaries Tax capped at 15% (16% > HK$5M)"),
+    "SAU": dict(totalTaxGdp=8.0, taxWedge=2.0, topPit=0.0, vat=15.0, cit=20.0, cgt=0.0, medNetMo=2800,
+                empSs=0.0, erSs=2.0, ssCap=0,
+                pit=[[None,0]],
+                noteFr="0 % IR salaires · TVA 15 % · 2 % risques pro employeur (expats)", noteEn="0% personal income tax · 15% VAT · 2% employer occupational hazard (expats)"),
+    "QAT": dict(totalTaxGdp=5.5, taxWedge=0.0, topPit=0.0, vat=0.0, cit=10.0, cgt=0.0, medNetMo=3400,
+                empSs=0.0, erSs=0.0, ssCap=0,
+                pit=[[None,0]],
+                noteFr="0 % IR · 0 % TVA · 0 % cotisations sociales expats · IS 10 %", noteEn="0% PIT · 0% VAT · 0% expat payroll · 10% corporate tax"),
+    "ZAF": dict(totalTaxGdp=27.0, taxWedge=28.0, topPit=45.0, vat=15.0, cit=27.0, cgt=18.0, medNetMo=1150,
+                empSs=1.0, erSs=2.0, ssCap=11000,
+                pit=[[5000,0],[12000,18],[18500,26],[25500,31],[33500,36],[43000,39],[92000,41],[None,45]],
+                noteFr="Barème progressif SARS jusqu’à 45 % · Cotisations UIF minimes · TVA 15 %", noteEn="Progressive SARS brackets to 45% · Minimal UIF payroll · 15% VAT"),
+    "CHL": dict(totalTaxGdp=20.6, taxWedge=14.0, topPit=40.0, vat=19.0, cit=27.0, cgt=10.0, medNetMo=950,
+                empSs=17.0, erSs=4.5, ssCap=36000,
+                pit=[[10000,0],[22000,4],[36000,8],[51000,13.5],[65000,23],[88000,30.4],[110000,35],[None,40]],
+                noteFr="Membre OCDE · Retraite par capitalisation AFP (cotisation salariale) · TVA 19 %", noteEn="OECD member · Funded AFP pension contributions · 19% VAT"),
+    "COL": dict(totalTaxGdp=22.2, taxWedge=19.0, topPit=39.0, vat=19.0, cit=35.0, cgt=15.0, medNetMo=580,
+                empSs=8.0, erSs=20.5, ssCap=65000,
+                pit=[[12000,0],[18500,19],[45000,28],[95000,33],[None,39]],
+                noteFr="Membre OCDE · IS élevé (35 %) · Large tranche 0 % IR · TVA 19 %", noteEn="OECD member · High CIT (35%) · Wide 0% PIT bracket · 19% VAT"),
+    "THA": dict(totalTaxGdp=16.5, taxWedge=16.0, topPit=35.0, vat=7.0, cit=20.0, cgt=0.0, medNetMo=550,
+                empSs=5.0, erSs=5.0, ssCap=4800,
+                pit=[[4000,0],[8000,5],[13500,10],[20000,15],[27000,20],[54000,25],[135000,30],[None,35]],
+                noteFr="TVA 7 % · Cotisations SS très faiblement plafonnées · IR progressif 5 % à 35 %", noteEn="7% VAT · Very low SS cap · Progressive 5%–35% PIT"),
+    "VNM": dict(totalTaxGdp=18.2, taxWedge=25.0, topPit=35.0, vat=10.0, cit=20.0, cgt=0.1, medNetMo=420,
+                empSs=10.5, erSs=21.5, ssCap=17500,
+                pit=[[5000,0],[7200,5],[9500,10],[13000,15],[19000,20],[28000,25],[42000,30],[None,35]],
+                noteFr="IR progressif jusqu’à 35 % · Cotisations plafonnées (~17,5 k€) · TVA 10 %", noteEn="Progressive PIT to 35% · Capped social insurance · 10% VAT"),
+    "IDN": dict(totalTaxGdp=12.1, taxWedge=15.0, topPit=35.0, vat=12.0, cit=22.0, cgt=0.1, medNetMo=390,
+                empSs=4.0, erSs=10.2, ssCap=10000,
+                pit=[[3500,0],[7000,5],[18000,15],[33000,25],[295000,30],[None,35]],
+                noteFr="PPh 21 progressif (5 % à 35 %) · TVA 12 % · Faibles charges sociales", noteEn="Progressive PPh 21 (5%–35%) · 12% VAT · Low payroll charges"),
 }
 
 merged = []
@@ -260,19 +317,19 @@ for c in raw["countries"]:
         "iso2": c["iso2"],
         "nameEn": c["nameEn"],
         "nameFr": FR_NAMES.get(iso3, c["nameEn"]),
-        "region": c["regionId"],
-        "income": c["incomeLevel"],
+        "region": c["regionId"] if from_raw else c["region"],
+        "income": c["incomeLevel"] if from_raw else c["income"],
         "eu27": iso3 in EU27,
         "oecd": iso3 in OECD,
         "pop": c.get("pop", 0),
         "gdpPpp": c.get("gdpPpp"),
         "gdpNom": c.get("gdpNom"),
         "gini": c.get("gini"),
-        "top10": c.get("top10Share"),
-        "bot20": c.get("bot20Share"),
+        "top10": c.get("top10Share") if from_raw else c.get("top10"),
+        "bot20": c.get("bot20Share") if from_raw else c.get("bot20"),
         "lifeExp": c.get("lifeExp"),
         "pppRatio": c.get("pppRatio"),
-        "wbTaxGdp": c.get("taxPctGdp"),
+        "wbTaxGdp": c.get("taxPctGdp") if from_raw else c.get("wbTaxGdp"),
     }
     if iso3 in DETAILED:
         rec["tax"] = DETAILED[iso3]
@@ -287,7 +344,7 @@ output = {
     "detailedCount": sum(1 for r in merged if "tax" in r),
     "eu27Count": sum(1 for r in merged if r["eu27"]),
     "sources": {
-        "worldBank": raw["source"],
+        "worldBank": raw["source"] if from_raw else raw["sources"]["worldBank"],
         "taxModels": "OECD Taxing Wages 2025/2026 · OECD Revenue Statistics · Eurostat Earnings · Tax Foundation Europe/World",
     },
     "countries": merged,

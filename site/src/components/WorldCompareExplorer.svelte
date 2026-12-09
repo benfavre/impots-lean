@@ -15,6 +15,7 @@
   } from '../lib/worldCompare';
   import type { SocialCardSpec } from '../lib/socialCard';
   import ShareCardModal from './ShareCardModal.svelte';
+  import WorldTaxGlobe from './WorldTaxGlobe.svelte';
   import worldLeanProofs from '../data/world_lean_proofs.json';
 
   interface Props {
@@ -206,11 +207,20 @@
 </script>
 
 <section class="wd-shell">
+  <!-- Interactive 3D Tax & Inequality Globe (HistoGlobe 2024 borders) -->
+  <WorldTaxGlobe
+    {lang}
+    {grossEur}
+    {selectedIso3}
+    onToggleCompare={(iso) => toggleCountry(iso)}
+    onOpenProofs={() => { activeTab = 'proofs'; }}
+  />
+
   <!-- Top Workspace Tabs -->
   <div class="wd-tabs-row">
     <div class="wd-tabs" role="tablist">
       <button type="button" role="tab" aria-selected={activeTab === 'compare'} class="wd-tab {activeTab === 'compare' ? 'is-active' : ''}" onclick={() => (activeTab = 'compare')}>
-        {L('Salaire & Impôts (47 pays)', 'Salary & Taxes (47 countries)')}
+        {L(`Salaire & Impôts (${DETAILED_COUNTRIES.length} pays)`, `Salary & Taxes (${DETAILED_COUNTRIES.length} countries)`)}
       </button>
       <button type="button" role="tab" aria-selected={activeTab === 'world'} class="wd-tab {activeTab === 'world' ? 'is-active' : ''}" onclick={() => (activeTab = 'world')}>
         {L(`Tous les pays (${WORLD_BENCHMARKS_META.totalCountries})`, `All Countries (${WORLD_BENCHMARKS_META.totalCountries})`)}
@@ -269,7 +279,8 @@
           <span class="wd-lbl">{L('Groupes rapides (2 à 5 pays) :', 'Quick comparison packs (2–5 countries):')}</span>
           <div class="wd-packs">
             <button type="button" class="pill" onclick={() => (selectedIso3 = ['FRA', 'DEU', 'CHE', 'ESP', 'BEL'])}>{L('Voisins (FR·DE·CH·ES·BE)', 'Neighbors (FR·DE·CH·ES·BE)')}</button>
-            <button type="button" class="pill" onclick={() => (selectedIso3 = ['FRA', 'GBR', 'USA', 'SGP', 'ARE'])}>{L('Hubs mondiaux (FR·UK·US·SG·AE)', 'Global hubs (FR·UK·US·SG·AE)')}</button>
+            <button type="button" class="pill" onclick={() => (selectedIso3 = ['FRA', 'GBR', 'USA', 'SGP', 'HKG'])}>{L('Hubs mondiaux (FR·UK·US·SG·HK)', 'Global hubs (FR·UK·US·SG·HK)')}</button>
+            <button type="button" class="pill" onclick={() => (selectedIso3 = ['FRA', 'CHE', 'MCO', 'AND', 'ARE'])}>{L('Basse fiscalité (FR·CH·MC·AD·AE)', 'Low tax hubs (FR·CH·MC·AD·AE)')}</button>
             <button type="button" class="pill" onclick={() => (selectedIso3 = ['FRA', 'DNK', 'SWE', 'NOR', 'NLD'])}>{L('Nord Europe (FR·DK·SE·NO·NL)', 'Nordics (FR·DK·SE·NO·NL)')}</button>
             <button type="button" class="pill" onclick={() => (selectedIso3 = ['FRA', 'ESP', 'ITA', 'PRT', 'LUX'])}>{L('Sud & Lux (FR·ES·IT·PT·LU)', 'South & Lux (FR·ES·IT·PT·LU)')}</button>
           </div>
@@ -373,7 +384,7 @@
         <h3>{L(`Comparaison complète sur ${allDetailedSims.length} économies (${fmtEur(grossEur, lang, 0)} brut/an)`, `Full ${allDetailedSims.length}-economy table (${fmtEur(grossEur, lang, 0)} gross/yr)`)}</h3>
         <div class="wd-scope-bar">
           <div class="wd-scope-pills">
-            <button type="button" class="pill {tableScope === 'all' ? 'active' : ''}" onclick={() => (tableScope = 'all')}>{L('Tous (47)', 'All (47)')}</button>
+            <button type="button" class="pill {tableScope === 'all' ? 'active' : ''}" onclick={() => (tableScope = 'all')}>{L(`Tous (${DETAILED_COUNTRIES.length})`, `All (${DETAILED_COUNTRIES.length})`)}</button>
             <button type="button" class="pill {tableScope === 'eu27' ? 'active' : ''}" onclick={() => (tableScope = 'eu27')}>{L('UE-27 (27)', 'EU-27 (27)')}</button>
             <button type="button" class="pill {tableScope === 'nonEu' ? 'active' : ''}" onclick={() => (tableScope = 'nonEu')}>{L('Europe hors UE', 'Non-EU Europe')}</button>
             <button type="button" class="pill {tableScope === 'world' ? 'active' : ''}" onclick={() => (tableScope = 'world')}>{L('Monde (hors Europe)', 'Rest of World')}</button>
@@ -576,7 +587,7 @@
       </section>
 
       <section class="wd-rank-card">
-        <h3>{L('Pays les moins taxés sur le travail (47 économies)', 'Lowest labor tax wedge (47 economies)')}</h3>
+        <h3>{L(`Pays les moins taxés sur le travail (${DETAILED_COUNTRIES.length} économies)`, `Lowest labor tax wedge (${DETAILED_COUNTRIES.length} economies)`)}</h3>
         <div class="wd-rank-list">
           {#each lowWedge as c}
             <div class="wd-rank-row">
@@ -625,8 +636,8 @@
           <h3>{L('Vérification formelle Lean 4 des barèmes européens et mondiaux', 'Lean 4 Formal Verification of European & World Tax Schedules')}</h3>
           <p class="wd-proof-lead">
             {L(
-              `Chaque modèle fiscal des 47 économies comparées (les 27 États membres de l’UE + 20 grandes économies mondiales) est compilé et prouvé sans aucun axiome ni sorry par le noyau Lean 4 en arithmétique entière exacte (points de base, 0 flottant).`,
-              `Every one of the 47 modeled economies (all 27 EU Member States + 20 major global economies) is compiled and verified with zero sorrys in the Lean 4 kernel using exact integer basis-point arithmetic.`,
+              `Chaque modèle fiscal des ${worldLeanProofs.countryCount} économies comparées (les 27 États membres de l’UE + ${worldLeanProofs.countryCount - 27} grandes économies mondiales) est compilé et prouvé sans aucun axiome ni sorry par le noyau Lean 4 en arithmétique entière exacte (points de base, 0 flottant).`,
+              `Every one of the ${worldLeanProofs.countryCount} modeled economies (all 27 EU Member States + ${worldLeanProofs.countryCount - 27} major global economies) is compiled and verified with zero sorrys in the Lean 4 kernel using exact integer basis-point arithmetic.`,
             )}
           </p>
         </div>
@@ -674,9 +685,9 @@
         <h3>{L(`Registre des ${worldLeanProofs.countryCount} modèles prouvés en Lean 4`, `Registry of All ${worldLeanProofs.countryCount} Lean 4 Verified Countries`)}</h3>
         <div class="wd-scope-bar">
           <div class="wd-scope-pills">
-            <button type="button" class="pill {proofScope === 'all' ? 'active' : ''}" onclick={() => (proofScope = 'all')}>{L('Tous (47)', 'All (47)')}</button>
+            <button type="button" class="pill {proofScope === 'all' ? 'active' : ''}" onclick={() => (proofScope = 'all')}>{L(`Tous (${worldLeanProofs.countryCount})`, `All (${worldLeanProofs.countryCount})`)}</button>
             <button type="button" class="pill {proofScope === 'eu27' ? 'active' : ''}" onclick={() => (proofScope = 'eu27')}>{L('UE-27 (27)', 'EU-27 (27)')}</button>
-            <button type="button" class="pill {proofScope === 'world' ? 'active' : ''}" onclick={() => (proofScope = 'world')}>{L('Hors UE & Monde (20)', 'Non-EU & World (20)')}</button>
+            <button type="button" class="pill {proofScope === 'world' ? 'active' : ''}" onclick={() => (proofScope = 'world')}>{L(`Hors UE & Monde (${worldLeanProofs.countryCount - 27})`, `Non-EU & World (${worldLeanProofs.countryCount - 27})`)}</button>
           </div>
           <input
             type="search"

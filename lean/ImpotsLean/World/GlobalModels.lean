@@ -191,14 +191,133 @@ def argentina : CountryModel := {
   pit := [⟨some 22000, 0⟩, ⟨some 35000, 1500⟩, ⟨some 60000, 2700⟩, ⟨none, 3500⟩]
 }
 
-/-- Complete list of 20 non-EU European & global economies. -/
+def monaco : CountryModel := {
+  iso3 := "MCO", nameEn := "Monaco"
+  statutorySource := "Ordonnance Souveraine (0% PIT) & Convention fiscale franco-monégasque 1963"
+  eu27 := false, oecd := false
+  empSsBps := 1350, erSsBps := 2850, ssCapEur := 0
+  vatBps := 2000, citBps := 2500, cgtBps := 0
+  pit := [⟨none, 0⟩]
+}
+
+def andorra : CountryModel := {
+  iso3 := "AND", nameEn := "Andorra"
+  statutorySource := "Llei 5/2014 de l'IRPF (10% max) & Llei 11/2012 IGI (4.5%)"
+  eu27 := false, oecd := false
+  empSsBps := 650, erSsBps := 1550, ssCapEur := 0
+  vatBps := 450, citBps := 1000, cgtBps := 1000
+  pit := [⟨some 24000, 0⟩, ⟨some 40000, 500⟩, ⟨none, 1000⟩]
+}
+
+def serbia : CountryModel := {
+  iso3 := "SRB", nameEn := "Serbia"
+  statutorySource := "Zakon o porezu na dohodak građana (10% PIT + Annual Surtax)"
+  eu27 := false, oecd := false
+  empSsBps := 1990, erSsBps := 1515, ssCapEur := 60000
+  vatBps := 2000, citBps := 1500, cgtBps := 1500
+  pit := [⟨some 40000, 1000⟩, ⟨some 75000, 2000⟩, ⟨none, 2500⟩]
+}
+
+def ukraine : CountryModel := {
+  iso3 := "UKR", nameEn := "Ukraine"
+  statutorySource := "Tax Code of Ukraine Art. 167 (18% PIT + 5% Military Levy)"
+  eu27 := false, oecd := false
+  empSsBps := 0, erSsBps := 2200, ssCapEur := 36000
+  vatBps := 2000, citBps := 1800, cgtBps := 2300
+  pit := [⟨none, 2300⟩]
+}
+
+def hongKong : CountryModel := {
+  iso3 := "HKG", nameEn := "Hong Kong SAR"
+  statutorySource := "Inland Revenue Ordinance (Cap. 112 s.13 — 15% Standard-Rate Cap)"
+  eu27 := false, oecd := false
+  empSsBps := 500, erSsBps := 500, ssCapEur := 43000
+  vatBps := 0, citBps := 1650, cgtBps := 0
+  pit := [⟨some 16000, 0⟩, ⟨some 22000, 200⟩, ⟨some 28000, 600⟩, ⟨some 34000, 1000⟩, ⟨some 40000, 1400⟩, ⟨none, 1500⟩]
+}
+
+def saudiArabia : CountryModel := {
+  iso3 := "SAU", nameEn := "Saudi Arabia"
+  statutorySource := "Income Tax Law M/1 (0% Expat Salary PIT) & VAT Law (15%)"
+  eu27 := false, oecd := false
+  empSsBps := 0, erSsBps := 200, ssCapEur := 0
+  vatBps := 1500, citBps := 2000, cgtBps := 0
+  pit := [⟨none, 0⟩]
+}
+
+def qatar : CountryModel := {
+  iso3 := "QAT", nameEn := "Qatar"
+  statutorySource := "Law No. 24 of 2018 (0% Personal Income Tax & 0% VAT)"
+  eu27 := false, oecd := false
+  empSsBps := 0, erSsBps := 0, ssCapEur := 0
+  vatBps := 0, citBps := 1000, cgtBps := 0
+  pit := [⟨none, 0⟩]
+}
+
+def southAfrica : CountryModel := {
+  iso3 := "ZAF", nameEn := "South Africa"
+  statutorySource := "Income Tax Act No. 58 of 1962 (SARS Schedule, 18%–45%)"
+  eu27 := false, oecd := false
+  empSsBps := 100, erSsBps := 200, ssCapEur := 11000
+  vatBps := 1500, citBps := 2700, cgtBps := 1800
+  pit := [⟨some 5000, 0⟩, ⟨some 12000, 1800⟩, ⟨some 18500, 2600⟩, ⟨some 25500, 3100⟩, ⟨some 33500, 3600⟩, ⟨some 43000, 3900⟩, ⟨some 92000, 4100⟩, ⟨none, 4500⟩]
+}
+
+def chile : CountryModel := {
+  iso3 := "CHL", nameEn := "Chile"
+  statutorySource := "Ley sobre Impuesto a la Renta (DL 824 Art. 43 — Impuesto Único)"
+  eu27 := false, oecd := true
+  empSsBps := 1700, erSsBps := 450, ssCapEur := 36000
+  vatBps := 1900, citBps := 2700, cgtBps := 1000
+  pit := [⟨some 10000, 0⟩, ⟨some 22000, 400⟩, ⟨some 36000, 800⟩, ⟨some 51000, 1350⟩, ⟨some 65000, 2300⟩, ⟨some 88000, 3040⟩, ⟨some 110000, 3500⟩, ⟨none, 4000⟩]
+}
+
+def colombia : CountryModel := {
+  iso3 := "COL", nameEn := "Colombia"
+  statutorySource := "Estatuto Tributario Art. 241 (Ley 2277/2022) & Seguridad Social"
+  eu27 := false, oecd := true
+  empSsBps := 800, erSsBps := 2050, ssCapEur := 65000
+  vatBps := 1900, citBps := 3500, cgtBps := 1500
+  pit := [⟨some 12000, 0⟩, ⟨some 18500, 1900⟩, ⟨some 45000, 2800⟩, ⟨some 95000, 3300⟩, ⟨none, 3900⟩]
+}
+
+def thailand : CountryModel := {
+  iso3 := "THA", nameEn := "Thailand"
+  statutorySource := "Revenue Code of Thailand Section 48 (5%–35% PIT)"
+  eu27 := false, oecd := false
+  empSsBps := 500, erSsBps := 500, ssCapEur := 4800
+  vatBps := 700, citBps := 2000, cgtBps := 0
+  pit := [⟨some 4000, 0⟩, ⟨some 8000, 500⟩, ⟨some 13500, 1000⟩, ⟨some 20000, 1500⟩, ⟨some 27000, 2000⟩, ⟨some 54000, 2500⟩, ⟨some 135000, 3000⟩, ⟨none, 3500⟩]
+}
+
+def vietnam : CountryModel := {
+  iso3 := "VNM", nameEn := "Viet Nam"
+  statutorySource := "Law on Personal Income Tax No. 04/2007/QH12 Art. 22"
+  eu27 := false, oecd := false
+  empSsBps := 1050, erSsBps := 2150, ssCapEur := 17500
+  vatBps := 1000, citBps := 2000, cgtBps := 10
+  pit := [⟨some 5000, 0⟩, ⟨some 7200, 500⟩, ⟨some 9500, 1000⟩, ⟨some 13000, 1500⟩, ⟨some 19000, 2000⟩, ⟨some 28000, 2500⟩, ⟨some 42000, 3000⟩, ⟨none, 3500⟩]
+}
+
+def indonesia : CountryModel := {
+  iso3 := "IDN", nameEn := "Indonesia"
+  statutorySource := "Harmonization of Tax Regulations Law (UU HPP No. 7/2021 — PPh 21)"
+  eu27 := false, oecd := false
+  empSsBps := 400, erSsBps := 1020, ssCapEur := 10000
+  vatBps := 1200, citBps := 2200, cgtBps := 10
+  pit := [⟨some 3500, 0⟩, ⟨some 7000, 500⟩, ⟨some 18000, 1500⟩, ⟨some 33000, 2500⟩, ⟨some 295000, 3000⟩, ⟨none, 3500⟩]
+}
+
+/-- Complete list of 33 non-EU European & global economies. -/
 def globalNonEUModels : List CountryModel := [
   unitedKingdom, switzerland, norway, iceland, unitedStates, canada, japan,
   southKorea, australia, newZealand, singapore, uae, israel, china, india,
-  brazil, mexico, morocco, turkey, argentina
+  brazil, mexico, morocco, turkey, argentina,
+  monaco, andorra, serbia, ukraine, hongKong, saudiArabia, qatar,
+  southAfrica, chile, colombia, thailand, vietnam, indonesia
 ]
 
-theorem global_non_eu_exact_count : globalNonEUModels.length = 20 := by decide
+theorem global_non_eu_exact_count : globalNonEUModels.length = 33 := by decide
 
 theorem global_non_eu_all_well_formed :
     globalNonEUModels.all CountryModel.isWellFormedBool = true := by decide

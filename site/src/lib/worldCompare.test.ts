@@ -10,9 +10,9 @@ import {
 } from './worldCompare';
 
 describe('European & World Tax, Salary & Inequality Engine (211 Countries)', () => {
-  test('Loads all 211 World Bank countries, 47 detailed tax models, and all 27 EU states', () => {
+  test('Loads all 211 World Bank countries, 60 detailed tax models, and all 27 EU states', () => {
     expect(ALL_WORLD_COUNTRIES.length).toBeGreaterThanOrEqual(200);
-    expect(DETAILED_COUNTRIES.length).toBe(47);
+    expect(DETAILED_COUNTRIES.length).toBe(60);
     expect(ALL_WORLD_COUNTRIES.filter((c) => c.eu27).length).toBe(27);
     expect(countryFlag('FR')).toBe('🇫🇷');
   });
@@ -45,11 +45,11 @@ describe('European & World Tax, Salary & Inequality Engine (211 Countries)', () 
     expect(high.topPct).toBeLessThanOrEqual(1);
   });
 
-  test('Lean 4 World proof registry matches all 47 detailed countries with 0 sorrys', () => {
+  test('Lean 4 World proof registry matches all 60 detailed countries with 0 sorrys', () => {
     expect(worldLeanProofs.sorryCount).toBe(0);
-    expect(worldLeanProofs.countryCount).toBe(47);
+    expect(worldLeanProofs.countryCount).toBe(60);
     expect(worldLeanProofs.eu27Count).toBe(27);
-    expect(worldLeanProofs.theoremCount).toBeGreaterThanOrEqual(50);
+    expect(worldLeanProofs.theoremCount).toBeGreaterThanOrEqual(65);
     const leanIsoSet = new Set(worldLeanProofs.countries.map((c) => c.iso3));
     for (const c of DETAILED_COUNTRIES) {
       expect(leanIsoSet.has(c.iso3)).toBe(true);
