@@ -1,0 +1,87 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TaxReceiptExplorer from '../components/TaxReceiptExplorer.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Où vont mes impôts en 2026 ? — Reçu fiscal citoyen (LFI & PLFSS 2026)',
+    metaDesc: 'Calculez à l’euro près comment vos impôts 2026 (IR, cotisations sociales, PFU, TVA) financent les 10 grandes missions publiques françaises : retraites, santé, éducation, dette, défense, écologie et sécurité.',
+    trust: 'LFI 2026 + PLFSS 2026 · Somme exacte 100,0 % vérifiée en Lean 4 · Comparaison OCDE · 100 % local',
+    h1: 'Où vont mes impôts en 2026 ?',
+    lead: 'Transformez votre fiche de paie et vos prélèvements 2026 en un reçu fiscal citoyen transparent : découvrez exactement combien d’euros de vos impôts financent chaque année les retraites, la santé, l’école, la dette publique ou la défense.',
+    ctaCockpit: 'Mon bilan & aides 2026 →',
+    ctaPlf: 'Impact PLF 2027 →',
+  },
+  en: {
+    title: 'Where Do My French Taxes Go in 2026? — Personal Civic Tax Receipt',
+    metaDesc: 'See down to the euro how your 2026 French taxes (income tax, social contributions, capital PFU, VAT) fund France’s 10 official public budget missions (pensions, healthcare, education, debt, defense) vs Germany, Sweden, Switzerland & US.',
+    trust: 'LFI 2026 + PLFSS 2026 · Exact 100.0% sum verified in Lean 4 · OECD spending benchmark · 100% local',
+    h1: 'Where Do My Taxes Go in 2026?',
+    lead: 'Turn your 2026 French tax and social-security bill into a transparent civic receipt: see down to the euro how much you contribute each year to pensions, hospitals, schools, public debt, ecology, and defense.',
+    ctaCockpit: 'My 2026 Cockpit & Benefits →',
+    ctaPlf: 'PLF 2027 Impact →',
+  },
+  de: {
+    title: 'Wohin fließen meine Steuern in Frankreich 2026? — Persönliche Steuerquittung',
+    metaDesc: 'Sehen Sie auf den Euro genau, wie Ihre französischen Steuern und Abgaben 2026 Renten, Gesundheit, Bildung, Schulden und Verteidigung finanzieren.',
+    trust: 'LFI + PLFSS 2026 · 100,0 % in Lean 4 verifiziert · OECD-Vergleich · 100 % lokal',
+    h1: 'Wohin fließen meine Steuern 2026?',
+    lead: 'Sehen Sie auf den Euro genau, wie sich Ihre Einkommensteuer, Sozialabgaben und MwSt. auf die 10 großen öffentlichen Aufgaben Frankreichs verteilen.',
+    ctaCockpit: 'Meine Steuerbilanz 2026 →',
+    ctaPlf: 'PLF-2027-Wirkung →',
+  },
+  es: {
+    title: '¿A dónde van mis impuestos en Francia en 2026? — Recibo Fiscal Ciudadano',
+    metaDesc: 'Calcula al euro cómo tus impuestos franceses 2026 (IR, cotizaciones, PFU, IVA) financian pensiones, sanidad, educación, deuda, defensa y ecología.',
+    trust: 'LFI + PLFSS 2026 · Suma exacta 100,0 % verificada en Lean 4 · Comparativa OCDE · 100 % local',
+    h1: '¿A dónde van mis impuestos en 2026?',
+    lead: 'Convierte tus impuestos y cotizaciones de 2026 en un recibo ciudadano transparente: descubre cuántos euros aportas al año a pensiones, sanidad, educación, deuda y defensa.',
+    ctaCockpit: 'Mi balance 2026 →',
+    ctaPlf: 'Impacto PLF 2027 →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="bg-hero">
+    <div class="bg-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="bg-actions">
+      <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{copy.ctaCockpit}</a>
+      <a href={localePath(lang, '/plf')} class="btn btn-ghost">{copy.ctaPlf}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <TaxReceiptExplorer lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .bg-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .bg-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .bg-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .bg-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .bg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

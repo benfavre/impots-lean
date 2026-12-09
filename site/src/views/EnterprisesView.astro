@@ -1,0 +1,103 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FounderStructuringExplorer from '../components/FounderStructuringExplorer.svelte';
+import VerdictCardExport from '../components/VerdictCardExport.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Comparateur Sociétés & Holdings 2026 (12 Hubs Mondiaux) — SASU, Holding Mère-Fille, Estonie, Suisse, Singapour',
+    metaDesc: 'Comparez la fiscalité complète des fondateurs (IS + dividendes personnels + réinvestissement en holding) dans 12 grands hubs vérifiés en Lean 4 : France SASU & Holding Mère-Fille, Estonie OÜ, Suisse Zoug, Singapour, Dubaï, UK, US Delaware, Allemagne.',
+    trust: '12 hubs fondateurs prouvés en Lean 4 · Holding CGI 145/216 · Pilier 2 OCDE 15 % · 100 % local',
+    h1: 'Comparateur Sociétés, Holdings & Dividendes (12 Hubs)',
+    lead: 'De 50 000 € à 1,5 M€ de bénéfice avant IS : comparez l’extraction nette personnelle (IS + dividendes) et la capacité de réinvestissement (Holding française Mère-Fille à 1,25 %, Estonie OÜ à 0 %, Singapour One-Tier, Suisse Zoug, Émirats, UK, US).',
+    ctaDir: 'Simulateur Dirigeant SASU vs EURL →',
+    ctaTreaties: '15 Conventions bilatérales →',
+  },
+  en: {
+    title: 'Global Founder & Holding Tax Comparator 2026 (12 Hubs) — France SASU, Estonia OÜ, Zug, Singapore, Dubai, US',
+    metaDesc: 'End-to-end corporate profit extraction comparator verified in Lean 4: CIT + personal dividend tax + holding reinvestment across France SASU & Parent-Subsidiary Holding, Estonia OÜ, Switzerland Zug, Singapore, UAE, UK, US Delaware, Germany, Spain, Portugal.',
+    trust: '12 corporate hubs proved in Lean 4 · France Holding CGI 145 · OECD Pillar Two 15% · 100% local',
+    h1: 'Global Founder, Holding & Dividend Comparator',
+    lead: 'From €50k to €1.5M pre-tax corporate profit: compare net personal extraction (CIT + dividend tax) vs retained capital reinvestment across 12 major startup and holding jurisdictions — formally verified in Lean 4.',
+    ctaDir: 'France SASU vs EURL Calculator →',
+    ctaTreaties: '15 Bilateral Tax Treaties →',
+  },
+  de: {
+    title: 'Gründer- & Holding-Steuervergleich 2026 (12 Hubs) — Frankreich SASU, GmbH, Estland, Zug, Singapur, Dubai',
+    metaDesc: 'End-to-End-Gewinnausschüttungs- & Holding-Vergleich in Lean 4 verifiziert: Körperschaftsteuer + Dividendensteuer + Thesaurierung in 12 globalen Standorten.',
+    trust: '12 Unternehmens-Hubs in Lean 4 verifiziert · OECD Pillar 2 · 100 % lokal',
+    h1: 'Gründer-, Holding- & Dividendenvergleich (12 Hubs)',
+    lead: 'Vergleichen Sie von 50.000 € bis 1,5 Mio. € Gewinn die persönliche Netto-Ausschüttung und die Thesaurierungskraft über 12 internationale Gründer-Standorte.',
+    ctaDir: 'SASU vs. EURL Rechner →',
+    ctaTreaties: '15 DBA-Abkommen →',
+  },
+  es: {
+    title: 'Comparador Sociedades y Holdings 2026 (12 Hubs) — Francia SASU, España SL, Estonia, Suiza, Singapur, Dubái',
+    metaDesc: 'Comparativa integral de extracción societaria verificada en Lean 4: IS + dividendos + reinversión en holding en 12 grandes jurisdicciones globales.',
+    trust: '12 hubs societarios verificados en Lean 4 · Pilar 2 OCDE 15 % · 100 % local',
+    h1: 'Comparador de Sociedades, Holdings y Dividendos (12 Hubs)',
+    lead: 'De 50.000 € a 1,5 M€ de beneficio antes de IS: compara la extracción neta personal y la reinversión en holding en 12 grandes hubs internacionales.',
+    ctaDir: 'Simulador SASU vs EURL Francia →',
+    ctaTreaties: '15 Convenios Bilaterales →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="ent-hero">
+    <div class="ent-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="ent-actions">
+      <a href={localePath(lang, '/simulateur/dirigeant-sasu-eurl')} class="btn btn-primary">{copy.ctaDir}</a>
+      <a href={localePath(lang, '/traites')} class="btn btn-ghost">{copy.ctaTreaties}</a>
+      <VerdictCardExport
+        lang={lang}
+        badge="12 Hubs Fondateurs · CorporateExtraction.lean (0 sorry)"
+        headline={copy.h1}
+        subtitle="Bénéfice 200 000 € avant IS : SASU vs Holding Mère-Fille (1,25 %) vs Estonie, Suisse, Singapour"
+        metrics={[
+          { label: 'France SASU (PFU)', value: '105 816 €', sub: '47,1% pression globale', tone: 'alert' },
+          { label: 'Holding FR (145)', value: '152 322 €', sub: '+46 506 € réinvestissables', tone: 'good' },
+          { label: 'Estonie (réinvesti)', value: '200 000 €', sub: '0% IS tant que réinvesti', tone: 'good' },
+          { label: 'Singapour One-Tier', value: '166 000 €', sub: '17% IS + 0% dividendes', tone: 'blue' },
+        ]}
+        filename="impots-dev-entreprises-holdings.png"
+        embedPath="/embed/entreprises/"
+        client:load
+      />
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <FounderStructuringExplorer lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .ent-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .ent-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .ent-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .ent-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .ent-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

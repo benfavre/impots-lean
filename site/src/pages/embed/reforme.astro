@@ -1,0 +1,29 @@
+---
+import '../../styles/global.css';
+import TaxReformSandbox from '../../components/TaxReformSandbox.svelte';
+---
+
+<!doctype html>
+<html lang="fr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>impots.dev — Bac à sable Réforme Fiscale (Embed)</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+      .emb-wrap { padding: 12px; max-width: 1120px; margin: 0 auto; }
+      .emb-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 0.74rem; color: var(--muted); }
+      .emb-foot a { color: var(--blue); font-weight: 600; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="emb-wrap">
+      <TaxReformSandbox lang="fr" client:load />
+      <footer class="emb-foot">
+        <span>Bac à sable Réforme Fiscale · 100 pays prouvés en Lean 4 · 0 sorry</span>
+        <a href="https://impots.dev/reforme/" target="_blank" rel="noopener noreferrer">Ouvrir sur impots.dev/reforme →</a>
+      </footer>
+    </div>
+  </body>
+</html>

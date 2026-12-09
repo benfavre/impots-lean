@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import TaxReformSandbox from '../components/TaxReformSandbox.svelte';
+import VerdictCardExport from '../components/VerdictCardExport.svelte';
 import worldLeanProofs from '../data/world_lean_proofs.json';
 import { localePath, type Locale } from '../i18n/translations';
 
@@ -63,6 +64,20 @@ const copy = {
       <a href={localePath(lang, '/traites')} class="btn btn-primary">{copy.ctaTreaties}</a>
       <a href={localePath(lang, '/plf')} class="btn btn-ghost">{copy.ctaPlf}</a>
       <a href={localePath(lang, '/monde')} class="btn btn-ghost">{copy.ctaMonde}</a>
+      <VerdictCardExport
+        lang={lang}
+        badge="Bac à sable Réforme Fiscale · 100 pays Lean 4"
+        headline={copy.h1}
+        subtitle="Simulez 100 systèmes fiscaux ou construisez votre propre barème France 2026 (SMIC → Top 1 %)"
+        metrics={[
+          { label: 'Pays prouvés', value: '100', sub: '100% UE-27 · OCDE · G20', tone: 'blue' },
+          { label: 'Archétypes', value: '5', sub: 'SMIC, D5, D8, D9, P99', tone: 'base' },
+          { label: 'Théorèmes Lean 4', value: '448', sub: '0 sorry · 0 serveur', tone: 'good' },
+        ]}
+        filename="impots-dev-reforme-fiscale.png"
+        embedPath="/embed/reforme/"
+        client:load
+      />
     </div>
   </header>
 

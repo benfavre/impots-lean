@@ -1,0 +1,29 @@
+---
+import '../../styles/global.css';
+import FounderStructuringExplorer from '../../components/FounderStructuringExplorer.svelte';
+---
+
+<!doctype html>
+<html lang="fr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>impots.dev — Comparateur Sociétés & Holdings (Embed)</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+      .emb-wrap { padding: 12px; max-width: 1120px; margin: 0 auto; }
+      .emb-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-size: 0.74rem; color: var(--muted); }
+      .emb-foot a { color: var(--blue); font-weight: 600; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="emb-wrap">
+      <FounderStructuringExplorer lang="fr" client:load />
+      <footer class="emb-foot">
+        <span>Comparateur Sociétés & Holdings (12 hubs) · Lean 4 (0 sorry)</span>
+        <a href="https://impots.dev/entreprises/" target="_blank" rel="noopener noreferrer">Ouvrir sur impots.dev/entreprises →</a>
+      </footer>
+    </div>
+  </body>
+</html>

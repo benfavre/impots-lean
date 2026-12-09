@@ -188,6 +188,17 @@ const auditSubNav: NavItem[] = [
   { route: '/bugs', label: t.nav.bugs, desc: nm.descBugs },
   { route: '/bofip', label: t.nav.bofip, desc: nm.descBofip },
   { route: '/plf', label: t.nav.plf, desc: nm.descPlf },
+  {
+    route: '/preuves',
+    label: lang === 'en' ? '448 Lean 4 Proofs' : lang === 'de' ? '448 Lean-4-Beweise' : lang === 'es' ? '448 Pruebas Lean 4' : '448 Preuves Lean 4',
+    desc: lang === 'en'
+      ? 'Searchable index of all 448 formal theorems (0 sorry)'
+      : lang === 'de'
+        ? 'Durchsuchbarer Katalog aller 448 formalen Theoreme (0 sorry)'
+        : lang === 'es'
+          ? 'Índice buscable de los 448 teoremas formales (0 sorry)'
+          : 'Index complet des 448 théorèmes vérifiés (0 sorry)',
+  },
   { route: '/sandbox', label: extraNav.sandbox, desc: extraNav.sandboxDesc },
   { route: '/methodology', label: t.nav.methodology, desc: nm.descMethodology },
 ];
@@ -228,6 +239,39 @@ const allPagesNav: NavItem[] = [
         : lang === 'es'
           ? '¿Y si Francia adoptara Suiza, Estonia o tu propia escala 2026?'
           : 'Et si la France adoptait un autre pays ou votre barème 2026 ?',
+  },
+  {
+    route: '/entreprises',
+    label: lang === 'en' ? 'Founders & Holdings (12 Hubs)' : lang === 'de' ? 'Gründer & Holdings (12 Hubs)' : lang === 'es' ? 'Sociedades y Holdings (12)' : 'Sociétés & Holdings (12 hubs)',
+    desc: lang === 'en'
+      ? 'SASU, Holding CGI 145, Estonia OÜ, Zug, Singapore, Dubai, US & Pillar Two'
+      : lang === 'de'
+        ? 'SASU, Holding, Estland OÜ, Zug, Singapur, Dubai, USA & Pillar Two'
+        : lang === 'es'
+          ? 'SASU, Holding, Estonia OÜ, Zug, Singapur, Dubái, EE. UU. y Pilar 2'
+          : 'SASU, Holding Mère-Fille, Estonie, Zoug, Singapour, Dubaï & Pilier 2',
+  },
+  {
+    route: '/budget',
+    label: lang === 'en' ? 'Where Do My Taxes Go?' : lang === 'de' ? 'Wohin fließen meine Steuern?' : lang === 'es' ? '¿A dónde van mis impuestos?' : 'Où vont mes impôts ?',
+    desc: lang === 'en'
+      ? 'Personal 2026 French civic tax receipt across 10 official LFI/PLFSS missions'
+      : lang === 'de'
+        ? 'Persönliche Steuerquittung 2026 nach 10 öffentlichen Aufgabenbereichen'
+        : lang === 'es'
+          ? 'Recibo fiscal ciudadano 2026 desglosado en 10 misiones públicas'
+          : 'Reçu fiscal citoyen 2026 : retraites, santé, école, dette & défense',
+  },
+  {
+    route: '/parcours',
+    label: lang === 'en' ? '10-Yr Wealth Planner' : lang === 'de' ? '10-Jahres-Vermögensplaner' : lang === 'es' ? 'Planificador 10–25 años' : 'Trajectoires 10–25 ans',
+    desc: lang === 'en'
+      ? 'PEA vs CTO vs PER, Buy vs Rent (DMTO 2026), and 5 years abroad'
+      : lang === 'de'
+        ? 'PEA vs. CTO vs. PER, Kaufen vs. Mieten & 5 Jahre Ausland'
+        : lang === 'es'
+          ? 'PEA vs CTO vs PER, Comprar vs Alquilar y 5 años fuera'
+          : 'PEA vs CTO vs PER, Acheter vs Louer (DMTO 2026) & 5 ans à l’étranger',
   },
   { route: '/profile', label: extraNav.profile, desc: extraNav.profileDesc },
   ...auditSubNav,

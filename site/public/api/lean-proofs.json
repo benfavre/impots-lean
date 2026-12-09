@@ -8,8 +8,8 @@
   "oecdCount": 38,
   "g20Count": 19,
   "gccCount": 6,
-  "theoremCount": 114,
-  "moduleCount": 13,
+  "theoremCount": 128,
+  "moduleCount": 15,
   "repoBaseUrl": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World",
   "institutionalSources": [
     {
@@ -2220,6 +2220,54 @@
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateAndConsumption.lean#L133"
     },
     {
+      "name": "france_sasu_200k_exact_net",
+      "file": "CorporateExtraction.lean",
+      "line": 126,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateExtraction.lean#L126"
+    },
+    {
+      "name": "france_holding_mere_fille_reinvestment_exact",
+      "file": "CorporateExtraction.lean",
+      "line": 132,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateExtraction.lean#L132"
+    },
+    {
+      "name": "estonia_retained_earnings_zero_cit",
+      "file": "CorporateExtraction.lean",
+      "line": 138,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateExtraction.lean#L138"
+    },
+    {
+      "name": "singapore_one_tier_beats_france_sasu_at_200k",
+      "file": "CorporateExtraction.lean",
+      "line": 143,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateExtraction.lean#L143"
+    },
+    {
+      "name": "uae_qfzp_zero_extraction_at_200k",
+      "file": "CorporateExtraction.lean",
+      "line": 149,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateExtraction.lean#L149"
+    },
+    {
+      "name": "switzerland_zug_beats_france_sasu_at_200k",
+      "file": "CorporateExtraction.lean",
+      "line": 154,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateExtraction.lean#L154"
+    },
+    {
+      "name": "france_sasu_beats_germany_gmbh_at_200k",
+      "file": "CorporateExtraction.lean",
+      "line": 161,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateExtraction.lean#L161"
+    },
+    {
+      "name": "pillar_two_global_floor_all_12_hubs",
+      "file": "CorporateExtraction.lean",
+      "line": 167,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/CorporateExtraction.lean#L167"
+    },
+    {
       "name": "oecd_art23b_total_equals_max",
       "file": "CrossBorderTreaties.lean",
       "line": 42,
@@ -2626,6 +2674,42 @@
       "file": "TaxOptimizationAndArbitrage.lean",
       "line": 108,
       "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/TaxOptimizationAndArbitrage.lean#L108"
+    },
+    {
+      "name": "pea_le_cto_universal",
+      "file": "WealthCompounding.lean",
+      "line": 49,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/WealthCompounding.lean#L49"
+    },
+    {
+      "name": "pea_vs_cto_100k_gain_exact_saving",
+      "file": "WealthCompounding.lean",
+      "line": 55,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/WealthCompounding.lean#L55"
+    },
+    {
+      "name": "per_arbitrage_41_to_30_exact",
+      "file": "WealthCompounding.lean",
+      "line": 61,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/WealthCompounding.lean#L61"
+    },
+    {
+      "name": "per_lower_exit_tmi_nonnegative_arbitrage",
+      "file": "WealthCompounding.lean",
+      "line": 69,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/WealthCompounding.lean#L69"
+    },
+    {
+      "name": "france_budget_2026_exact_100_percent",
+      "file": "WealthCompounding.lean",
+      "line": 77,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/WealthCompounding.lean#L77"
+    },
+    {
+      "name": "france_social_model_majority_of_spending",
+      "file": "WealthCompounding.lean",
+      "line": 82,
+      "url": "https://github.com/benfavre/impots-lean/blob/main/lean/ImpotsLean/World/WealthCompounding.lean#L82"
     }
   ]
 }

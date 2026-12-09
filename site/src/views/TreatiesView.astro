@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import BilateralTreatyExplorer from '../components/BilateralTreatyExplorer.svelte';
+import VerdictCardExport from '../components/VerdictCardExport.svelte';
 import treatiesData from '../data/bilateral_treaties.json';
 import { localePath, type Locale } from '../i18n/translations';
 
@@ -63,6 +64,21 @@ const copy = {
       <a href={localePath(lang, '/expatriation')} class="btn btn-primary">{copy.ctaExp}</a>
       <a href={localePath(lang, '/reforme')} class="btn btn-ghost">{copy.ctaReform}</a>
       <a href="/api/treaties.json" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">{copy.ctaApi}</a>
+      <VerdictCardExport
+        lang={lang}
+        badge="15 Conventions Bilatérales · Lean 4 (0 sorry)"
+        headline={copy.h1}
+        subtitle="Retenues à la source ≤ 15 %, UE Mère-Fille 0 %, Crédit OCDE Art. 23B & Télétravail"
+        metrics={[
+          { label: 'Traités prouvés', value: '15', sub: 'CH, US, UK, DE, ES, LU…', tone: 'blue' },
+          { label: 'Div. portefeuille', value: '≤ 15%', sub: '0% Émirats & Monaco', tone: 'good' },
+          { label: 'UE Mère-Fille', value: '0%', sub: '7/7 conventions UE', tone: 'good' },
+          { label: 'Télétravail CH', value: '100 j/an', sub: '34 j LU/BE · 20 j DE', tone: 'base' },
+        ]}
+        filename="impots-dev-traites-bilateraux.png"
+        embedPath="/embed/traites/"
+        client:load
+      />
     </div>
   </header>
 

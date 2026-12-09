@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CountryQuickCalc from '../components/CountryQuickCalc.svelte';
+import VerdictCardExport from '../components/VerdictCardExport.svelte';
 import { fmtEur, fmtNum, localePath, type Locale } from '../i18n/translations';
 import {
   COUNTRY_BY_ISO3,
@@ -108,6 +109,20 @@ const metaDesc = L(
       <a href={localePath(lang, '/reforme')} class="btn btn-ghost">
         {L('Et si la France adoptait ce système ?', 'What if France adopted this system?', 'Steuerreform-Sandbox', '¿Y si Francia adoptara este sistema?')}
       </a>
+      <VerdictCardExport
+        lang={lang}
+        badge={`France vs ${peerName} · Lean 4 (0 sorry)`}
+        headline={`France vs ${peerName} (2026) — 60 000 € brut`}
+        subtitle={`${peerName}: ${fmtEur(sim60Peer.netMonthlyEur, lang, 0)}/m net vs France ${fmtEur(sim60Fr.netMonthlyEur, lang, 0)}/m`}
+        metrics={[
+          { label: `Net / mois (${peerName})`, value: fmtEur(sim60Peer.netMonthlyEur, lang, 0), sub: `${delta60Net >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Net), lang, 0)}/m vs FR`, tone: delta60Net >= 0 ? 'good' : 'alert' },
+          { label: 'Équiv. PPA France', value: fmtEur(sim60Peer.netMonthlyPppFrEur, lang, 0), sub: `${delta60Ppp >= 0 ? '+' : '−'}${fmtEur(Math.abs(delta60Ppp), lang, 0)}/m réel`, tone: 'blue' },
+          { label: 'Plus-values (CGT)', value: `${peer.tax?.cgt ?? 0}%`, sub: 'vs 31,4% PFU FR', tone: 'base' },
+          { label: 'TVA / IS', value: `${peer.tax?.vat ?? 0}% / ${peer.tax?.cit ?? 0}%`, sub: 'vs 20% / 25% FR', tone: 'base' },
+        ]}
+        filename={`france-vs-${peer.iso3.toLowerCase()}-2026.png`}
+        client:load
+      />
     </div>
   </header>
 

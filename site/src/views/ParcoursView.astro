@@ -1,0 +1,87 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LifeTrajectoryPlanner from '../components/LifeTrajectoryPlanner.svelte';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: 'Planificateur de Trajectoires 10–25 ans — PEA vs CTO vs PER, Acheter vs Louer (DMTO 2026), Expatriation',
+    metaDesc: 'Simulez vos grandes décisions patrimoniales et fiscales sur 5 à 25 ans avec les barèmes 2026 prouvés en Lean 4 : PEA vs CTO vs PER vs Assurance-Vie, point mort Acheter vs Louer (DMTO 2026) et 5 ans à l’étranger vs France.',
+    trust: 'Arbitrages prouvés en Lean 4 (WealthCompounding.lean) · LFSS 2026 (18,6 % / 31,4 %) · 100 % local',
+    h1: 'Trajectoires patrimoniales & choix de vie (5–25 ans)',
+    lead: 'Comparez sur le long terme vos décisions les plus structurantes : enveloppes d’investissement (PEA vs CTO vs PER vs Assurance-Vie), achat ou location de la résidence principale avec DMTO 2026, ou expatriation temporaire de 5 ans.',
+    ctaCockpit: 'Mon bilan fiscal 2026 →',
+    ctaEntreprises: 'Comparateur Sociétés & Holdings →',
+  },
+  en: {
+    title: '10–25 Year French Wealth & Life-Events Planner — PEA vs CTO vs PER, Buy vs Rent (DMTO 2026), Abroad Stint',
+    metaDesc: 'Model multi-year French wealth trajectories under 2026 tax law proved in Lean 4: PEA vs CTO vs PER vs Assurance-Vie compounding, Buy vs Rent break-even with 2026 notary fees, and 5-year expatriation vs staying in France.',
+    trust: 'Compounding arbitrage proved in Lean 4 · LFSS 2026 (18.6% / 31.4%) · 100% client-side',
+    h1: '10–25 Year Life-Events & Wealth Planner',
+    lead: 'Compare France’s biggest long-term financial choices side-by-side: tax-advantaged wrappers (PEA vs CTO vs PER vs Assurance-Vie), buying vs renting a home after 2026 DMTO notary fees, or a 5-year career stint abroad.',
+    ctaCockpit: 'My 2026 Cockpit →',
+    ctaEntreprises: 'Founder & Holding Comparator →',
+  },
+  de: {
+    title: '10–25-Jahres-Vermögensplaner Frankreich — PEA vs. CTO vs. PER, Kaufen vs. Mieten, Auslandsjahre',
+    metaDesc: 'Simulieren Sie langfristige Entscheidungen nach französischem Steuerrecht 2026 (Lean 4): PEA vs. CTO vs. PER, Kaufen vs. Mieten inkl. DMTO 2026 und 5 Jahre Ausland.',
+    trust: 'Lean-4-verifizierte Zinseszins-Arbitrage · LFSS 2026 · 100 % lokal',
+    h1: 'Lebensentscheidungen & Vermögensplaner (5–25 Jahre)',
+    lead: 'Vergleichen Sie langfristige Entscheidungen direkt: PEA vs. CTO vs. PER, Immobilienkauf vs. Miete mit Kaufnebenkosten 2026 oder 5 Jahre im Ausland.',
+    ctaCockpit: 'Meine Bilanz 2026 →',
+    ctaEntreprises: 'Gründer- & Holding-Vergleich →',
+  },
+  es: {
+    title: 'Planificador Patrimonial 10–25 años — PEA vs CTO vs PER, Comprar vs Alquilar (DMTO 2026), Expatriación',
+    metaDesc: 'Simula decisiones patrimoniales a 5–25 años bajo la ley francesa 2026 verificada en Lean 4: PEA vs CTO vs PER, Comprar vs Alquilar y 5 años en el extranjero.',
+    trust: 'Arbitraje verificado en Lean 4 · LFSS 2026 · 100 % local',
+    h1: 'Trayectorias Patrimoniales y Decisiones de Vida (5–25 años)',
+    lead: 'Compara a largo plazo tus decisiones fiscales más importantes: vehículos de ahorro (PEA vs CTO vs PER), comprar vs alquilar con gastos DMTO 2026 o trabajar 5 años en el extranjero.',
+    ctaCockpit: 'Mi balance 2026 →',
+    ctaEntreprises: 'Comparador Sociedades y Holdings →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="pc-hero">
+    <div class="pc-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="pc-actions">
+      <a href={localePath(lang, '/cockpit')} class="btn btn-primary">{copy.ctaCockpit}</a>
+      <a href={localePath(lang, '/entreprises')} class="btn btn-ghost">{copy.ctaEntreprises}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <LifeTrajectoryPlanner lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .pc-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .pc-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .pc-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .pc-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .pc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>

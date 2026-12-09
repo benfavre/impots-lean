@@ -1,0 +1,88 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LeanProofExplorer from '../components/LeanProofExplorer.svelte';
+import allProofs from '../data/all_lean_proofs.json';
+import { localePath, type Locale } from '../i18n/translations';
+
+interface Props { lang: Locale; }
+const { lang } = Astro.props;
+
+const copy = {
+  fr: {
+    title: `Explorateur des ${allProofs.totalTheorems} Preuves Formelles Lean 4 (0 sorry) — CGI, CSS, LPF & 100 Pays`,
+    metaDesc: `Index complet et filtrable des ${allProofs.totalTheorems} théorèmes compilés en Lean 4.33.1 (0 sorry) sur le droit fiscal français 2026, les 100 pays mondiaux, les 15 conventions bilatérales, les anomalies légales et les effets de seuil.`,
+    trust: `${allProofs.totalTheorems} théorèmes compilés · ${allProofs.sorryCount} sorry · ${allProofs.leanToolchain} · API /api/all-proofs.json`,
+    h1: `Explorateur des ${allProofs.totalTheorems} preuves Lean 4`,
+    lead: 'Parcourez, filtrez et auditez chaque théorème vérifié mathématiquement par le noyau Lean 4 sur le Code Général des Impôts 2026, le corpus des 7 codes fiscaux, les 100 pays du monde, les 15 traités bilatéraux et les 12 hubs sociétés.',
+    ctaApi: 'Télécharger l’index JSON (/api/all-proofs.json) ↗',
+    ctaMethod: 'Méthodologie d’audit →',
+  },
+  en: {
+    title: `All ${allProofs.totalTheorems} Formal Lean 4 Tax Proofs Explorer (0 sorry) — France & 100 Countries`,
+    metaDesc: `Searchable mathematical audit catalog of all ${allProofs.totalTheorems} theorems verified in Lean 4.33.1 (0 sorry) covering 2026 French tax law, 100 countries, 15 bilateral treaties, corporate extraction, and statutory defects.`,
+    trust: `${allProofs.totalTheorems} compiled theorems · ${allProofs.sorryCount} sorry · ${allProofs.leanToolchain} · Open JSON /api/all-proofs.json`,
+    h1: `Unified Lean 4 Proof Explorer (${allProofs.totalTheorems} Theorems)`,
+    lead: 'Search, filter, and inspect every single theorem kernel-checked in Lean 4 across 2026 French tax law (CGI/CSS/LPF), 7 tax code corpus audits, 100 international tax models, 15 bilateral treaties, and corporate extraction rules.',
+    ctaApi: 'Download JSON Index (/api/all-proofs.json) ↗',
+    ctaMethod: 'Audit Methodology →',
+  },
+  de: {
+    title: `Alle ${allProofs.totalTheorems} Lean-4-Steuerbeweise (0 sorry) — Frankreich & 100 Länder`,
+    metaDesc: `Durchsuchbarer Katalog aller ${allProofs.totalTheorems} in Lean 4.33.1 verifizierten Theoreme zum französischen Steuerrecht 2026, 100 Ländern, 15 DBA und Körperschaftsmodellen.`,
+    trust: `${allProofs.totalTheorems} Theoreme · ${allProofs.sorryCount} sorry · ${allProofs.leanToolchain}`,
+    h1: `Lean-4-Beweis-Explorer (${allProofs.totalTheorems} Theoreme)`,
+    lead: 'Durchsuchen und prüfen Sie jedes formal im Lean-4-Kern bewiesene Theorem zu Frankreich 2026, 100 Ländern, 15 DBA und Unternehmensstrukturen.',
+    ctaApi: 'JSON-Index (/api/all-proofs.json) ↗',
+    ctaMethod: 'Audit-Methodik →',
+  },
+  es: {
+    title: `Explorador de las ${allProofs.totalTheorems} Pruebas Formales Lean 4 (0 sorry) — Francia y 100 Países`,
+    metaDesc: `Catálogo buscable de los ${allProofs.totalTheorems} teoremas verificados en Lean 4.33.1 sobre el derecho fiscal francés 2026, 100 países, 15 convenios y sociedades.`,
+    trust: `${allProofs.totalTheorems} teoremas · ${allProofs.sorryCount} sorry · ${allProofs.leanToolchain}`,
+    h1: `Explorador Unificado de Pruebas Lean 4 (${allProofs.totalTheorems})`,
+    lead: 'Explora, filtra y audita cada teorema verificado por el núcleo Lean 4 en el CGI 2026, 100 sistemas fiscales, 15 convenios bilaterales y estructuras societarias.',
+    ctaApi: 'Índice JSON (/api/all-proofs.json) ↗',
+    ctaMethod: 'Metodología de auditoría →',
+  },
+}[lang];
+---
+
+<Layout title={copy.title} lang={lang} description={copy.metaDesc}>
+  <header class="pr-hero">
+    <div class="pr-trust">
+      <span class="status-dot dot-green" aria-hidden="true"></span>
+      <span>{copy.trust}</span>
+    </div>
+    <h1>{copy.h1}</h1>
+    <p class="lead">{copy.lead}</p>
+    <div class="pr-actions">
+      <a href="/api/all-proofs.json" target="_blank" rel="noopener noreferrer" class="btn btn-primary">{copy.ctaApi}</a>
+      <a href={localePath(lang, '/methodology')} class="btn btn-ghost">{copy.ctaMethod}</a>
+    </div>
+  </header>
+
+  <div style="margin-top:18px;">
+    <LeanProofExplorer lang={lang} client:load />
+  </div>
+</Layout>
+
+<style>
+  .pr-hero {
+    padding: 24px 26px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .pr-trust {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .pr-hero h1 { margin: 0 0 8px; line-height: 1.12; }
+  .pr-hero .lead { margin: 0; max-width: 68ch; color: var(--text-soft); line-height: 1.56; }
+  .pr-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+</style>
